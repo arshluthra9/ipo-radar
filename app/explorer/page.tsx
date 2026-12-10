@@ -1,0 +1,159 @@
+'use client';
+
+import { useState } from 'react';
+
+export default function ExplorerPage() {
+  const [market, setMarket] = useState('All Markets');
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('All IPOs');
+
+  return (
+    <main className="min-h-screen bg-[#f7f6f1] text-[#20251f]">
+      <section className="mx-auto max-w-7xl px-6 py-16">
+        <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
+          Research desk / Discovery
+        </p>
+
+        <div className="mt-6 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <h1 className="text-5xl font-semibold tracking-[-2px] sm:text-6xl">
+              IPO Explorer<span className="text-[#28734d]">.</span>
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-7 text-[#686b62]">
+              Explore companies entering public markets. Search, compare and
+              investigate IPO opportunities across the world.
+            </p>
+          </div>
+          <div className="border-l-2 border-[#28734d] pl-5">
+            <p className="text-xs uppercase tracking-[1.5px] text-[#77796f]">
+              Coverage
+            </p>
+            <p className="mt-2 text-2xl font-semibold">Worldwide</p>
+          </div>
+        </div>
+
+        <div className="mt-14 border-y border-[#deded4] py-8">
+          <label className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">
+            Search companies
+          </label>
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by company name, industry or symbol..."
+            className="mt-3 w-full border border-[#d5d5ca] bg-transparent px-5 py-4 text-sm outline-none transition focus:border-[#28734d]"
+          />
+
+          <div className="mt-8 grid gap-8 sm:grid-cols-2">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">
+                Market
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {['All Markets', 'India', 'Global'].map((item) => (
+                  <button
+                    key={item}
+                    onClick={() => setMarket(item)}
+                    className={`border px-4 py-3 text-xs font-semibold ${
+                      market === item
+                        ? 'border-[#28734d] bg-[#28734d] text-white'
+                        : 'border-[#d5d5ca] hover:border-[#28734d]'
+                    }`}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">
+                Listing stage
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {['All IPOs', 'Upcoming', 'Ongoing', 'Listed'].map((item) => (
+                  <button
+                    key={item}
+                    onClick={() => setCategory(item)}
+                    className={`border px-4 py-3 text-xs font-semibold ${
+                      category === item
+                        ? 'border-[#20251f] bg-[#20251f] text-white'
+                        : 'border-[#d5d5ca] hover:border-[#20251f]'
+                    }`}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <section className="mt-12">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#28734d]">
+                Company database
+              </p>
+              <h2 className="mt-2 text-2xl font-semibold">
+                Explore the market
+              </h2>
+            </div>
+            <span className="text-xs text-[#77796f]">
+              Verified listings only
+            </span>
+          </div>
+
+          <div className="mt-7 overflow-x-auto border-y border-[#d8d8cc]">
+            <div className="grid min-w-[650px] grid-cols-4 gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.3px] text-[#77796f]">
+              <span>Company</span>
+              <span>Market</span>
+              <span>Industry</span>
+              <span>Stage</span>
+            </div>
+
+            <div className="flex min-h-64 min-w-[650px] flex-col items-center justify-center border-t border-[#d8d8cc] px-5 text-center">
+              <span className="text-3xl text-[#28734d]">⌕</span>
+              <h3 className="mt-4 text-xl font-semibold">
+                Your research universe awaits.
+              </h3>
+              <p className="mt-3 max-w-md text-sm leading-6 text-[#77796f]">
+                {search
+                  ? `No verified company data available for "${search}" yet.`
+                  : 'Company profiles will appear when our verified IPO database is connected.'}
+              </p>
+              <p className="mt-5 text-[10px] font-bold uppercase tracking-[1.5px] text-[#a16b36]">
+                Database connection pending
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <div className="mt-14 grid gap-6 border-t border-[#deded4] pt-8 sm:grid-cols-3">
+          {[
+            ['Company profiles', 'Understand the business behind every IPO.'],
+            [
+              'Industry discovery',
+              'Explore offerings across different sectors.',
+            ],
+            ['Market comparison', 'Compare companies across global markets.'],
+          ].map(([title, description]) => (
+            <div key={title}>
+              <h3 className="text-lg font-semibold">{title}</h3>
+              <p className="mt-2 text-sm leading-6 text-[#77796f]">
+                {description}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <footer className="border-t border-[#deded4]">
+        <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-3 px-6 py-7 text-xs text-[#77796f]">
+          <span className="font-bold text-[#20251f]">IPO RADAR</span>
+          <span>Research. Understand. Track.</span>
+          <span>Not investment advice.</span>
+        </div>
+      </footer>
+    </main>
+  );
+}
