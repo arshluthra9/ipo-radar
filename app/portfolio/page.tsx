@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -251,7 +252,7 @@ export default function PortfolioPage() {
 
         <p className="mt-8 text-xs leading-6 text-[#77796f]">
           Prices are entered manually. Portfolio data is currently stored only
-          in this page's temporary state and will reset when you refresh.
+          in this page&apos;s temporary state and will reset when you refresh.
           Database saving and live price updates will be added later. This tool
           is for tracking purposes, not investment advice.
         </p>
