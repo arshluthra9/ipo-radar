@@ -12,6 +12,12 @@ type Holding = {
   current_price: number;
 };
 
+const formatINR = (amount: number) =>
+  `₹${amount.toLocaleString('en-IN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+
 export default function PortfolioPage() {
   const [holdings, setHoldings] = useState<Holding[]>([]);
   const [company, setCompany] = useState('');
@@ -20,6 +26,7 @@ export default function PortfolioPage() {
   const [currentPrice, setCurrentPrice] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [removingId, setRemovingId] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -44,7 +51,7 @@ export default function PortfolioPage() {
         .eq('user_id', user.id);
 
       if (fetchError) {
-        setError(fetchError.message);
+        setError('Unable to load your portfolio. Please try again.');
       } else {
         setHoldings((data || []) as Holding[]);
       }
@@ -66,19 +73,24 @@ export default function PortfolioPage() {
   );
 
   const profitLoss = currentValue - invested;
+  const returnPercent = invested > 0 ? (profitLoss / invested) * 100 : 0;
 
   async function addHolding(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError('');
 
+    const shareCount = Number(shares);
+    const purchasePrice = Number(buyPrice);
+    const marketPrice = Number(currentPrice);
+
     if (
       !company.trim() ||
-      !shares ||
-      !buyPrice ||
-      currentPrice === '' ||
-      Number(shares) <= 0 ||
-      Number(buyPrice) <= 0 ||
-      Number(currentPrice) < 0
+      !Number.isFinite(shareCount) ||
+      !Number.isFinite(purchasePrice) ||
+      !Number.isFinite(marketPrice) ||
+      shareCount <= 0 ||
+      purchasePrice <= 0 ||
+      marketPrice < 0
     ) {
       setError('Please enter valid investment details.');
       return;
@@ -102,15 +114,15 @@ export default function PortfolioPage() {
       .insert({
         user_id: user.id,
         company_name: company.trim(),
-        shares: Number(shares),
-        buy_price: Number(buyPrice),
-        current_price: Number(currentPrice),
+        shares: shareCount,
+        buy_price: purchasePrice,
+        current_price: marketPrice,
       })
       .select('id, company_name, shares, buy_price, current_price')
       .single();
 
     if (insertError) {
-      setError(insertError.message);
+      setError('Unable to save this holding. Please try again.');
     } else if (data) {
       setHoldings((previous) => [...previous, data as Holding]);
       setCompany('');
@@ -124,6 +136,7 @@ export default function PortfolioPage() {
 
   async function removeHolding(id: string) {
     setError('');
+    setRemovingId(id);
 
     const { error: deleteError } = await supabase
       .from('portfolio')
@@ -131,128 +144,189 @@ export default function PortfolioPage() {
       .eq('id', id);
 
     if (deleteError) {
-      setError(deleteError.message);
-      return;
+      setError('Unable to remove this holding. Please try again.');
+    } else {
+      setHoldings((previous) =>
+        previous.filter((item) => item.id !== id)
+      );
     }
 
-    setHoldings((previous) =>
-      previous.filter((item) => item.id !== id)
-    );
+    setRemovingId('');
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f6f1] px-6 py-12 text-[#20251f]">
+    <main className="min-h-screen bg-[#f7f6f1] px-6 py-14 text-[#20251f] sm:py-20">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-10 border-b border-[#deded4] pb-8">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[3px] text-[#28734d]">
-            Investor workspace
+        <header className="border-b border-[#deded4] pb-9">
+          <p className="text-xs font-bold uppercase tracking-[2.5px] text-[#28734d]">
+            Investor workspace / Portfolio
           </p>
-          <h1 className="text-4xl font-black tracking-tight md:text-5xl">
-            My Portfolio
-          </h1>
-          <p className="mt-3 max-w-2xl text-[#686b62]">
-            Track your IPO investments, monitor performance and understand your
-            overall position.
-          </p>
-        </div>
 
-        <div className="mb-10 grid gap-4 md:grid-cols-3">
-          <div className="border border-[#deded4] bg-white p-6">
-            <p className="text-sm text-[#686b62]">Total invested</p>
-            <p className="mt-3 text-3xl font-bold">
-              ₹{invested.toLocaleString('en-IN')}
+          <div className="mt-5 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div>
+              <h1 className="text-4xl font-semibold tracking-[-1.8px] sm:text-6xl">
+                My Portfolio<span className="text-[#28734d]">.</span>
+              </h1>
+              <p className="mt-4 max-w-xl text-sm leading-7 text-[#686b62]">
+                Keep track of your IPO investments, monitor performance and
+                understand your overall position.
+              </p>
+            </div>
+
+            <div className="border-l-2 border-[#28734d] pl-5">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#77796f]">
+                Holdings
+              </p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums">
+                {holdings.length.toString().padStart(2, '0')}
+              </p>
+            </div>
+          </div>
+        </header>
+
+        <section className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="border border-[#deded4] bg-[#eeede6] p-6 sm:p-7">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#77796f]">
+              Total invested
+            </p>
+            <p className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">
+              {formatINR(invested)}
+            </p>
+            <p className="mt-2 text-xs text-[#77796f]">
+              Based on your recorded purchase prices
             </p>
           </div>
 
-          <div className="border border-[#deded4] bg-white p-6">
-            <p className="text-sm text-[#686b62]">Current value</p>
-            <p className="mt-3 text-3xl font-bold">
-              ₹{currentValue.toLocaleString('en-IN')}
+          <div className="border border-[#deded4] bg-[#eeede6] p-6 sm:p-7">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#77796f]">
+              Current value
+            </p>
+            <p className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">
+              {formatINR(currentValue)}
+            </p>
+            <p className="mt-2 text-xs text-[#77796f]">
+              Based on manually entered prices
             </p>
           </div>
 
-          <div className="border border-[#deded4] bg-white p-6">
-            <p className="text-sm text-[#686b62]">Total profit / loss</p>
+          <div className="border border-[#deded4] bg-[#eeede6] p-6 sm:col-span-2 sm:p-7 lg:col-span-1">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#77796f]">
+              Total profit / loss
+            </p>
             <p
-              className={`mt-3 text-3xl font-bold ${
-                profitLoss >= 0 ? 'text-[#28734d]' : 'text-red-600'
+              className={`mt-4 text-2xl font-semibold tracking-tight sm:text-3xl ${
+                profitLoss >= 0 ? 'text-[#28734d]' : 'text-[#a16b36]'
               }`}
             >
-              {profitLoss >= 0 ? '+' : '-'}₹
-              {Math.abs(profitLoss).toLocaleString('en-IN')}
+              {profitLoss > 0 ? '+' : profitLoss < 0 ? '−' : ''}
+              {formatINR(Math.abs(profitLoss))}
+            </p>
+            <p className="mt-2 text-xs text-[#77796f]">
+              {invested > 0
+                ? `${returnPercent > 0 ? '+' : ''}${returnPercent.toFixed(2)}% overall return`
+                : 'Return will appear after adding investments'}
             </p>
           </div>
-        </div>
+        </section>
 
         {error && (
-          <div className="mb-6 border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          <div
+            role="alert"
+            className="mt-7 border border-[#d9b6a7] bg-[#f6ebe5] p-4 text-sm text-[#8b4935]"
+          >
             {error}
           </div>
         )}
 
-        <div className="grid gap-8 lg:grid-cols-[1fr_1.5fr]">
-          <section className="border border-[#deded4] bg-white p-6">
-            <p className="mb-6 text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
-              Add investment
+        <div className="mt-10 grid items-start gap-8 lg:grid-cols-[0.85fr_1.5fr]">
+          <section className="border border-[#deded4] p-6 sm:p-8">
+            <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
+              Portfolio manager / 01
             </p>
 
-            <form onSubmit={addHolding} className="space-y-4">
+            <h2 className="mt-3 text-2xl font-semibold">
+              Add an investment
+            </h2>
+
+            <p className="mt-2 text-sm leading-6 text-[#77796f]">
+              Enter your purchase details and the latest price you want to
+              track.
+            </p>
+
+            <form onSubmit={addHolding} className="mt-7 space-y-5">
               <div>
-                <label className="mb-2 block text-sm font-semibold">
+                <label
+                  htmlFor="company"
+                  className="text-xs font-bold uppercase tracking-wider text-[#686b62]"
+                >
                   Company / IPO name
                 </label>
                 <input
+                  id="company"
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
                   placeholder="e.g. Company Limited"
-                  className="w-full border border-[#deded4] bg-[#f7f6f1] px-4 py-3 outline-none focus:border-[#28734d]"
+                  className="mt-2 w-full border border-[#d0d0c5] bg-transparent px-4 py-3 text-sm outline-none focus:border-[#28734d]"
                   required
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-semibold">
+                <label
+                  htmlFor="shares"
+                  className="text-xs font-bold uppercase tracking-wider text-[#686b62]"
+                >
                   Number of shares
                 </label>
                 <input
+                  id="shares"
                   type="number"
                   min="1"
+                  step="1"
                   value={shares}
                   onChange={(e) => setShares(e.target.value)}
                   placeholder="e.g. 20"
-                  className="w-full border border-[#deded4] bg-[#f7f6f1] px-4 py-3 outline-none focus:border-[#28734d]"
+                  className="mt-2 w-full border border-[#d0d0c5] bg-transparent px-4 py-3 text-sm outline-none focus:border-[#28734d]"
                   required
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-semibold">
+                <label
+                  htmlFor="buy-price"
+                  className="text-xs font-bold uppercase tracking-wider text-[#686b62]"
+                >
                   Average buying price (₹)
                 </label>
                 <input
+                  id="buy-price"
                   type="number"
                   min="0.01"
                   step="0.01"
                   value={buyPrice}
                   onChange={(e) => setBuyPrice(e.target.value)}
                   placeholder="e.g. 150"
-                  className="w-full border border-[#deded4] bg-[#f7f6f1] px-4 py-3 outline-none focus:border-[#28734d]"
+                  className="mt-2 w-full border border-[#d0d0c5] bg-transparent px-4 py-3 text-sm outline-none focus:border-[#28734d]"
                   required
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-semibold">
+                <label
+                  htmlFor="current-price"
+                  className="text-xs font-bold uppercase tracking-wider text-[#686b62]"
+                >
                   Current price (₹)
                 </label>
                 <input
+                  id="current-price"
                   type="number"
                   min="0"
                   step="0.01"
                   value={currentPrice}
                   onChange={(e) => setCurrentPrice(e.target.value)}
                   placeholder="Enter latest price manually"
-                  className="w-full border border-[#deded4] bg-[#f7f6f1] px-4 py-3 outline-none focus:border-[#28734d]"
+                  className="mt-2 w-full border border-[#d0d0c5] bg-transparent px-4 py-3 text-sm outline-none focus:border-[#28734d]"
                   required
                 />
               </div>
@@ -260,23 +334,26 @@ export default function PortfolioPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full bg-[#28734d] px-5 py-3 font-bold text-white transition hover:bg-[#205d3e] disabled:opacity-60"
+                className="w-full bg-[#28734d] px-5 py-4 text-sm font-semibold text-white transition hover:bg-[#205d3e] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {saving ? 'Saving...' : '+ Add to portfolio'}
+                {saving ? 'Saving investment...' : '+ Add to portfolio'}
               </button>
             </form>
           </section>
 
-          <section className="border border-[#deded4] bg-white p-6">
-            <div className="mb-6 flex items-center justify-between gap-4">
+          <section className="min-w-0 border border-[#deded4] p-6 sm:p-8">
+            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#deded4] pb-6">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
-                  Holdings
+                  Portfolio overview / 02
                 </p>
-                <h2 className="mt-2 text-2xl font-bold">Your investments</h2>
+                <h2 className="mt-3 text-2xl font-semibold">
+                  Your investments
+                </h2>
               </div>
-              <span className="text-sm text-[#686b62]">
-                {holdings.length} holdings
+
+              <span className="text-xs font-semibold text-[#77796f]">
+                {holdings.length} {holdings.length === 1 ? 'holding' : 'holdings'}
               </span>
             </div>
 
@@ -285,25 +362,29 @@ export default function PortfolioPage() {
                 Loading your portfolio...
               </div>
             ) : holdings.length === 0 ? (
-              <div className="border border-dashed border-[#c9c9bd] px-5 py-16 text-center">
-                <p className="text-lg font-bold">No investments added yet</p>
-                <p className="mt-2 text-sm text-[#686b62]">
-                  Add your first holding to start tracking your portfolio.
+              <div className="py-16 text-center">
+                <p className="text-xl font-semibold">
+                  Your portfolio starts here.
+                </p>
+                <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-[#77796f]">
+                  No investments have been added yet. Use the form to record
+                  your first holding.
                 </p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[520px] text-left text-sm">
+              <div className="mt-5 overflow-x-auto">
+                <table className="w-full min-w-[650px] text-left text-sm">
                   <thead>
-                    <tr className="border-b border-[#deded4] text-xs uppercase text-[#686b62]">
-                      <th className="py-3">Investment</th>
-                      <th className="py-3">Shares</th>
-                      <th className="py-3">Buy price</th>
-                      <th className="py-3">Current value</th>
-                      <th className="py-3">P/L</th>
-                      <th className="py-3"> </th>
+                    <tr className="border-b border-[#deded4] text-[10px] font-bold uppercase tracking-wider text-[#77796f]">
+                      <th className="py-4 pr-4">Investment</th>
+                      <th className="px-3 py-4">Shares</th>
+                      <th className="px-3 py-4">Buy price</th>
+                      <th className="px-3 py-4">Current value</th>
+                      <th className="px-3 py-4">P/L</th>
+                      <th className="py-4 pl-3">Action</th>
                     </tr>
                   </thead>
+
                   <tbody>
                     {holdings.map((item) => {
                       const investedAmount =
@@ -315,31 +396,36 @@ export default function PortfolioPage() {
                       return (
                         <tr
                           key={item.id}
-                          className="border-b border-[#eeeDE5]"
+                          className="border-b border-[#deded4] last:border-0"
                         >
-                          <td className="py-4 font-bold">
+                          <td className="py-5 pr-4 font-semibold">
                             {item.company_name}
                           </td>
-                          <td className="py-4">{item.shares}</td>
-                          <td className="py-4">₹{item.buy_price}</td>
-                          <td className="py-4">
-                            ₹{value.toLocaleString('en-IN')}
+                          <td className="px-3 py-5 tabular-nums">
+                            {item.shares}
+                          </td>
+                          <td className="px-3 py-5 tabular-nums">
+                            {formatINR(Number(item.buy_price))}
+                          </td>
+                          <td className="px-3 py-5 tabular-nums">
+                            {formatINR(value)}
                           </td>
                           <td
-                            className={`py-4 font-semibold ${
-                              gain >= 0 ? 'text-[#28734d]' : 'text-red-600'
+                            className={`px-3 py-5 font-semibold tabular-nums ${
+                              gain >= 0 ? 'text-[#28734d]' : 'text-[#a16b36]'
                             }`}
                           >
-                            {gain >= 0 ? '+' : '-'}₹
-                            {Math.abs(gain).toLocaleString('en-IN')}
+                            {gain > 0 ? '+' : gain < 0 ? '−' : ''}
+                            {formatINR(Math.abs(gain))}
                           </td>
-                          <td className="py-4">
+                          <td className="py-5 pl-3">
                             <button
                               type="button"
+                              disabled={removingId === item.id}
                               onClick={() => removeHolding(item.id)}
-                              className="text-xs font-semibold text-red-600 hover:underline"
+                              className="text-xs font-semibold text-[#a16b36] hover:underline disabled:opacity-50"
                             >
-                              Remove
+                              {removingId === item.id ? 'Removing...' : 'Remove'}
                             </button>
                           </td>
                         </tr>
@@ -352,10 +438,10 @@ export default function PortfolioPage() {
           </section>
         </div>
 
-        <p className="mt-8 text-xs leading-6 text-[#77796f]">
-          Prices are entered manually. Your holdings are saved to your account
-          in Supabase. Current prices are not automatically updated. This tool
-          is for tracking purposes, not investment advice.
+        <p className="mt-9 border-t border-[#deded4] pt-6 text-xs leading-6 text-[#77796f]">
+          Prices are entered manually and are not automatically updated.
+          Portfolio figures are estimates based on your inputs. This tool is
+          for tracking purposes and is not investment advice.
         </p>
       </div>
     </main>
