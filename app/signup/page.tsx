@@ -1,32 +1,74 @@
+
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import { supabase } from '@/lib/supabase';
 
 export default function SignupPage() {
+  const router = useRouter();
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
 
-  function handleSignup(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSignup(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
+    if (loading) return;
+
+    setMessage('');
+    setError('');
+
     if (password.length < 8) {
-      setMessage('Password must contain at least 8 characters.');
+      setError('Password must contain at least 8 characters.');
       return;
     }
 
     if (password !== confirmPassword) {
-      setMessage('Your passwords do not match.');
+      setError('Your passwords do not match.');
       return;
     }
 
-    setMessage(
-      'Signup interface is ready. Account creation will be enabled after authentication is connected.'
-    );
+    setLoading(true);
+
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: {
+          data: {
+            full_name: name.trim(),
+          },
+          emailRedirectTo: `${window.location.origin}/login`,
+        },
+      });
+
+      if (error) throw error;
+
+      if (data.session) {
+        router.push('/dashboard');
+        router.refresh();
+      } else {
+        setMessage(
+          'Account created successfully! Please check your email and confirm your account before signing in.'
+        );
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to create your account. Please try again.'
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -70,58 +112,84 @@ export default function SignupPage() {
 
           <form onSubmit={handleSignup} className="mt-8 space-y-5">
             <div>
-              <label className="mb-2 block text-sm font-semibold">
+              <label
+                htmlFor="signup-name"
+                className="mb-2 block text-sm font-semibold"
+              >
                 Full name
               </label>
               <input
+                id="signup-name"
                 required
+                maxLength={100}
+                autoComplete="name"
+                disabled={loading}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Your full name"
-                className="w-full border border-[#deded4] bg-[#fbfbf8] px-4 py-3 text-sm outline-none focus:border-[#28734d]"
+                className="w-full border border-[#deded4] bg-[#fbfbf8] px-4 py-3 text-sm outline-none focus:border-[#28734d] disabled:opacity-60"
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold">
+              <label
+                htmlFor="signup-email"
+                className="mb-2 block text-sm font-semibold"
+              >
                 Email address
               </label>
               <input
+                id="signup-email"
                 required
                 type="email"
+                autoComplete="email"
+                disabled={loading}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full border border-[#deded4] bg-[#fbfbf8] px-4 py-3 text-sm outline-none focus:border-[#28734d]"
+                className="w-full border border-[#deded4] bg-[#fbfbf8] px-4 py-3 text-sm outline-none focus:border-[#28734d] disabled:opacity-60"
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold">
+              <label
+                htmlFor="signup-password"
+                className="mb-2 block text-sm font-semibold"
+              >
                 Password
               </label>
               <input
+                id="signup-password"
                 required
                 minLength={8}
+                autoComplete="new-password"
                 type={showPassword ? 'text' : 'password'}
+                disabled={loading}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 8 characters"
-                className="w-full border border-[#deded4] bg-[#fbfbf8] px-4 py-3 text-sm outline-none focus:border-[#28734d]"
+                className="w-full border border-[#deded4] bg-[#fbfbf8] px-4 py-3 text-sm outline-none focus:border-[#28734d] disabled:opacity-60"
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold">
+              <label
+                htmlFor="signup-confirm-password"
+                className="mb-2 block text-sm font-semibold"
+              >
                 Confirm password
               </label>
               <input
+                id="signup-confirm-password"
                 required
+                minLength={8}
+                autoComplete="new-password"
                 type={showPassword ? 'text' : 'password'}
+                disabled={loading}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Enter password again"
-                className="w-full border border-[#deded4] bg-[#fbfbf8] px-4 py-3 text-sm outline-none focus:border-[#28734d]"
+                className="w-full border border-[#deded4] bg-[#fbfbf8] px-4 py-3 text-sm outline-none focus:border-[#28734d] disabled:opacity-60"
               />
             </div>
 
@@ -129,23 +197,38 @@ export default function SignupPage() {
               <input
                 type="checkbox"
                 checked={showPassword}
+                disabled={loading}
                 onChange={(e) => setShowPassword(e.target.checked)}
                 className="accent-[#28734d]"
               />
               Show passwords
             </label>
 
+            {error && (
+              <div
+                role="alert"
+                className="border border-red-200 bg-red-50 p-3 text-sm leading-6 text-red-700"
+              >
+                {error}
+              </div>
+            )}
+
             {message && (
-              <div className="border border-[#deded4] bg-[#f7f6f1] p-3 text-sm leading-6">
+              <div
+                role="status"
+                aria-live="polite"
+                className="border border-green-200 bg-green-50 p-3 text-sm leading-6 text-green-800"
+              >
                 {message}
               </div>
             )}
 
             <button
               type="submit"
-              className="w-full bg-[#28734d] py-4 text-sm font-bold text-white transition hover:bg-[#1e5c3c]"
+              disabled={loading}
+              className="w-full bg-[#28734d] py-4 text-sm font-bold text-white transition hover:bg-[#1e5c3c] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Create account →
+              {loading ? 'Creating account...' : 'Create account →'}
             </button>
           </form>
 
@@ -160,9 +243,7 @@ export default function SignupPage() {
           </p>
 
           <p className="mt-6 text-center text-xs leading-5 text-[#92938a]">
-            Account registration is a visual preview for now. No account is
-            created and no information is stored until authentication is
-            connected.
+            Your account is securely managed by Supabase Authentication.
           </p>
         </div>
       </div>
