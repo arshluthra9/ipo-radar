@@ -11,10 +11,13 @@ const links = [
   { name: 'GMP Tracker', href: '/gmp' },
   { name: 'Analyzer', href: '/analyzer' },
   { name: 'Allotment', href: '/allotment' },
+  { name: 'Subscription', href: '/subscription' },
   { name: 'Portfolio', href: '/portfolio' },
   { name: 'Watchlist', href: '/watchlist' },
   { name: 'Learn', href: '/learn' },
   { name: 'News', href: '/news' },
+  { name: 'About', href: '/about' },
+  { name: 'How It Works', href: '/how-it-works' },
 ];
 
 const accountLinks = [
@@ -70,10 +73,7 @@ export default function Navbar() {
             </Link>
           ))}
 
-          <Link
-            href="/admin"
-            className={linkClass('/admin')}
-          >
+          <Link href="/admin" className={linkClass('/admin')}>
             Admin
           </Link>
         </div>
