@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 
 export default function DisclaimerPage() {
@@ -8,7 +9,9 @@ export default function DisclaimerPage() {
           Legal information
         </p>
 
-        <h1 className="mt-5 text-4xl font-black md:text-6xl">Disclaimer</h1>
+        <h1 className="mt-5 text-4xl font-black md:text-6xl">
+          Disclaimer
+        </h1>
 
         <p className="mt-5 text-sm text-[#92938a]">
           Last updated: December 2026
@@ -18,8 +21,8 @@ export default function DisclaimerPage() {
           <p className="font-bold">Important notice</p>
           <p className="mt-3 leading-7 text-[#77786f]">
             IPO RADAR is an informational and educational platform. It does not
-            provide investment advice, recommendations, guarantees or assurances
-            of returns.
+            provide investment advice, recommendations, guarantees or
+            assurances of returns.
           </p>
         </div>
 
@@ -30,8 +33,9 @@ export default function DisclaimerPage() {
             </h2>
             <p className="mt-3">
               Information on IPO RADAR is provided for general research and
-              educational purposes. Nothing on this website should be treated as
-              a recommendation to apply for, buy, hold or sell any investment.
+              educational purposes. Nothing on this website should be treated
+              as a recommendation to apply for, buy, hold or sell any
+              investment.
             </p>
           </section>
 
@@ -40,10 +44,10 @@ export default function DisclaimerPage() {
               2. Investment risks
             </h2>
             <p className="mt-3">
-              Investments in IPOs and securities involve market risks, including
-              the possibility of losing some or all of the invested capital.
-              Past performance and historical trends do not guarantee future
-              results.
+              Investments in IPOs and securities involve market risks,
+              including the possibility of losing some or all of the invested
+              capital. Past performance and historical trends do not guarantee
+              future results.
             </p>
           </section>
 
@@ -52,8 +56,8 @@ export default function DisclaimerPage() {
               3. Grey Market Premium (GMP)
             </h2>
             <p className="mt-3">
-              GMP information is unofficial and may be based on informal market
-              observations. It is not an official exchange figure,
+              GMP information is unofficial and may be based on informal
+              market observations. It is not an official exchange figure,
               regulator-approved valuation or guaranteed indication of listing
               price. GMP may be inaccurate, unavailable or change rapidly.
             </p>
@@ -88,9 +92,9 @@ export default function DisclaimerPage() {
               6. External websites
             </h2>
             <p className="mt-3">
-              Links to third-party websites are provided for convenience. IPO
-              RADAR does not control those websites and is not responsible for
-              their content, availability or privacy practices.
+              Links to third-party websites are provided for convenience.
+              IPO RADAR does not control those websites and is not responsible
+              for their content, availability or privacy practices.
             </p>
           </section>
 
@@ -100,13 +104,15 @@ export default function DisclaimerPage() {
             </h2>
             <p className="mt-3">
               Users should read official offer documents, understand the
-              associated risks and consult a qualified financial professional if
-              needed before making investment decisions.
+              associated risks and consult a qualified financial professional
+              if needed before making investment decisions.
             </p>
           </section>
 
           <section>
-            <h2 className="text-xl font-black text-[#20251f]">8. Contact</h2>
+            <h2 className="text-xl font-black text-[#20251f]">
+              8. Contact
+            </h2>
             <p className="mt-3">
               For questions about this disclaimer, please use the contact
               details provided on the website once our contact channel is
@@ -115,9 +121,26 @@ export default function DisclaimerPage() {
           </section>
         </div>
 
-        <div className="mt-14 border-t border-[#deded4] pt-8">
-          <Link href="/" className="text-sm font-bold text-[#28734d]">
+        <div className="mt-14 flex flex-wrap gap-6 border-t border-[#deded4] pt-8">
+          <Link
+            href="/"
+            className="text-sm font-bold text-[#28734d] hover:underline"
+          >
             ← Back to IPO RADAR
+          </Link>
+
+          <Link
+            href="/privacy"
+            className="text-sm font-bold text-[#28734d] hover:underline"
+          >
+            Privacy Policy →
+          </Link>
+
+          <Link
+            href="/about"
+            className="text-sm font-bold text-[#28734d] hover:underline"
+          >
+            About IPO RADAR →
           </Link>
         </div>
       </div>
