@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -78,7 +79,35 @@ export default function LearnPage() {
       (lesson) => category === 'All Lessons' || lesson.category === category
     );
 
-  const activeLesson = selected === null ? null : lessons[selected];
+  const activeLesson =
+    selected === null ? null : lessons[selected] ?? null;
+
+  function openLesson(index: number) {
+    setSelected(index);
+  }
+
+  function closeLesson() {
+    setSelected(null);
+  }
+
+  function changeLesson(direction: -1 | 1) {
+    if (selected === null) return;
+
+    const currentPosition = filtered.findIndex(
+      (lesson) => lesson.index === selected
+    );
+
+    const nextLesson = filtered[currentPosition + direction];
+
+    if (nextLesson) {
+      setSelected(nextLesson.index);
+    }
+  }
+
+  const currentPosition =
+    selected === null
+      ? -1
+      : filtered.findIndex((lesson) => lesson.index === selected);
 
   return (
     <main className="min-h-screen bg-[#f7f6f1] px-6 py-12 text-[#20251f]">
@@ -87,9 +116,11 @@ export default function LearnPage() {
           <p className="mb-3 text-xs font-bold uppercase tracking-[3px] text-[#28734d]">
             Investor education
           </p>
+
           <h1 className="text-4xl font-black tracking-tight md:text-5xl">
             IPO Learning Centre
           </h1>
+
           <p className="mt-3 max-w-2xl text-[#686b62]">
             Build your understanding of IPOs, market demand, company research
             and investment risks — one lesson at a time.
@@ -104,13 +135,17 @@ export default function LearnPage() {
             <p className="mt-3 text-3xl font-black">03</p>
             <p className="mt-1 text-sm text-[#686b62]">Core subjects</p>
           </div>
+
           <div className="border border-[#deded4] bg-white p-6">
             <p className="text-xs font-bold uppercase tracking-wider text-[#28734d]">
               Available lessons
             </p>
             <p className="mt-3 text-3xl font-black">{lessons.length}</p>
-            <p className="mt-1 text-sm text-[#686b62]">Educational guides</p>
+            <p className="mt-1 text-sm text-[#686b62]">
+              Educational guides
+            </p>
           </div>
+
           <div className="border border-[#deded4] bg-white p-6">
             <p className="text-xs font-bold uppercase tracking-wider text-[#28734d]">
               Learning level
@@ -129,14 +164,19 @@ export default function LearnPage() {
           <h2 className="mt-2 text-2xl font-bold">Explore lessons</h2>
         </div>
 
-        <div className="mb-7 flex flex-wrap gap-2">
+        <div
+          className="mb-7 flex flex-wrap gap-2"
+          aria-label="Lesson categories"
+        >
           {categories.map((item) => (
             <button
               key={item}
+              type="button"
               onClick={() => {
                 setCategory(item);
                 setSelected(null);
               }}
+              aria-pressed={category === item}
               className={`border px-4 py-2 text-sm font-semibold transition ${
                 category === item
                   ? 'border-[#28734d] bg-[#28734d] text-white'
@@ -148,26 +188,64 @@ export default function LearnPage() {
           ))}
         </div>
 
-        {activeLesson ? (
+        {activeLesson && selected !== null ? (
           <section className="border border-[#deded4] bg-white p-7 md:p-10">
             <button
-              onClick={() => setSelected(null)}
+              type="button"
+              onClick={closeLesson}
               className="mb-8 text-sm font-semibold text-[#28734d] hover:underline"
             >
               ← Back to all lessons
             </button>
-            <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
-              {activeLesson.category} · {activeLesson.duration}
-            </p>
-            <h2 className="mt-4 text-3xl font-black">{activeLesson.title}</h2>
-            <span className="mt-4 inline-block border border-[#deded4] px-3 py-1 text-xs text-[#686b62]">
-              {activeLesson.level}
-            </span>
-            <p className="mt-8 max-w-3xl text-base leading-8 text-[#55594f]">
-              {activeLesson.content}
-            </p>
-            <div className="mt-10 border-t border-[#deded4] pt-5">
-              <p className="text-xs leading-6 text-[#77796f]">
+
+            <div className="flex flex-wrap items-center gap-3 text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
+              <span>{activeLesson.category}</span>
+              <span aria-hidden="true">·</span>
+              <span>{activeLesson.duration}</span>
+            </div>
+
+            <h2 className="mt-4 text-3xl font-black">
+              {activeLesson.title}
+            </h2>
+
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <span className="border border-[#deded4] px-3 py-1 text-xs text-[#686b62]">
+                {activeLesson.level}
+              </span>
+
+              <span className="text-xs text-[#77796f]">
+                Lesson {currentPosition + 1} of {filtered.length}
+              </span>
+            </div>
+
+            <div className="mt-8 max-w-3xl">
+              <p className="text-base leading-8 text-[#55594f]">
+                {activeLesson.content}
+              </p>
+            </div>
+
+            <div className="mt-10 border-t border-[#deded4] pt-6">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <button
+                  type="button"
+                  onClick={() => changeLesson(-1)}
+                  disabled={currentPosition <= 0}
+                  className="border border-[#deded4] px-5 py-3 text-sm font-semibold transition hover:border-[#28734d] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  ← Previous lesson
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => changeLesson(1)}
+                  disabled={currentPosition === filtered.length - 1}
+                  className="bg-[#28734d] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#205d3e] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Next lesson →
+                </button>
+              </div>
+
+              <p className="mt-6 text-xs leading-6 text-[#77796f]">
                 Educational material only. This lesson is not a recommendation
                 to apply for or invest in any IPO.
               </p>
@@ -178,20 +256,29 @@ export default function LearnPage() {
             {filtered.map((lesson) => (
               <button
                 key={lesson.index}
-                onClick={() => setSelected(lesson.index)}
+                type="button"
+                onClick={() => openLesson(lesson.index)}
                 className="border border-[#deded4] bg-white p-6 text-left transition hover:border-[#28734d]"
               >
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-xs font-bold uppercase tracking-wider text-[#28734d]">
                     {lesson.category}
                   </span>
+
                   <span className="text-xs text-[#77796f]">
                     {lesson.duration}
                   </span>
                 </div>
-                <h3 className="mt-5 text-xl font-bold">{lesson.title}</h3>
+
+                <h3 className="mt-5 text-xl font-bold">
+                  {lesson.title}
+                </h3>
+
                 <div className="mt-5 flex items-center justify-between border-t border-[#eeeDE5] pt-4">
-                  <span className="text-xs text-[#686b62]">{lesson.level}</span>
+                  <span className="text-xs text-[#686b62]">
+                    {lesson.level}
+                  </span>
+
                   <span className="text-sm font-bold text-[#28734d]">
                     Read lesson →
                   </span>
