@@ -1,19 +1,67 @@
+
 'use client';
 
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { supabase } from '@/lib/supabase';
 
 export default function LoginPage() {
+  const router = useRouter();
+
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    alert(
-      'Authentication will be connected when the Supabase backend is ready.'
-    );
+
+    setLoading(true);
+    setMessage('');
+    setError('');
+
+    try {
+      if (mode === 'signup') {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: `${window.location.origin}/login`,
+          },
+        });
+
+        if (error) throw error;
+
+        if (data.session) {
+          router.push('/dashboard');
+          router.refresh();
+        } else {
+          setMessage(
+            'Account created! Please check your email to confirm your account before signing in.'
+          );
+        }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+
+        if (error) throw error;
+
+        router.push('/dashboard');
+        router.refresh();
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Something went wrong. Please try again.'
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -63,7 +111,12 @@ export default function LoginPage() {
 
           <div className="mt-8 grid grid-cols-2 border-b border-[#deded4]">
             <button
-              onClick={() => setMode('login')}
+              type="button"
+              onClick={() => {
+                setMode('login');
+                setError('');
+                setMessage('');
+              }}
               className={`border-b-2 py-3 text-sm font-bold ${
                 mode === 'login'
                   ? 'border-[#28734d] text-[#28734d]'
@@ -72,8 +125,14 @@ export default function LoginPage() {
             >
               Login
             </button>
+
             <button
-              onClick={() => setMode('signup')}
+              type="button"
+              onClick={() => {
+                setMode('signup');
+                setError('');
+                setMessage('');
+              }}
               className={`border-b-2 py-3 text-sm font-bold ${
                 mode === 'signup'
                   ? 'border-[#28734d] text-[#28734d]'
@@ -112,6 +171,7 @@ export default function LoginPage() {
                 required
                 className="w-full border border-[#deded4] bg-[#f7f6f1] px-4 py-3 outline-none focus:border-[#28734d]"
               />
+
               <label className="mt-3 flex items-center gap-2 text-xs text-[#686b62]">
                 <input
                   type="checkbox"
@@ -122,33 +182,33 @@ export default function LoginPage() {
               </label>
             </div>
 
-            {mode === 'login' && (
-              <div className="text-right">
-                <button
-                  type="button"
-                  onClick={() =>
-                    alert(
-                      'Password reset will be available after authentication is connected.'
-                    )
-                  }
-                  className="text-xs font-semibold text-[#28734d] hover:underline"
-                >
-                  Forgot password?
-                </button>
-              </div>
+            {error && (
+              <p className="border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                {error}
+              </p>
+            )}
+
+            {message && (
+              <p className="border border-green-200 bg-green-50 p-3 text-sm text-green-800">
+                {message}
+              </p>
             )}
 
             <button
               type="submit"
-              className="w-full bg-[#28734d] px-5 py-3 font-bold text-white transition hover:bg-[#205d3e]"
+              disabled={loading}
+              className="w-full bg-[#28734d] px-5 py-3 font-bold text-white transition hover:bg-[#205d3e] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {mode === 'login' ? 'Sign in' : 'Create account'}
+              {loading
+                ? 'Please wait...'
+                : mode === 'login'
+                  ? 'Sign in'
+                  : 'Create account'}
             </button>
           </form>
 
           <p className="mt-7 text-center text-xs leading-6 text-[#999a91]">
-            Authentication is not connected yet. This form is a frontend preview
-            and does not create accounts or sign users in.
+            Your account is securely managed by Supabase Authentication.
           </p>
 
           <Link
