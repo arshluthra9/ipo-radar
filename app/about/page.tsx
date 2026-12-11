@@ -100,6 +100,42 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
+      <section className="border-t border-[#deded4] bg-white">
+        <div className="mx-auto max-w-7xl px-6 py-20">
+          <div className="max-w-3xl">
+            <p className="text-xs font-bold uppercase tracking-[3px] text-[#28734d]">
+              The person behind the platform
+            </p>
+
+            <h2 className="mt-5 text-3xl font-black md:text-5xl">
+              Founder &amp; Creator
+            </h2>
+
+            <div className="mt-8 border-l-4 border-[#28734d] pl-6">
+              <h3 className="text-2xl font-black md:text-3xl">
+                Arshpreet Singh Luthra
+              </h3>
+
+              <p className="mt-2 text-sm font-bold uppercase tracking-wider text-[#28734d]">
+                Founder · Designer · Developer
+              </p>
+            </div>
+
+            <p className="mt-8 max-w-2xl text-base leading-8 text-[#77786f]">
+              IPO RADAR was envisioned, designed and developed by Arshpreet
+              Singh Luthra with the aim of making IPO research more accessible,
+              organised and understandable. The platform brings research,
+              market information and investment tracking together in one place.
+            </p>
+
+            <p className="mt-5 text-sm font-medium text-[#686b62]">
+              An independent project built with a focus on clarity,
+              transparency and informed research.
+            </p>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
