@@ -1,13 +1,15 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { supabase } from '@/lib/supabase';
 
 type Holding = {
-  company: string;
+  id: string;
+  company_name: string;
   shares: number;
-  buyPrice: number;
-  currentPrice: number;
+  buy_price: number;
+  current_price: number;
 };
 
 export default function PortfolioPage() {
@@ -16,42 +18,126 @@ export default function PortfolioPage() {
   const [shares, setShares] = useState('');
   const [buyPrice, setBuyPrice] = useState('');
   const [currentPrice, setCurrentPrice] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    async function loadPortfolio() {
+      setLoading(true);
+      setError('');
+
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+
+      if (authError || !user) {
+        setError('Please sign in to view your portfolio.');
+        setLoading(false);
+        return;
+      }
+
+      const { data, error: fetchError } = await supabase
+        .from('portfolio')
+        .select('id, company_name, shares, buy_price, current_price')
+        .eq('user_id', user.id);
+
+      if (fetchError) {
+        setError(fetchError.message);
+      } else {
+        setHoldings((data || []) as Holding[]);
+      }
+
+      setLoading(false);
+    }
+
+    loadPortfolio();
+  }, []);
 
   const invested = holdings.reduce(
-    (sum, item) => sum + item.shares * item.buyPrice,
+    (sum, item) => sum + Number(item.shares) * Number(item.buy_price),
     0
   );
 
   const currentValue = holdings.reduce(
-    (sum, item) => sum + item.shares * item.currentPrice,
+    (sum, item) => sum + Number(item.shares) * Number(item.current_price),
     0
   );
 
   const profitLoss = currentValue - invested;
 
-  function addHolding(e: React.FormEvent<HTMLFormElement>) {
+  async function addHolding(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setError('');
 
-    if (!company.trim() || !shares || !buyPrice || !currentPrice) return;
+    if (
+      !company.trim() ||
+      !shares ||
+      !buyPrice ||
+      currentPrice === '' ||
+      Number(shares) <= 0 ||
+      Number(buyPrice) <= 0 ||
+      Number(currentPrice) < 0
+    ) {
+      setError('Please enter valid investment details.');
+      return;
+    }
 
-    setHoldings([
-      ...holdings,
-      {
-        company: company.trim(),
+    setSaving(true);
+
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      setError('Your session has expired. Please sign in again.');
+      setSaving(false);
+      return;
+    }
+
+    const { data, error: insertError } = await supabase
+      .from('portfolio')
+      .insert({
+        user_id: user.id,
+        company_name: company.trim(),
         shares: Number(shares),
-        buyPrice: Number(buyPrice),
-        currentPrice: Number(currentPrice),
-      },
-    ]);
+        buy_price: Number(buyPrice),
+        current_price: Number(currentPrice),
+      })
+      .select('id, company_name, shares, buy_price, current_price')
+      .single();
 
-    setCompany('');
-    setShares('');
-    setBuyPrice('');
-    setCurrentPrice('');
+    if (insertError) {
+      setError(insertError.message);
+    } else if (data) {
+      setHoldings((previous) => [...previous, data as Holding]);
+      setCompany('');
+      setShares('');
+      setBuyPrice('');
+      setCurrentPrice('');
+    }
+
+    setSaving(false);
   }
 
-  function removeHolding(index: number) {
-    setHoldings(holdings.filter((_, i) => i !== index));
+  async function removeHolding(id: string) {
+    setError('');
+
+    const { error: deleteError } = await supabase
+      .from('portfolio')
+      .delete()
+      .eq('id', id);
+
+    if (deleteError) {
+      setError(deleteError.message);
+      return;
+    }
+
+    setHoldings((previous) =>
+      previous.filter((item) => item.id !== id)
+    );
   }
 
   return (
@@ -97,6 +183,12 @@ export default function PortfolioPage() {
             </p>
           </div>
         </div>
+
+        {error && (
+          <div className="mb-6 border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            {error}
+          </div>
+        )}
 
         <div className="grid gap-8 lg:grid-cols-[1fr_1.5fr]">
           <section className="border border-[#deded4] bg-white p-6">
@@ -167,9 +259,10 @@ export default function PortfolioPage() {
 
               <button
                 type="submit"
-                className="w-full bg-[#28734d] px-5 py-3 font-bold text-white transition hover:bg-[#205d3e]"
+                disabled={saving}
+                className="w-full bg-[#28734d] px-5 py-3 font-bold text-white transition hover:bg-[#205d3e] disabled:opacity-60"
               >
-                + Add to portfolio
+                {saving ? 'Saving...' : '+ Add to portfolio'}
               </button>
             </form>
           </section>
@@ -187,7 +280,11 @@ export default function PortfolioPage() {
               </span>
             </div>
 
-            {holdings.length === 0 ? (
+            {loading ? (
+              <div className="py-16 text-center text-sm text-[#686b62]">
+                Loading your portfolio...
+              </div>
+            ) : holdings.length === 0 ? (
               <div className="border border-dashed border-[#c9c9bd] px-5 py-16 text-center">
                 <p className="text-lg font-bold">No investments added yet</p>
                 <p className="mt-2 text-sm text-[#686b62]">
@@ -208,19 +305,23 @@ export default function PortfolioPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {holdings.map((item, index) => {
-                      const investedAmount = item.shares * item.buyPrice;
-                      const value = item.shares * item.currentPrice;
+                    {holdings.map((item) => {
+                      const investedAmount =
+                        Number(item.shares) * Number(item.buy_price);
+                      const value =
+                        Number(item.shares) * Number(item.current_price);
                       const gain = value - investedAmount;
 
                       return (
                         <tr
-                          key={`${item.company}-${index}`}
+                          key={item.id}
                           className="border-b border-[#eeeDE5]"
                         >
-                          <td className="py-4 font-bold">{item.company}</td>
+                          <td className="py-4 font-bold">
+                            {item.company_name}
+                          </td>
                           <td className="py-4">{item.shares}</td>
-                          <td className="py-4">₹{item.buyPrice}</td>
+                          <td className="py-4">₹{item.buy_price}</td>
                           <td className="py-4">
                             ₹{value.toLocaleString('en-IN')}
                           </td>
@@ -234,7 +335,8 @@ export default function PortfolioPage() {
                           </td>
                           <td className="py-4">
                             <button
-                              onClick={() => removeHolding(index)}
+                              type="button"
+                              onClick={() => removeHolding(item.id)}
                               className="text-xs font-semibold text-red-600 hover:underline"
                             >
                               Remove
@@ -251,9 +353,8 @@ export default function PortfolioPage() {
         </div>
 
         <p className="mt-8 text-xs leading-6 text-[#77796f]">
-          Prices are entered manually. Portfolio data is currently stored only
-          in this page&apos;s temporary state and will reset when you refresh.
-          Database saving and live price updates will be added later. This tool
+          Prices are entered manually. Your holdings are saved to your account
+          in Supabase. Current prices are not automatically updated. This tool
           is for tracking purposes, not investment advice.
         </p>
       </div>
