@@ -1,0 +1,68 @@
+
+import Link from 'next/link';
+
+const footerLinks = [
+  { name: 'About', href: '/about' },
+  { name: 'How It Works', href: '/how-it-works' },
+  { name: 'Learn', href: '/learn' },
+  { name: 'News', href: '/news' },
+  { name: 'Disclaimer', href: '/disclaimer' },
+  { name: 'Privacy Policy', href: '/privacy' },
+];
+
+export default function Footer() {
+  return (
+    <footer className="border-t border-[#deded4] bg-[#f7f6f1] text-[#20251f]">
+      <div className="mx-auto max-w-7xl px-6 py-12">
+        <div className="flex flex-col justify-between gap-8 md:flex-row">
+          <div className="max-w-sm">
+            <Link
+              href="/"
+              className="text-2xl font-black tracking-[-1.5px]"
+            >
+              IPO<span className="text-[#28734d]">RADAR</span>
+            </Link>
+
+            <p className="mt-3 text-sm leading-6 text-[#686b62]">
+              See the opportunity. Understand the risk.
+              Research IPOs, understand market activity and
+              make more informed investment decisions.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="mb-4 text-sm font-bold uppercase tracking-wider">
+              Explore
+            </h3>
+
+            <div className="grid grid-cols-2 gap-x-8 gap-y-3">
+              {footerLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="text-sm text-[#686b62] transition hover:text-[#28734d]"
+                >
+                  {link.name}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-10 border-t border-[#deded4] pt-6">
+          <p className="text-xs leading-5 text-[#77796f]">
+            IPO RADAR is an independent IPO research and
+            information platform. Information is provided
+            for educational purposes only and is not
+            investment advice. Always verify information
+            through official sources before investing.
+          </p>
+
+          <p className="mt-4 text-xs text-[#77796f]">
+            © {new Date().getFullYear()} IPO RADAR. All rights reserved.
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}
