@@ -1,16 +1,31 @@
-'use client';
-
-import { useState } from 'react';
 
 export default function AllotmentPage() {
-  const [company, setCompany] = useState('');
-  const [application, setApplication] = useState('');
-  const [pan, setPan] = useState('');
-  const [status, setStatus] = useState(false);
-
-  function checkApplication() {
-    setStatus(true);
-  }
+  const steps = [
+    {
+      number: '01',
+      title: 'Identify the IPO registrar',
+      description:
+        'Find the registrar named in the IPO offer documents or official exchange announcement.',
+    },
+    {
+      number: '02',
+      title: 'Visit its official website',
+      description:
+        'Open the registrar website directly. Avoid unofficial links shared through messages or advertisements.',
+    },
+    {
+      number: '03',
+      title: 'Check your application',
+      description:
+        'Follow the registrar instructions and enter your details only on its verified official portal.',
+    },
+    {
+      number: '04',
+      title: 'Verify the result',
+      description:
+        'Confirm the published allotment status and check your bank or demat account for the corresponding updates.',
+    },
+  ];
 
   return (
     <main className="min-h-screen bg-[#f7f6f1] text-[#20251f]">
@@ -28,126 +43,80 @@ export default function AllotmentPage() {
         </h1>
 
         <p className="mt-6 max-w-xl text-base leading-7 text-[#686b62]">
-          Organise your IPO application details and find the official registrar
-          or exchange website to check your allotment status.
+          Find out how to verify your IPO allotment through official registrar
+          and exchange sources. Your personal application details stay out of
+          IPO RADAR.
         </p>
 
         <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_0.8fr]">
           <div className="border border-[#deded4] p-7 sm:p-9">
             <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
-              Application details
+              Official status checker
             </p>
 
-            <div className="mt-8 space-y-6">
-              <div>
-                <label className="text-xs font-bold uppercase tracking-wider text-[#686b62]">
-                  IPO / Company name
-                </label>
-                <input
-                  value={company}
-                  onChange={(e) => {
-                    setCompany(e.target.value);
-                    setStatus(false);
-                  }}
-                  placeholder="Enter IPO name"
-                  className="mt-2 w-full border border-[#d0d0c5] bg-transparent px-4 py-3 text-sm outline-none focus:border-[#28734d]"
-                />
-              </div>
+            <h2 className="mt-4 text-2xl font-semibold">
+              Check directly with the registrar.
+            </h2>
 
-              <div>
-                <label className="text-xs font-bold uppercase tracking-wider text-[#686b62]">
-                  Application number
-                </label>
-                <input
-                  value={application}
-                  onChange={(e) => {
-                    setApplication(e.target.value);
-                    setStatus(false);
-                  }}
-                  placeholder="Enter application number"
-                  className="mt-2 w-full border border-[#d0d0c5] bg-transparent px-4 py-3 text-sm outline-none focus:border-[#28734d]"
-                />
-              </div>
+            <p className="mt-4 text-sm leading-7 text-[#686b62]">
+              The official registrar publishes the allotment result after the
+              allotment process. IPO RADAR does not currently retrieve or
+              verify individual allotment results.
+            </p>
 
-              <div>
-                <label className="text-xs font-bold uppercase tracking-wider text-[#686b62]">
-                  PAN number
-                </label>
-                <input
-                  value={pan}
-                  onChange={(e) => {
-                    setPan(e.target.value.toUpperCase());
-                    setStatus(false);
-                  }}
-                  placeholder="Enter PAN"
-                  maxLength={10}
-                  className="mt-2 w-full border border-[#d0d0c5] bg-transparent px-4 py-3 text-sm uppercase outline-none focus:border-[#28734d]"
-                />
-                <p className="mt-2 text-xs text-[#77796f]">
-                  Your PAN is used only as an input here. It is not sent to a
-                  registrar or stored by this page.
-                </p>
-              </div>
+            <div className="mt-8 border border-[#d4d4c9] bg-[#eeede6] p-5 sm:p-6">
+              <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#a16b36]">
+                Integration pending
+              </p>
 
-              <button
-                onClick={checkApplication}
-                disabled={!company.trim() || !application.trim() || !pan.trim()}
-                className="w-full bg-[#28734d] px-6 py-4 text-sm font-semibold text-white transition hover:bg-[#1d593a] disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Prepare allotment check ↗
-              </button>
+              <h3 className="mt-3 text-lg font-semibold">
+                Registrar directory is being prepared.
+              </h3>
+
+              <p className="mt-2 text-sm leading-6 text-[#77796f]">
+                Verified registrar names and their official allotment links
+                will be added when reliable sources are connected. We will not
+                display unverified links or invented results.
+              </p>
             </div>
 
-            {status && (
-              <div className="mt-6 border border-[#d0d0c5] bg-[#eeede6] p-5">
-                <p className="font-semibold">Details ready</p>
-                <p className="mt-2 text-sm leading-6 text-[#686b62]">
-                  Your application details have been entered. This demo does not
-                  connect to registrar databases, so it cannot confirm
-                  allotment. Use the official registrar or exchange website for
-                  the actual result.
-                </p>
-              </div>
-            )}
+            <div className="mt-7 border-t border-[#deded4] pt-6">
+              <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#28734d]">
+                Your privacy matters
+              </p>
+
+              <p className="mt-3 text-sm leading-7 text-[#686b62]">
+                IPO RADAR will not ask you to enter your PAN, application
+                number, bank details or demat credentials to check allotment.
+                Enter required information only on the verified official
+                registrar portal.
+              </p>
+            </div>
           </div>
 
           <aside className="h-fit bg-[#eeede6] p-7 sm:p-9">
             <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
               How to check
             </p>
+
             <h2 className="mt-4 text-2xl font-semibold">
-              Verify through official sources.
+              Four steps to verify your result.
             </h2>
 
             <div className="mt-8 space-y-6">
-              {[
-                [
-                  '01',
-                  'Find the registrar',
-                  'Identify the official registrar for your IPO.',
-                ],
-                [
-                  '02',
-                  'Enter your details',
-                  'Use the application number or PAN on its official portal.',
-                ],
-                [
-                  '03',
-                  'View the result',
-                  'Check the allotment status published by the registrar.',
-                ],
-              ].map(([number, title, description]) => (
+              {steps.map((step) => (
                 <div
-                  key={number}
+                  key={step.number}
                   className="flex gap-4 border-t border-[#d4d4c9] pt-5"
                 >
                   <span className="text-xs font-bold text-[#28734d]">
-                    {number}
+                    {step.number}
                   </span>
+
                   <div>
-                    <h3 className="font-semibold">{title}</h3>
+                    <h3 className="font-semibold">{step.title}</h3>
                     <p className="mt-2 text-sm leading-6 text-[#77796f]">
-                      {description}
+                      {step.description}
                     </p>
                   </div>
                 </div>
@@ -156,10 +125,21 @@ export default function AllotmentPage() {
           </aside>
         </div>
 
-        <p className="mt-10 border-t border-[#deded4] pt-6 text-xs leading-6 text-[#77796f]">
-          IPO RADAR does not currently retrieve allotment results. Never share
-          your PAN or application details with unofficial websites.
-        </p>
+        <div className="mt-10 border-l-2 border-[#a16b36] bg-[#efede5] p-6 sm:p-8">
+          <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#a16b36]">
+            Security reminder
+          </p>
+
+          <h3 className="mt-3 text-lg font-semibold">
+            Never share sensitive details with unofficial websites.
+          </h3>
+
+          <p className="mt-2 max-w-3xl text-sm leading-7 text-[#686b62]">
+            Use only the registrar or exchange website identified in official
+            IPO documents. IPO RADAR is an informational platform and does not
+            guarantee allotment or provide individual allotment confirmation.
+          </p>
+        </div>
       </section>
     </main>
   );
