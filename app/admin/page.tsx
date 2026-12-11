@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -46,11 +47,14 @@ export default function AdminPage() {
             <p className="mb-3 text-xs font-bold uppercase tracking-[3px] text-[#28734d]">
               Administration
             </p>
-            <h1 className="text-4xl font-black md:text-5xl">Control Centre</h1>
+            <h1 className="text-4xl font-black md:text-5xl">
+              Control Centre
+            </h1>
             <p className="mt-3 text-[#686b62]">
-              Manage IPO RADAR's information and platform operations.
+              Manage IPO listings, market data and platform content.
             </p>
           </div>
+
           <span className="border border-[#deded4] bg-white px-4 py-2 text-xs font-bold text-[#686b62]">
             ADMIN INTERFACE PREVIEW
           </span>
