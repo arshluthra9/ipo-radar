@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -24,6 +25,7 @@ export default function ExplorerPage() {
               investigate IPO opportunities across the world.
             </p>
           </div>
+
           <div className="border-l-2 border-[#28734d] pl-5">
             <p className="text-xs uppercase tracking-[1.5px] text-[#77796f]">
               Coverage
@@ -33,15 +35,33 @@ export default function ExplorerPage() {
         </div>
 
         <div className="mt-14 border-y border-[#deded4] py-8">
-          <label className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">
+          <label
+            htmlFor="company-search"
+            className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]"
+          >
             Search companies
           </label>
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by company name, industry or symbol..."
-            className="mt-3 w-full border border-[#d5d5ca] bg-transparent px-5 py-4 text-sm outline-none transition focus:border-[#28734d]"
-          />
+
+          <div className="relative mt-3">
+            <input
+              id="company-search"
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by company name, industry or symbol..."
+              className="w-full border border-[#d5d5ca] bg-transparent px-5 py-4 pr-16 text-sm outline-none transition focus:border-[#28734d]"
+            />
+
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#28734d] hover:underline"
+              >
+                Clear
+              </button>
+            )}
+          </div>
 
           <div className="mt-8 grid gap-8 sm:grid-cols-2">
             <div>
@@ -52,8 +72,10 @@ export default function ExplorerPage() {
                 {['All Markets', 'India', 'Global'].map((item) => (
                   <button
                     key={item}
+                    type="button"
+                    aria-pressed={market === item}
                     onClick={() => setMarket(item)}
-                    className={`border px-4 py-3 text-xs font-semibold ${
+                    className={`border px-4 py-3 text-xs font-semibold transition ${
                       market === item
                         ? 'border-[#28734d] bg-[#28734d] text-white'
                         : 'border-[#d5d5ca] hover:border-[#28734d]'
@@ -73,8 +95,10 @@ export default function ExplorerPage() {
                 {['All IPOs', 'Upcoming', 'Ongoing', 'Listed'].map((item) => (
                   <button
                     key={item}
+                    type="button"
+                    aria-pressed={category === item}
                     onClick={() => setCategory(item)}
-                    className={`border px-4 py-3 text-xs font-semibold ${
+                    className={`border px-4 py-3 text-xs font-semibold transition ${
                       category === item
                         ? 'border-[#20251f] bg-[#20251f] text-white'
                         : 'border-[#d5d5ca] hover:border-[#20251f]'
@@ -131,10 +155,7 @@ export default function ExplorerPage() {
         <div className="mt-14 grid gap-6 border-t border-[#deded4] pt-8 sm:grid-cols-3">
           {[
             ['Company profiles', 'Understand the business behind every IPO.'],
-            [
-              'Industry discovery',
-              'Explore offerings across different sectors.',
-            ],
+            ['Industry discovery', 'Explore offerings across different sectors.'],
             ['Market comparison', 'Compare companies across global markets.'],
           ].map(([title, description]) => (
             <div key={title}>
@@ -146,14 +167,6 @@ export default function ExplorerPage() {
           ))}
         </div>
       </section>
-
-      <footer className="border-t border-[#deded4]">
-        <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-3 px-6 py-7 text-xs text-[#77796f]">
-          <span className="font-bold text-[#20251f]">IPO RADAR</span>
-          <span>Research. Understand. Track.</span>
-          <span>Not investment advice.</span>
-        </div>
-      </footer>
     </main>
   );
 }
