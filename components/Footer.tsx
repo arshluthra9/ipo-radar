@@ -58,9 +58,18 @@ export default function Footer() {
             through official sources before investing.
           </p>
 
-          <p className="mt-4 text-xs text-[#77796f]">
-            © {new Date().getFullYear()} IPO RADAR. All rights reserved.
-          </p>
+          <div className="mt-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <p className="text-xs text-[#77796f]">
+              © {new Date().getFullYear()} IPO RADAR. All rights reserved.
+            </p>
+
+            <p className="text-xs font-medium text-[#686b62]">
+              Designed &amp; Developed by{' '}
+              <span className="font-bold text-[#28734d]">
+                Arshpreet Singh Luthra
+              </span>
+            </p>
+          </div>
         </div>
       </div>
     </footer>
