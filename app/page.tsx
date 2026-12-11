@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -150,7 +151,7 @@ export default function Home() {
           Beyond the headlines
         </p>
         <h2 className="mt-4 max-w-2xl text-4xl font-semibold leading-tight tracking-[-1.5px]">
-          Don't just follow an IPO. Understand the business behind it.
+          Don&apos;t just follow an IPO. Understand the business behind it.
         </h2>
 
         <div className="mt-12 grid gap-8 border-t border-[#deded4] pt-8 sm:grid-cols-3">
