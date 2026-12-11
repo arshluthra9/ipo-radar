@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -44,12 +45,20 @@ export default function NewsPage() {
     const matchesCategory =
       activeCategory === 'All News' || item.category === activeCategory;
 
+    const query = search.trim().toLowerCase();
+
     const matchesSearch =
-      item.title.toLowerCase().includes(search.toLowerCase()) ||
-      item.description.toLowerCase().includes(search.toLowerCase());
+      item.title.toLowerCase().includes(query) ||
+      item.description.toLowerCase().includes(query) ||
+      item.category.toLowerCase().includes(query);
 
     return matchesCategory && matchesSearch;
   });
+
+  function resetFilters() {
+    setActiveCategory('All News');
+    setSearch('');
+  }
 
   return (
     <main className="min-h-screen bg-[#f7f6f1] px-6 py-12 text-[#20251f]">
@@ -104,19 +113,40 @@ export default function NewsPage() {
             <h2 className="mt-2 text-2xl font-bold">Latest coverage</h2>
           </div>
 
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search news topics..."
-            className="w-full border border-[#deded4] bg-white px-4 py-3 text-sm outline-none focus:border-[#28734d] md:max-w-xs"
-          />
+          <div className="relative w-full md:max-w-xs">
+            <label htmlFor="news-search" className="sr-only">
+              Search news topics
+            </label>
+
+            <input
+              id="news-search"
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search news topics..."
+              className="w-full border border-[#deded4] bg-white px-4 py-3 pr-16 text-sm outline-none focus:border-[#28734d]"
+            />
+
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#28734d] hover:underline"
+                aria-label="Clear search"
+              >
+                Clear
+              </button>
+            )}
+          </div>
         </div>
 
-        <div className="mb-8 flex flex-wrap gap-2">
+        <div className="mb-8 flex flex-wrap gap-2" aria-label="News categories">
           {categories.map((category) => (
             <button
               key={category}
+              type="button"
               onClick={() => setActiveCategory(category)}
+              aria-pressed={activeCategory === category}
               className={`border px-4 py-2 text-sm font-semibold transition ${
                 activeCategory === category
                   ? 'border-[#28734d] bg-[#28734d] text-white'
@@ -128,6 +158,11 @@ export default function NewsPage() {
           ))}
         </div>
 
+        <p className="mb-4 text-xs text-[#77796f]" aria-live="polite">
+          Showing {filteredSections.length} of {newsSections.length} coverage
+          categories
+        </p>
+
         <div className="grid gap-4 md:grid-cols-2">
           {filteredSections.map((item) => (
             <article
@@ -138,7 +173,9 @@ export default function NewsPage() {
                 <span className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
                   {item.category}
                 </span>
-                <span className="text-xl text-[#28734d]">↗</span>
+                <span aria-hidden="true" className="text-xl text-[#28734d]">
+                  ↗
+                </span>
               </div>
 
               <h3 className="text-2xl font-bold">{item.title}</h3>
@@ -159,26 +196,36 @@ export default function NewsPage() {
         {filteredSections.length === 0 && (
           <div className="border border-dashed border-[#c9c9bd] bg-white p-12 text-center">
             <p className="font-bold">No matching topics found.</p>
+
             <p className="mt-2 text-sm text-[#686b62]">
               Try another search or category.
             </p>
+
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="mt-5 bg-[#28734d] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#205d3e]"
+            >
+              Reset filters
+            </button>
           </div>
         )}
 
         <section className="mt-12 border-t border-[#deded4] pt-8">
           <h2 className="text-xl font-bold">Our editorial standard</h2>
+
           <p className="mt-3 max-w-3xl text-sm leading-7 text-[#686b62]">
             News and market information will be attributed to identifiable
             sources. Rumours, unofficial GMP figures and confirmed exchange
-            announcements will be clearly distinguished. No fabricated headlines
-            or market figures.
+            announcements will be clearly distinguished. No fabricated
+            headlines or market figures.
           </p>
         </section>
 
         <p className="mt-8 text-xs leading-6 text-[#77796f]">
           News feeds and verified source integrations have not been connected
-          yet. This page currently displays the planned coverage categories, not
-          live news.
+          yet. This page currently displays the planned coverage categories,
+          not live news.
         </p>
       </div>
     </main>
