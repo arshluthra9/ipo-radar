@@ -82,7 +82,7 @@ export default function CalendarPage() {
         </div>
 
         <div className="mt-10">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#28734d]">
                 {market} market
@@ -132,6 +132,7 @@ export default function CalendarPage() {
               Find companies preparing to enter the public market.
             </p>
           </div>
+
           <div>
             <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">
               02 — Follow
@@ -141,6 +142,7 @@ export default function CalendarPage() {
               Follow subscription activity as verified updates become available.
             </p>
           </div>
+
           <div>
             <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">
               03 — Review
@@ -152,14 +154,6 @@ export default function CalendarPage() {
           </div>
         </div>
       </section>
-
-      <footer className="border-t border-[#deded4]">
-        <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-3 px-6 py-7 text-xs text-[#77796f]">
-          <span className="font-bold text-[#20251f]">IPO RADAR</span>
-          <span>Research. Understand. Track.</span>
-          <span>Information only. Not investment advice.</span>
-        </div>
-      </footer>
     </main>
   );
 }
