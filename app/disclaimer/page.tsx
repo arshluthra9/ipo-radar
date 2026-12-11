@@ -126,21 +126,21 @@ export default function DisclaimerPage() {
             href="/"
             className="text-sm font-bold text-[#28734d] hover:underline"
           >
-            ← Back to IPO RADAR
+            Back to IPO RADAR
           </Link>
 
           <Link
             href="/privacy"
             className="text-sm font-bold text-[#28734d] hover:underline"
           >
-            Privacy Policy →
+            Privacy Policy
           </Link>
 
           <Link
             href="/about"
             className="text-sm font-bold text-[#28734d] hover:underline"
           >
-            About IPO RADAR →
+            About IPO RADAR
           </Link>
         </div>
       </div>
