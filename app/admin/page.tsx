@@ -36,6 +36,8 @@ const sections = [
   },
 ];
 
+const tabs = ['Overview', 'Content', 'Data Sources', 'Users'];
+
 export default function AdminPage() {
   const [active, setActive] = useState('Overview');
 
@@ -60,12 +62,14 @@ export default function AdminPage() {
           </span>
         </div>
 
-        <div className="mb-8 flex flex-wrap gap-2">
-          {['Overview', 'Content', 'Data Sources', 'Users'].map((item) => (
+        <div className="mb-8 flex flex-wrap gap-2" aria-label="Admin sections">
+          {tabs.map((item) => (
             <button
               key={item}
+              type="button"
+              aria-pressed={active === item}
               onClick={() => setActive(item)}
-              className={`border px-5 py-3 text-sm font-semibold ${
+              className={`border px-5 py-3 text-sm font-semibold transition ${
                 active === item
                   ? 'border-[#28734d] bg-[#28734d] text-white'
                   : 'border-[#deded4] bg-white text-[#686b62] hover:border-[#28734d]'
@@ -130,7 +134,7 @@ export default function AdminPage() {
                   {item.description}
                 </p>
                 <p className="mt-5 text-xs text-[#999a91]">
-                  Editing tools will be connected later.
+                  Editing tools will be connected during backend integration.
                 </p>
               </div>
             ))}
