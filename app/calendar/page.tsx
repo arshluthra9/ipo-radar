@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -111,7 +112,7 @@ export default function CalendarPage() {
               </h3>
               <p className="mt-3 max-w-md text-sm leading-6 text-[#77796f]">
                 Verified {market} IPO listings will appear here when a reliable
-                data source is connected. We won't invent company names, dates
+                data source is connected. We won&apos;t invent company names, dates
                 or prices.
               </p>
               <p className="mt-5 text-[10px] font-bold uppercase tracking-[1.5px] text-[#a16b36]">
