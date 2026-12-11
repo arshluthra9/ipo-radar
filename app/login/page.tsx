@@ -20,14 +20,18 @@ export default function LoginPage() {
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
+    if (loading) return;
+
     setLoading(true);
     setMessage('');
     setError('');
 
+    const normalizedEmail = email.trim();
+
     try {
       if (mode === 'signup') {
         const { data, error } = await supabase.auth.signUp({
-          email,
+          email: normalizedEmail,
           password,
           options: {
             emailRedirectTo: `${window.location.origin}/login`,
@@ -46,7 +50,7 @@ export default function LoginPage() {
         }
       } else {
         const { error } = await supabase.auth.signInWithPassword({
-          email,
+          email: normalizedEmail,
           password,
         });
 
@@ -57,7 +61,9 @@ export default function LoginPage() {
       }
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : 'Something went wrong. Please try again.'
+        err instanceof Error
+          ? err.message
+          : 'Something went wrong. Please try again.'
       );
     } finally {
       setLoading(false);
@@ -76,6 +82,7 @@ export default function LoginPage() {
             <p className="mb-4 text-xs font-bold uppercase tracking-[3px] text-[#85bd98]">
               Your investor workspace
             </p>
+
             <h1 className="text-4xl font-black leading-tight md:text-5xl">
               Research.
               <br />
@@ -83,6 +90,7 @@ export default function LoginPage() {
               <br />
               Track.
             </h1>
+
             <p className="mt-6 max-w-sm text-sm leading-7 text-[#c6c9c1]">
               Follow IPO opportunities, organise your research and keep your
               investment information in one place.
@@ -117,6 +125,7 @@ export default function LoginPage() {
                 setError('');
                 setMessage('');
               }}
+              aria-pressed={mode === 'login'}
               className={`border-b-2 py-3 text-sm font-bold ${
                 mode === 'login'
                   ? 'border-[#28734d] text-[#28734d]'
@@ -133,6 +142,7 @@ export default function LoginPage() {
                 setError('');
                 setMessage('');
               }}
+              aria-pressed={mode === 'signup'}
               className={`border-b-2 py-3 text-sm font-bold ${
                 mode === 'signup'
                   ? 'border-[#28734d] text-[#28734d]'
@@ -145,31 +155,47 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="mt-7 space-y-5">
             <div>
-              <label className="mb-2 block text-sm font-semibold">
+              <label
+                htmlFor="login-email"
+                className="mb-2 block text-sm font-semibold"
+              >
                 Email address
               </label>
+
               <input
+                id="login-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
+                autoComplete="email"
                 required
-                className="w-full border border-[#deded4] bg-[#f7f6f1] px-4 py-3 outline-none focus:border-[#28734d]"
+                disabled={loading}
+                className="w-full border border-[#deded4] bg-[#f7f6f1] px-4 py-3 outline-none focus:border-[#28734d] disabled:opacity-60"
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold">
+              <label
+                htmlFor="login-password"
+                className="mb-2 block text-sm font-semibold"
+              >
                 Password
               </label>
+
               <input
+                id="login-password"
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
+                autoComplete={
+                  mode === 'signup' ? 'new-password' : 'current-password'
+                }
                 minLength={6}
                 required
-                className="w-full border border-[#deded4] bg-[#f7f6f1] px-4 py-3 outline-none focus:border-[#28734d]"
+                disabled={loading}
+                className="w-full border border-[#deded4] bg-[#f7f6f1] px-4 py-3 outline-none focus:border-[#28734d] disabled:opacity-60"
               />
 
               <label className="mt-3 flex items-center gap-2 text-xs text-[#686b62]">
@@ -177,19 +203,27 @@ export default function LoginPage() {
                   type="checkbox"
                   checked={showPassword}
                   onChange={(e) => setShowPassword(e.target.checked)}
+                  disabled={loading}
                 />
                 Show password
               </label>
             </div>
 
             {error && (
-              <p className="border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              <p
+                role="alert"
+                className="border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+              >
                 {error}
               </p>
             )}
 
             {message && (
-              <p className="border border-green-200 bg-green-50 p-3 text-sm text-green-800">
+              <p
+                role="status"
+                aria-live="polite"
+                className="border border-green-200 bg-green-50 p-3 text-sm text-green-800"
+              >
                 {message}
               </p>
             )}
