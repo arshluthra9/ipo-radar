@@ -1,66 +1,264 @@
 
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { supabase } from '@/lib/supabase';
+
+type IPO = {
+  id: string;
+  company_name: string;
+  market: string;
+  price_band: string | null;
+  status: string;
+  open_date: string | null;
+  close_date: string | null;
+};
 
 type WatchItem = {
   id: string;
-  company: string;
-  issuePrice: string;
-  market: string;
-  note: string;
+  ipo_id: string;
+  note: string | null;
+  created_at: string;
+  ipo: IPO | null;
 };
 
 export default function WatchlistPage() {
   const [items, setItems] = useState<WatchItem[]>([]);
-  const [company, setCompany] = useState('');
-  const [issuePrice, setIssuePrice] = useState('');
-  const [market, setMarket] = useState('India');
+  const [ipos, setIpos] = useState<IPO[]>([]);
+  const [userId, setUserId] = useState('');
+  const [selectedIpo, setSelectedIpo] = useState('');
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [adding, setAdding] = useState(false);
+  const [savingNoteId, setSavingNoteId] = useState('');
+  const [removingId, setRemovingId] = useState('');
+  const [clearing, setClearing] = useState(false);
+  const [editedNotes, setEditedNotes] = useState<Record<string, string>>({});
 
-  function addItem(e: FormEvent<HTMLFormElement>) {
+  const loadWatchlist = useCallback(async () => {
+    setLoading(true);
+    setError('');
+
+    try {
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+
+      if (authError || !user) {
+        setError('Please log in to access your watchlist.');
+        setLoading(false);
+        return;
+      }
+
+      setUserId(user.id);
+
+      const [ipoResult, watchlistResult] = await Promise.all([
+        supabase
+          .from('ipos')
+          .select(
+            'id, company_name, market, price_band, status, open_date, close_date'
+          )
+          .order('company_name', { ascending: true }),
+
+        supabase
+          .from('watchlist')
+          .select(`
+            id,
+            ipo_id,
+            note,
+            created_at,
+            ipo:ipos!watchlist_ipo_id_fkey (
+              id,
+              company_name,
+              market,
+              price_band,
+              status,
+              open_date,
+              close_date
+            )
+          `)
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false }),
+      ]);
+
+      if (ipoResult.error) throw ipoResult.error;
+      if (watchlistResult.error) throw watchlistResult.error;
+
+      setIpos((ipoResult.data || []) as IPO[]);
+      setItems((watchlistResult.data || []) as unknown as WatchItem[]);
+    } catch (err) {
+      console.error('Watchlist loading error:', err);
+      setError('Unable to load your watchlist. Please refresh and try again.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadWatchlist();
+  }, [loadWatchlist]);
+
+  async function addItem(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError('');
 
-    const trimmedCompany = company.trim();
-    const trimmedPrice = issuePrice.trim();
-
-    if (!trimmedCompany) {
-      setError('Please enter a company or IPO name.');
+    if (!userId) {
+      setError('Please log in before adding an IPO.');
       return;
     }
 
-    if (
-      trimmedPrice &&
-      (!Number.isFinite(Number(trimmedPrice)) || Number(trimmedPrice) < 0)
-    ) {
-      setError('Please enter a valid issue price.');
+    if (!selectedIpo) {
+      setError('Please select an IPO.');
       return;
     }
 
-    const newItem: WatchItem = {
-      id: crypto.randomUUID(),
-      company: trimmedCompany,
-      issuePrice: trimmedPrice,
-      market,
-      note: note.trim(),
-    };
+    if (items.some((item) => item.ipo_id === selectedIpo)) {
+      setError('This IPO is already in your watchlist.');
+      return;
+    }
 
-    setItems((current) => [...current, newItem]);
+    setAdding(true);
 
-    setCompany('');
-    setIssuePrice('');
-    setNote('');
-    setMarket('India');
+    try {
+      const { data, error: insertError } = await supabase
+        .from('watchlist')
+        .insert({
+          user_id: userId,
+          ipo_id: selectedIpo,
+          note: note.trim() || null,
+        })
+        .select(`
+          id,
+          ipo_id,
+          note,
+          created_at,
+          ipo:ipos!watchlist_ipo_id_fkey (
+            id,
+            company_name,
+            market,
+            price_band,
+            status,
+            open_date,
+            close_date
+          )
+        `)
+        .single();
+
+      if (insertError) throw insertError;
+
+      setItems((current) => [
+        data as unknown as WatchItem,
+        ...current,
+      ]);
+
+      setSelectedIpo('');
+      setNote('');
+    } catch (err: unknown) {
+      console.error('Watchlist insert error:', err);
+
+      const message =
+        err instanceof Error ? err.message : '';
+
+      setError(
+        message.includes('duplicate') || message.includes('unique')
+          ? 'This IPO is already in your watchlist.'
+          : 'Unable to add this IPO. Please try again.'
+      );
+    } finally {
+      setAdding(false);
+    }
   }
 
-  function removeItem(id: string) {
-    setItems((current) => current.filter((item) => item.id !== id));
+  async function saveNote(item: WatchItem) {
+    setError('');
+
+    const updatedNote = editedNotes[item.id] ?? item.note ?? '';
+
+    if (updatedNote.length > 1000) {
+      setError('Research notes cannot exceed 1000 characters.');
+      return;
+    }
+
+    setSavingNoteId(item.id);
+
+    try {
+      const { error: updateError } = await supabase
+        .from('watchlist')
+        .update({
+          note: updatedNote.trim() || null,
+        })
+        .eq('id', item.id)
+        .eq('user_id', userId);
+
+      if (updateError) throw updateError;
+
+      setItems((current) =>
+        current.map((savedItem) =>
+          savedItem.id === item.id
+            ? { ...savedItem, note: updatedNote.trim() || null }
+            : savedItem
+        )
+      );
+
+      setEditedNotes((current) => {
+        const updated = { ...current };
+        delete updated[item.id];
+        return updated;
+      });
+    } catch (err) {
+      console.error('Note update error:', err);
+      setError('Unable to save your research note. Please try again.');
+    } finally {
+      setSavingNoteId('');
+    }
   }
 
-  function clearWatchlist() {
-    setItems([]);
+  async function removeItem(id: string) {
+    setError('');
+    setRemovingId(id);
+
+    try {
+      const { error: deleteError } = await supabase
+        .from('watchlist')
+        .delete()
+        .eq('id', id)
+        .eq('user_id', userId);
+
+      if (deleteError) throw deleteError;
+
+      setItems((current) => current.filter((item) => item.id !== id));
+    } catch (err) {
+      console.error('Watchlist delete error:', err);
+      setError('Unable to remove this IPO. Please try again.');
+    } finally {
+      setRemovingId('');
+    }
+  }
+
+  async function clearWatchlist() {
+    if (!window.confirm('Remove all IPOs from your watchlist?')) return;
+
+    setError('');
+    setClearing(true);
+
+    try {
+      const { error: deleteError } = await supabase
+        .from('watchlist')
+        .delete()
+        .eq('user_id', userId);
+
+      if (deleteError) throw deleteError;
+
+      setItems([]);
+      setEditedNotes({});
+    } catch (err) {
+      console.error('Clear watchlist error:', err);
+      setError('Unable to clear your watchlist. Please try again.');
+    } finally {
+      setClearing(false);
+    }
   }
 
   return (
@@ -89,83 +287,64 @@ export default function WatchlistPage() {
 
             <form onSubmit={addItem} className="space-y-4">
               <div>
-                <label
-                  htmlFor="company"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  Company / IPO name
-                </label>
-
-                <input
-                  id="company"
-                  type="text"
-                  value={company}
-                  onChange={(e) => setCompany(e.target.value)}
-                  placeholder="Enter company name"
-                  maxLength={100}
-                  className="w-full border border-[#deded4] bg-[#f7f6f1] px-4 py-3 outline-none focus:border-[#28734d]"
-                  required
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="market"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  Market
+                <label htmlFor="ipo" className="mb-2 block text-sm font-semibold">
+                  Select IPO
                 </label>
 
                 <select
-                  id="market"
-                  value={market}
-                  onChange={(e) => setMarket(e.target.value)}
+                  id="ipo"
+                  value={selectedIpo}
+                  onChange={(e) => setSelectedIpo(e.target.value)}
                   className="w-full border border-[#deded4] bg-[#f7f6f1] px-4 py-3 outline-none focus:border-[#28734d]"
+                  required
+                  disabled={loading || adding || ipos.length === 0}
                 >
-                  <option>India</option>
-                  <option>United States</option>
-                  <option>United Kingdom</option>
-                  <option>Other Global</option>
+                  <option value="">Choose an IPO</option>
+                  {ipos.map((ipo) => (
+                    <option key={ipo.id} value={ipo.id}>
+                      {ipo.company_name} ({ipo.market})
+                    </option>
+                  ))}
                 </select>
+
+                {ipos.length === 0 && !loading && (
+                  <p className="mt-2 text-xs text-[#77796f]">
+                    No IPO records are currently available.
+                  </p>
+                )}
               </div>
 
-              <div>
-                <label
-                  htmlFor="issuePrice"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  Issue price (optional)
-                </label>
+              {selectedIpo && (
+                <div className="border border-[#deded4] bg-[#f7f6f1] p-4">
+                  {(() => {
+                    const ipo = ipos.find((item) => item.id === selectedIpo);
+                    if (!ipo) return null;
 
-                <input
-                  id="issuePrice"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={issuePrice}
-                  onChange={(e) => setIssuePrice(e.target.value)}
-                  placeholder="e.g. 150"
-                  className="w-full border border-[#deded4] bg-[#f7f6f1] px-4 py-3 outline-none focus:border-[#28734d]"
-                />
-
-                <p className="mt-1 text-xs text-[#77796f]">
-                  Enter the price in the currency used by that market.
-                </p>
-              </div>
+                    return (
+                      <>
+                        <p className="font-bold">{ipo.company_name}</p>
+                        <p className="mt-1 text-sm text-[#686b62]">
+                          {ipo.market} · {ipo.price_band || 'Price band unavailable'}
+                        </p>
+                        <p className="mt-1 text-xs capitalize text-[#28734d]">
+                          Status: {ipo.status}
+                        </p>
+                      </>
+                    );
+                  })()}
+                </div>
+              )}
 
               <div>
-                <label
-                  htmlFor="note"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  Research notes
+                <label htmlFor="note" className="mb-2 block text-sm font-semibold">
+                  Research notes (optional)
                 </label>
 
                 <textarea
                   id="note"
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  placeholder="What do you want to check about this IPO?"
+                  placeholder="What do you want to investigate about this IPO?"
                   rows={4}
                   maxLength={1000}
                   className="w-full resize-none border border-[#deded4] bg-[#f7f6f1] px-4 py-3 outline-none focus:border-[#28734d]"
@@ -176,17 +355,12 @@ export default function WatchlistPage() {
                 </p>
               </div>
 
-              {error && (
-                <p role="alert" className="text-sm text-red-600">
-                  {error}
-                </p>
-              )}
-
               <button
                 type="submit"
-                className="w-full bg-[#28734d] px-5 py-3 font-bold text-white transition hover:bg-[#205d3e]"
+                disabled={adding || loading || !selectedIpo}
+                className="w-full bg-[#28734d] px-5 py-3 font-bold text-white transition hover:bg-[#205d3e] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                + Add to watchlist
+                {adding ? 'Saving...' : '+ Add to watchlist'}
               </button>
             </form>
           </section>
@@ -212,22 +386,33 @@ export default function WatchlistPage() {
                   <button
                     type="button"
                     onClick={clearWatchlist}
-                    className="text-xs font-semibold text-red-600 hover:underline"
+                    disabled={clearing}
+                    className="text-xs font-semibold text-red-600 hover:underline disabled:opacity-50"
                   >
-                    Clear all
+                    {clearing ? 'Clearing...' : 'Clear all'}
                   </button>
                 )}
               </div>
             </div>
 
-            {items.length === 0 ? (
+            {error && (
+              <p role="alert" className="mb-5 border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                {error}
+              </p>
+            )}
+
+            {loading ? (
+              <div className="py-16 text-center text-sm text-[#686b62]">
+                Loading your watchlist...
+              </div>
+            ) : items.length === 0 ? (
               <div className="border border-dashed border-[#c9c9bd] px-5 py-16 text-center">
                 <p className="text-lg font-bold">
                   Your watchlist is empty
                 </p>
 
                 <p className="mt-2 text-sm text-[#686b62]">
-                  Add an IPO to begin building your research list.
+                  Select an IPO to begin building your research list.
                 </p>
               </div>
             ) : (
@@ -235,40 +420,89 @@ export default function WatchlistPage() {
                 {items.map((item) => (
                   <div
                     key={item.id}
-                    className="flex flex-col justify-between gap-4 border-b border-[#eeeDE5] py-5 sm:flex-row sm:items-start"
+                    className="border-b border-[#eeeDE5] py-5"
                   >
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-3">
-                        <h3 className="break-words text-lg font-bold">
-                          {item.company}
-                        </h3>
+                    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-3">
+                          <h3 className="break-words text-lg font-bold">
+                            {item.ipo?.company_name || 'IPO unavailable'}
+                          </h3>
 
-                        <span className="border border-[#deded4] px-2 py-1 text-xs text-[#686b62]">
-                          {item.market}
-                        </span>
+                          {item.ipo && (
+                            <span className="border border-[#deded4] px-2 py-1 text-xs text-[#686b62]">
+                              {item.ipo.market}
+                            </span>
+                          )}
+                        </div>
+
+                        <p className="mt-2 text-sm text-[#686b62]">
+                          {item.ipo?.price_band || 'Price band unavailable'}
+                        </p>
+
+                        {item.ipo && (
+                          <p className="mt-1 text-xs capitalize text-[#28734d]">
+                            Status: {item.ipo.status}
+                          </p>
+                        )}
+
+                        <p className="mt-1 text-xs text-[#77796f]">
+                          Added {new Date(item.created_at).toLocaleDateString()}
+                        </p>
                       </div>
 
-                      <p className="mt-2 text-sm text-[#686b62]">
-                        {item.issuePrice
-                          ? `Issue price: ${item.issuePrice}`
-                          : 'Issue price not added'}
-                      </p>
-
-                      {item.note && (
-                        <p className="mt-3 max-w-xl whitespace-pre-wrap break-words text-sm leading-6 text-[#686b62]">
-                          {item.note}
-                        </p>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => removeItem(item.id)}
+                        disabled={removingId === item.id}
+                        className="self-start text-xs font-semibold text-red-600 hover:underline disabled:opacity-50"
+                      >
+                        {removingId === item.id ? 'Removing...' : 'Remove'}
+                      </button>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => removeItem(item.id)}
-                      className="self-start text-xs font-semibold text-red-600 hover:underline"
-                      aria-label={`Remove ${item.company} from watchlist`}
-                    >
-                      Remove
-                    </button>
+                    <div className="mt-4">
+                      <label
+                        htmlFor={`note-${item.id}`}
+                        className="mb-2 block text-sm font-semibold"
+                      >
+                        Research notes
+                      </label>
+
+                      <textarea
+                        id={`note-${item.id}`}
+                        value={editedNotes[item.id] ?? item.note ?? ''}
+                        onChange={(e) =>
+                          setEditedNotes((current) => ({
+                            ...current,
+                            [item.id]: e.target.value,
+                          }))
+                        }
+                        maxLength={1000}
+                        rows={3}
+                        className="w-full resize-y border border-[#deded4] bg-[#f7f6f1] px-4 py-3 text-sm outline-none focus:border-[#28734d]"
+                        placeholder="Add your research notes..."
+                      />
+
+                      <div className="mt-2 flex items-center justify-between gap-3">
+                        <span className="text-xs text-[#77796f]">
+                          {(editedNotes[item.id] ?? item.note ?? '').length}/1000
+                        </span>
+
+                        <button
+                          type="button"
+                          onClick={() => saveNote(item)}
+                          disabled={
+                            savingNoteId === item.id ||
+                            (editedNotes[item.id] ?? item.note ?? '') ===
+                              (item.note ?? '')
+                          }
+                          className="bg-[#28734d] px-4 py-2 text-xs font-bold text-white hover:bg-[#205d3e] disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          {savingNoteId === item.id ? 'Saving...' : 'Save note'}
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -277,8 +511,8 @@ export default function WatchlistPage() {
         </div>
 
         <p className="mt-8 text-xs leading-6 text-[#77796f]">
-          Watchlist entries are currently temporary and reset when the page is
-          refreshed. Account-based saving will be connected later.
+          Your watchlist and research notes are saved to your account.
+          Only you can access and manage your own saved entries.
         </p>
       </div>
     </main>
