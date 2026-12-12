@@ -13,11 +13,15 @@ export async function middleware(request: NextRequest) {
     '/admin',
   ];
 
+  const pathname = request.nextUrl.pathname;
+
   const isProtected = protectedPaths.some(
     (path) =>
-      request.nextUrl.pathname === path ||
-      request.nextUrl.pathname.startsWith(`${path}/`)
+      pathname === path || pathname.startsWith(`${path}/`)
   );
+
+  const isAdminRoute =
+    pathname === '/admin' || pathname.startsWith('/admin/');
 
   let response = NextResponse.next({ request });
 
@@ -58,8 +62,23 @@ export async function middleware(request: NextRequest) {
 
     if (isProtected && (error || !user)) {
       const loginUrl = new URL('/login', request.url);
-      loginUrl.searchParams.set('next', request.nextUrl.pathname);
+      loginUrl.searchParams.set('next', pathname);
       return NextResponse.redirect(loginUrl);
+    }
+
+    if (isAdminRoute && user) {
+      const { data: adminRecord, error: adminError } =
+        await supabase
+          .from('admin_users')
+          .select('user_id')
+          .eq('user_id', user.id)
+          .maybeSingle();
+
+      if (adminError || !adminRecord) {
+        return NextResponse.redirect(
+          new URL('/dashboard', request.url)
+        );
+      }
     }
 
     return response;
@@ -67,7 +86,9 @@ export async function middleware(request: NextRequest) {
     console.error('Supabase middleware error:', error);
 
     if (isProtected) {
-      return NextResponse.redirect(new URL('/login', request.url));
+      return NextResponse.redirect(
+        new URL('/login', request.url)
+      );
     }
 
     return response;
