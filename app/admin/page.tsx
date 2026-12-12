@@ -31,6 +31,14 @@ type GMP = {
   recorded_at: string | null;
 };
 
+type Subscription = {
+  id: string;
+  ipo_id: string | null;
+  category: string;
+  subscription_times: number | null;
+  recorded_at: string | null;
+};
+
 type IPOForm = {
   company_name: string;
   slug: string;
@@ -67,6 +75,15 @@ const emptyIPO: IPOForm = {
   description: '',
 };
 
+const inputClass =
+  'w-full rounded-lg border border-[#deded5] bg-white px-3 py-2.5 text-sm text-[#20251f] outline-none focus:border-[#28734d]';
+
+const buttonClass =
+  'rounded-lg bg-[#28734d] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#205c3d] disabled:cursor-not-allowed disabled:opacity-50';
+
+const secondaryButton =
+  'rounded-lg border border-[#deded5] px-4 py-2.5 text-sm font-semibold text-[#20251f] hover:bg-[#eeeee7]';
+
 function localDateTime(value?: string | null) {
   const date = value ? new Date(value) : new Date();
   const offset = date.getTimezoneOffset() * 60000;
@@ -79,15 +96,6 @@ function formatDate(value?: string | null) {
   return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString();
 }
 
-const inputClass =
-  'w-full rounded-lg border border-[#deded5] bg-white px-3 py-2.5 text-sm text-[#20251f] outline-none focus:border-[#28734d]';
-
-const buttonClass =
-  'rounded-lg bg-[#28734d] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#205c3d] disabled:cursor-not-allowed disabled:opacity-50';
-
-const secondaryButton =
-  'rounded-lg border border-[#deded5] px-4 py-2.5 text-sm font-semibold text-[#20251f] transition hover:bg-[#eeeee7]';
-
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState('Overview');
   const [loading, setLoading] = useState(true);
@@ -97,6 +105,7 @@ export default function AdminPage() {
 
   const [ipos, setIpos] = useState<IPO[]>([]);
   const [gmps, setGmps] = useState<GMP[]>([]);
+  const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
 
   const [ipoFormOpen, setIpoFormOpen] = useState(false);
   const [editingIPO, setEditingIPO] = useState<string | null>(null);
@@ -113,13 +122,23 @@ export default function AdminPage() {
     recorded_at: localDateTime(),
   });
 
+  const [subscriptionFormOpen, setSubscriptionFormOpen] = useState(false);
+  const [editingSubscription, setEditingSubscription] = useState<string | null>(null);
+  const [subscriptionForm, setSubscriptionForm] = useState({
+    ipo_id: '',
+    category: 'Retail',
+    subscription_times: '',
+    recorded_at: localDateTime(),
+  });
+
   async function loadData() {
     setLoading(true);
     setError('');
 
-    const [ipoResult, gmpResult] = await Promise.all([
+    const [ipoResult, gmpResult, subscriptionResult] = await Promise.all([
       supabase.from('ipos').select('*').order('created_at', { ascending: false }),
       supabase.from('ipo_gmp').select('*').order('recorded_at', { ascending: false }),
+      supabase.from('ipo_subscriptions').select('*').order('recorded_at', { ascending: false }),
     ]);
 
     if (ipoResult.error) {
@@ -134,8 +153,15 @@ export default function AdminPage() {
       return;
     }
 
+    if (subscriptionResult.error) {
+      setError('Could not load subscription records: ' + subscriptionResult.error.message);
+      setLoading(false);
+      return;
+    }
+
     setIpos((ipoResult.data || []) as IPO[]);
     setGmps((gmpResult.data || []) as GMP[]);
+    setSubscriptions((subscriptionResult.data || []) as Subscription[]);
     setLoading(false);
   }
 
@@ -165,6 +191,12 @@ export default function AdminPage() {
 
     verifyAdmin();
   }, []);
+
+  function getIPOName(id: string | null) {
+    return ipos.find((ipo) => ipo.id === id)?.company_name || 'Unlinked IPO';
+  }
+
+  // IPO MANAGEMENT
 
   function startNewIPO() {
     setEditingIPO(null);
@@ -240,9 +272,7 @@ export default function AdminPage() {
   }
 
   async function deleteIPO(id: string) {
-    if (!window.confirm('Delete this IPO? Related GMP records may also be deleted if the database relationship uses CASCADE.')) {
-      return;
-    }
+    if (!window.confirm('Delete this IPO? Related records may also be affected by database foreign-key rules.')) return;
 
     setError('');
     setSuccess('');
@@ -256,6 +286,8 @@ export default function AdminPage() {
       await loadData();
     }
   }
+
+  // GMP MANAGEMENT
 
   function startNewGMP() {
     setEditingGMP(null);
@@ -286,13 +318,8 @@ export default function AdminPage() {
   async function saveGMP(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!gmpForm.ipo_id) {
-      setError('Please select an IPO.');
-      return;
-    }
-
-    if (gmpForm.gmp_value.trim() === '' || !Number.isFinite(Number(gmpForm.gmp_value))) {
-      setError('Please enter a valid GMP value.');
+    if (!gmpForm.ipo_id || gmpForm.gmp_value.trim() === '' || !Number.isFinite(Number(gmpForm.gmp_value))) {
+      setError('Select an IPO and enter a valid GMP value.');
       return;
     }
 
@@ -341,6 +368,108 @@ export default function AdminPage() {
     }
   }
 
+  // SUBSCRIPTION MANAGEMENT
+
+  function startNewSubscription() {
+    setEditingSubscription(null);
+    setSubscriptionForm({
+      ipo_id: ipos[0]?.id || '',
+      category: 'Retail',
+      subscription_times: '',
+      recorded_at: localDateTime(),
+    });
+    setSubscriptionFormOpen(true);
+    setError('');
+    setSuccess('');
+  }
+
+  function startEditSubscription(record: Subscription) {
+    setEditingSubscription(record.id);
+    setSubscriptionForm({
+      ipo_id: record.ipo_id || '',
+      category: record.category,
+      subscription_times: record.subscription_times?.toString() || '',
+      recorded_at: localDateTime(record.recorded_at),
+    });
+    setSubscriptionFormOpen(true);
+    setError('');
+    setSuccess('');
+  }
+
+  async function saveSubscription(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!subscriptionForm.category.trim()) {
+      setError('Please select a subscription category.');
+      return;
+    }
+
+    if (
+      subscriptionForm.subscription_times.trim() !== '' &&
+      !Number.isFinite(Number(subscriptionForm.subscription_times))
+    ) {
+      setError('Enter a valid subscription multiple.');
+      return;
+    }
+
+    setSaving(true);
+    setError('');
+    setSuccess('');
+
+    const payload = {
+      ipo_id: subscriptionForm.ipo_id || null,
+      category: subscriptionForm.category,
+      subscription_times:
+        subscriptionForm.subscription_times.trim() === ''
+          ? null
+          : Number(subscriptionForm.subscription_times),
+      recorded_at: subscriptionForm.recorded_at
+        ? new Date(subscriptionForm.recorded_at).toISOString()
+        : new Date().toISOString(),
+    };
+
+    const result = editingSubscription
+      ? await supabase
+          .from('ipo_subscriptions')
+          .update(payload)
+          .eq('id', editingSubscription)
+      : await supabase.from('ipo_subscriptions').insert(payload);
+
+    if (result.error) {
+      setError('Could not save subscription record: ' + result.error.message);
+    } else {
+      setSuccess(
+        editingSubscription
+          ? 'Subscription record updated.'
+          : 'Subscription record added.'
+      );
+      setSubscriptionFormOpen(false);
+      setEditingSubscription(null);
+      await loadData();
+    }
+
+    setSaving(false);
+  }
+
+  async function deleteSubscription(id: string) {
+    if (!window.confirm('Delete this subscription record?')) return;
+
+    setError('');
+    setSuccess('');
+
+    const { error } = await supabase
+      .from('ipo_subscriptions')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      setError('Could not delete subscription record: ' + error.message);
+    } else {
+      setSuccess('Subscription record deleted.');
+      await loadData();
+    }
+  }
+
   const filteredIPOs = ipos.filter((ipo) => {
     const matchesSearch = ipo.company_name
       .toLowerCase()
@@ -352,17 +481,8 @@ export default function AdminPage() {
     return matchesSearch && matchesStatus;
   });
 
-  function getIPOName(id: string | null) {
-    return ipos.find((ipo) => ipo.id === id)?.company_name || 'Unlinked IPO';
-  }
-
-  const upcomingCount = ipos.filter(
-    (ipo) => ipo.status === 'upcoming'
-  ).length;
-
-  const openCount = ipos.filter(
-    (ipo) => ipo.status === 'open'
-  ).length;
+  const upcomingCount = ipos.filter((ipo) => ipo.status === 'upcoming').length;
+  const openCount = ipos.filter((ipo) => ipo.status === 'open').length;
 
   return (
     <main className="min-h-screen bg-[#f7f6f1] px-4 py-8 text-[#20251f] sm:px-6 lg:px-10">
@@ -376,7 +496,7 @@ export default function AdminPage() {
               Admin Dashboard
             </h1>
             <p className="mt-2 text-sm text-[#73766e]">
-              Manage IPO listings and grey market premium records.
+              Manage IPO listings, GMP updates and subscription figures.
             </p>
           </div>
 
@@ -386,7 +506,7 @@ export default function AdminPage() {
         </div>
 
         <div className="mb-6 flex flex-wrap gap-2 border-b border-[#deded5] pb-4">
-          {['Overview', 'IPO Listings', 'GMP Management'].map((tab) => (
+          {['Overview', 'IPO Listings', 'GMP Management', 'Subscription Data'].map((tab) => (
             <button
               key={tab}
               onClick={() => {
@@ -423,6 +543,7 @@ export default function AdminPage() {
           </div>
         ) : (
           <>
+            {/* OVERVIEW */}
             {activeTab === 'Overview' && (
               <>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -431,69 +552,80 @@ export default function AdminPage() {
                     { label: 'Upcoming IPOs', value: upcomingCount },
                     { label: 'Open IPOs', value: openCount },
                     { label: 'GMP Records', value: gmps.length },
+                    { label: 'Subscription Records', value: subscriptions.length },
                   ].map((item) => (
-                    <div
-                      key={item.label}
-                      className="rounded-xl border border-[#e4e3da] bg-white p-6"
-                    >
+                    <div key={item.label} className="rounded-xl border border-[#e4e3da] bg-white p-6">
                       <p className="text-sm text-[#73766e]">{item.label}</p>
-                      <p className="mt-3 text-3xl font-bold tabular-nums">
-                        {item.value}
-                      </p>
+                      <p className="mt-3 text-3xl font-bold tabular-nums">{item.value}</p>
                     </div>
                   ))}
                 </div>
 
-                <div className="mt-6 grid gap-5 lg:grid-cols-2">
-                  <section className="rounded-xl border border-[#e4e3da] bg-white p-6">
-                    <h2 className="text-lg font-bold">IPO Listings</h2>
-                    <p className="mt-1 text-sm text-[#73766e]">
-                      Add and maintain company IPO information.
-                    </p>
-                    <button
-                      onClick={() => {
+                <div className="mt-6 grid gap-5 lg:grid-cols-3">
+                  {[
+                    {
+                      title: 'IPO Listings',
+                      description: 'Add and maintain company IPO information.',
+                      tab: 'IPO Listings',
+                      action: 'Add New IPO',
+                      click: () => {
                         setActiveTab('IPO Listings');
                         startNewIPO();
-                      }}
-                      className={`${buttonClass} mt-5`}
-                    >
-                      Add New IPO
-                    </button>
-                  </section>
-
-                  <section className="rounded-xl border border-[#e4e3da] bg-white p-6">
-                    <h2 className="text-lg font-bold">GMP Management</h2>
-                    <p className="mt-1 text-sm text-[#73766e]">
-                      Record and update grey market premium data.
-                    </p>
-                    <button
-                      onClick={() => {
+                      },
+                      disabled: false,
+                    },
+                    {
+                      title: 'GMP Management',
+                      description: 'Record and update grey market premium data.',
+                      tab: 'GMP Management',
+                      action: 'Add GMP Record',
+                      click: () => {
                         setActiveTab('GMP Management');
                         startNewGMP();
-                      }}
-                      disabled={ipos.length === 0}
-                      className={`${buttonClass} mt-5`}
-                    >
-                      Add GMP Record
-                    </button>
-                  </section>
+                      },
+                      disabled: ipos.length === 0,
+                    },
+                    {
+                      title: 'Subscription Data',
+                      description: 'Manage QIB, NII and Retail subscription figures.',
+                      tab: 'Subscription Data',
+                      action: 'Add Subscription',
+                      click: () => {
+                        setActiveTab('Subscription Data');
+                        startNewSubscription();
+                      },
+                      disabled: false,
+                    },
+                  ].map((item) => (
+                    <section key={item.title} className="rounded-xl border border-[#e4e3da] bg-white p-6">
+                      <h2 className="text-lg font-bold">{item.title}</h2>
+                      <p className="mt-1 text-sm text-[#73766e]">{item.description}</p>
+                      <button
+                        onClick={item.click}
+                        disabled={item.disabled}
+                        className={`${buttonClass} mt-5`}
+                      >
+                        {item.action}
+                      </button>
+                    </section>
+                  ))}
                 </div>
 
                 <p className="mt-5 text-xs leading-5 text-[#85877f]">
-                  GMP and IPO information entered here is manually managed.
-                  These records are not automatically verified or updated by
-                  a live market feed.
+                  Market information entered here is manually managed. These
+                  records are not automatically verified or updated by a live feed.
                 </p>
               </>
             )}
 
+            {/* IPO LISTINGS */}
             {activeTab === 'IPO Listings' && (
               <section className="rounded-xl border border-[#e4e3da] bg-white p-5 sm:p-6">
                 <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div>
                     <h2 className="text-xl font-bold">IPO Listings</h2>
                     <p className="mt-1 text-sm text-[#73766e]">
-                      {ipos.length} IPO records in the database
+                      {ipos.length} IPO records
                     </p>
                   </div>
                   <button onClick={startNewIPO} className={buttonClass}>
@@ -502,10 +634,7 @@ export default function AdminPage() {
                 </div>
 
                 {ipoFormOpen && (
-                  <form
-                    onSubmit={saveIPO}
-                    className="mb-7 rounded-xl border border-[#deded5] bg-[#fafaf7] p-5"
-                  >
+                  <form onSubmit={saveIPO} className="mb-7 rounded-xl border border-[#deded5] bg-[#fafaf7] p-5">
                     <h3 className="mb-4 text-lg font-bold">
                       {editingIPO ? 'Edit IPO' : 'Add New IPO'}
                     </h3>
@@ -527,13 +656,9 @@ export default function AdminPage() {
                           <input
                             className={`${inputClass} mt-1`}
                             required={key === 'company_name' || key === 'market'}
-                            type="text"
                             value={ipoForm[key as keyof IPOForm]}
                             onChange={(e) =>
-                              setIpoForm((prev) => ({
-                                ...prev,
-                                [key]: e.target.value,
-                              }))
+                              setIpoForm((prev) => ({ ...prev, [key]: e.target.value }))
                             }
                           />
                         </label>
@@ -545,10 +670,7 @@ export default function AdminPage() {
                           className={`${inputClass} mt-1`}
                           value={ipoForm.status}
                           onChange={(e) =>
-                            setIpoForm((prev) => ({
-                              ...prev,
-                              status: e.target.value,
-                            }))
+                            setIpoForm((prev) => ({ ...prev, status: e.target.value }))
                           }
                         >
                           <option value="upcoming">Upcoming</option>
@@ -572,10 +694,7 @@ export default function AdminPage() {
                             type="date"
                             value={ipoForm[key as keyof IPOForm]}
                             onChange={(e) =>
-                              setIpoForm((prev) => ({
-                                ...prev,
-                                [key]: e.target.value,
-                              }))
+                              setIpoForm((prev) => ({ ...prev, [key]: e.target.value }))
                             }
                           />
                         </label>
@@ -588,10 +707,7 @@ export default function AdminPage() {
                           rows={3}
                           value={ipoForm.description}
                           onChange={(e) =>
-                            setIpoForm((prev) => ({
-                              ...prev,
-                              description: e.target.value,
-                            }))
+                            setIpoForm((prev) => ({ ...prev, description: e.target.value }))
                           }
                         />
                       </label>
@@ -601,11 +717,7 @@ export default function AdminPage() {
                       <button disabled={saving} className={buttonClass}>
                         {saving ? 'Saving...' : 'Save IPO'}
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => setIpoFormOpen(false)}
-                        className={secondaryButton}
-                      >
+                      <button type="button" onClick={() => setIpoFormOpen(false)} className={secondaryButton}>
                         Cancel
                       </button>
                     </div>
@@ -647,26 +759,14 @@ export default function AdminPage() {
                     <tbody>
                       {filteredIPOs.map((ipo) => (
                         <tr key={ipo.id} className="border-b border-[#efeee8]">
-                          <td className="py-4 pr-4 font-semibold">
-                            {ipo.company_name}
-                          </td>
+                          <td className="py-4 pr-4 font-semibold">{ipo.company_name}</td>
                           <td className="py-4 pr-4">{ipo.market}</td>
                           <td className="py-4 pr-4">{ipo.price_band || '—'}</td>
                           <td className="py-4 pr-4 capitalize">{ipo.status}</td>
                           <td className="py-4 pr-4">
                             <div className="flex gap-2">
-                              <button
-                                onClick={() => startEditIPO(ipo)}
-                                className="font-semibold text-[#28734d]"
-                              >
-                                Edit
-                              </button>
-                              <button
-                                onClick={() => deleteIPO(ipo.id)}
-                                className="font-semibold text-red-600"
-                              >
-                                Delete
-                              </button>
+                              <button onClick={() => startEditIPO(ipo)} className="font-semibold text-[#28734d]">Edit</button>
+                              <button onClick={() => deleteIPO(ipo.id)} className="font-semibold text-red-600">Delete</button>
                             </div>
                           </td>
                         </tr>
@@ -683,35 +783,21 @@ export default function AdminPage() {
               </section>
             )}
 
+            {/* GMP MANAGEMENT */}
             {activeTab === 'GMP Management' && (
               <section className="rounded-xl border border-[#e4e3da] bg-white p-5 sm:p-6">
                 <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div>
                     <h2 className="text-xl font-bold">GMP Management</h2>
-                    <p className="mt-1 text-sm text-[#73766e]">
-                      {gmps.length} GMP records in the database
-                    </p>
+                    <p className="mt-1 text-sm text-[#73766e]">{gmps.length} GMP records</p>
                   </div>
-                  <button
-                    onClick={startNewGMP}
-                    disabled={ipos.length === 0}
-                    className={buttonClass}
-                  >
+                  <button onClick={startNewGMP} disabled={ipos.length === 0} className={buttonClass}>
                     + Add GMP Record
                   </button>
                 </div>
 
-                {ipos.length === 0 && (
-                  <p className="mb-5 rounded-lg bg-[#f7f6f1] p-4 text-sm text-[#73766e]">
-                    Add an IPO listing first before creating a linked GMP record.
-                  </p>
-                )}
-
                 {gmpFormOpen && (
-                  <form
-                    onSubmit={saveGMP}
-                    className="mb-7 rounded-xl border border-[#deded5] bg-[#fafaf7] p-5"
-                  >
+                  <form onSubmit={saveGMP} className="mb-7 rounded-xl border border-[#deded5] bg-[#fafaf7] p-5">
                     <h3 className="mb-4 text-lg font-bold">
                       {editingGMP ? 'Edit GMP Record' : 'Add GMP Record'}
                     </h3>
@@ -723,18 +809,11 @@ export default function AdminPage() {
                           className={`${inputClass} mt-1`}
                           required
                           value={gmpForm.ipo_id}
-                          onChange={(e) =>
-                            setGmpForm((prev) => ({
-                              ...prev,
-                              ipo_id: e.target.value,
-                            }))
-                          }
+                          onChange={(e) => setGmpForm((prev) => ({ ...prev, ipo_id: e.target.value }))}
                         >
                           <option value="">Choose an IPO</option>
                           {ipos.map((ipo) => (
-                            <option key={ipo.id} value={ipo.id}>
-                              {ipo.company_name}
-                            </option>
+                            <option key={ipo.id} value={ipo.id}>{ipo.company_name}</option>
                           ))}
                         </select>
                       </label>
@@ -747,13 +826,7 @@ export default function AdminPage() {
                           step="0.01"
                           required
                           value={gmpForm.gmp_value}
-                          onChange={(e) =>
-                            setGmpForm((prev) => ({
-                              ...prev,
-                              gmp_value: e.target.value,
-                            }))
-                          }
-                          placeholder="Example: 120"
+                          onChange={(e) => setGmpForm((prev) => ({ ...prev, gmp_value: e.target.value }))}
                         />
                       </label>
 
@@ -761,14 +834,8 @@ export default function AdminPage() {
                         Source
                         <input
                           className={`${inputClass} mt-1`}
-                          type="text"
                           value={gmpForm.source}
-                          onChange={(e) =>
-                            setGmpForm((prev) => ({
-                              ...prev,
-                              source: e.target.value,
-                            }))
-                          }
+                          onChange={(e) => setGmpForm((prev) => ({ ...prev, source: e.target.value }))}
                           placeholder="Source name or URL"
                         />
                       </label>
@@ -779,27 +846,14 @@ export default function AdminPage() {
                           className={`${inputClass} mt-1`}
                           type="datetime-local"
                           value={gmpForm.recorded_at}
-                          onChange={(e) =>
-                            setGmpForm((prev) => ({
-                              ...prev,
-                              recorded_at: e.target.value,
-                            }))
-                          }
+                          onChange={(e) => setGmpForm((prev) => ({ ...prev, recorded_at: e.target.value }))}
                         />
                       </label>
                     </div>
 
                     <div className="mt-5 flex flex-wrap gap-3">
-                      <button disabled={saving} className={buttonClass}>
-                        {saving ? 'Saving...' : 'Save GMP Record'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setGmpFormOpen(false)}
-                        className={secondaryButton}
-                      >
-                        Cancel
-                      </button>
+                      <button disabled={saving} className={buttonClass}>{saving ? 'Saving...' : 'Save GMP Record'}</button>
+                      <button type="button" onClick={() => setGmpFormOpen(false)} className={secondaryButton}>Cancel</button>
                     </div>
                   </form>
                 )}
@@ -818,28 +872,166 @@ export default function AdminPage() {
                     <tbody>
                       {gmps.map((gmp) => (
                         <tr key={gmp.id} className="border-b border-[#efeee8]">
-                          <td className="py-4 pr-4 font-semibold">
-                            {getIPOName(gmp.ipo_id)}
-                          </td>
-                          <td className="py-4 pr-4">
-                            {gmp.gmp_value === null
-                              ? '—'
-                              : `₹${gmp.gmp_value}`}
-                          </td>
+                          <td className="py-4 pr-4 font-semibold">{getIPOName(gmp.ipo_id)}</td>
+                          <td className="py-4 pr-4">{gmp.gmp_value === null ? '—' : `₹${gmp.gmp_value}`}</td>
                           <td className="py-4 pr-4">{gmp.source || '—'}</td>
+                          <td className="py-4 pr-4">{formatDate(gmp.recorded_at)}</td>
                           <td className="py-4 pr-4">
-                            {formatDate(gmp.recorded_at)}
+                            <div className="flex gap-2">
+                              <button onClick={() => startEditGMP(gmp)} className="font-semibold text-[#28734d]">Edit</button>
+                              <button onClick={() => deleteGMP(gmp.id)} className="font-semibold text-red-600">Delete</button>
+                            </div>
                           </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+
+                  {gmps.length === 0 && (
+                    <p className="py-8 text-center text-sm text-[#73766e]">No GMP records yet.</p>
+                  )}
+                </div>
+              </section>
+            )}
+
+            {/* SUBSCRIPTION DATA */}
+            {activeTab === 'Subscription Data' && (
+              <section className="rounded-xl border border-[#e4e3da] bg-white p-5 sm:p-6">
+                <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                  <div>
+                    <h2 className="text-xl font-bold">Subscription Data</h2>
+                    <p className="mt-1 text-sm text-[#73766e]">
+                      {subscriptions.length} subscription records
+                    </p>
+                  </div>
+                  <button onClick={startNewSubscription} className={buttonClass}>
+                    + Add Subscription
+                  </button>
+                </div>
+
+                {subscriptionFormOpen && (
+                  <form
+                    onSubmit={saveSubscription}
+                    className="mb-7 rounded-xl border border-[#deded5] bg-[#fafaf7] p-5"
+                  >
+                    <h3 className="mb-4 text-lg font-bold">
+                      {editingSubscription ? 'Edit Subscription Record' : 'Add Subscription Record'}
+                    </h3>
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <label className="text-sm font-medium">
+                        Select IPO
+                        <select
+                          className={`${inputClass} mt-1`}
+                          value={subscriptionForm.ipo_id}
+                          onChange={(e) =>
+                            setSubscriptionForm((prev) => ({ ...prev, ipo_id: e.target.value }))
+                          }
+                        >
+                          <option value="">Unlinked / General</option>
+                          {ipos.map((ipo) => (
+                            <option key={ipo.id} value={ipo.id}>{ipo.company_name}</option>
+                          ))}
+                        </select>
+                      </label>
+
+                      <label className="text-sm font-medium">
+                        Investor Category
+                        <select
+                          className={`${inputClass} mt-1`}
+                          required
+                          value={subscriptionForm.category}
+                          onChange={(e) =>
+                            setSubscriptionForm((prev) => ({ ...prev, category: e.target.value }))
+                          }
+                        >
+                          <option value="Retail">Retail</option>
+                          <option value="NII">NII</option>
+                          <option value="QIB">QIB</option>
+                          <option value="Employee">Employee</option>
+                          <option value="Shareholder">Shareholder</option>
+                          <option value="Total">Total</option>
+                        </select>
+                      </label>
+
+                      <label className="text-sm font-medium">
+                        Subscription Multiple (×)
+                        <input
+                          className={`${inputClass} mt-1`}
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          placeholder="Example: 12.45"
+                          value={subscriptionForm.subscription_times}
+                          onChange={(e) =>
+                            setSubscriptionForm((prev) => ({
+                              ...prev,
+                              subscription_times: e.target.value,
+                            }))
+                          }
+                        />
+                      </label>
+
+                      <label className="text-sm font-medium">
+                        Recorded At
+                        <input
+                          className={`${inputClass} mt-1`}
+                          type="datetime-local"
+                          value={subscriptionForm.recorded_at}
+                          onChange={(e) =>
+                            setSubscriptionForm((prev) => ({ ...prev, recorded_at: e.target.value }))
+                          }
+                        />
+                      </label>
+                    </div>
+
+                    <div className="mt-5 flex flex-wrap gap-3">
+                      <button disabled={saving} className={buttonClass}>
+                        {saving ? 'Saving...' : 'Save Subscription'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSubscriptionFormOpen(false)}
+                        className={secondaryButton}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[650px] text-left text-sm">
+                    <thead className="border-b border-[#e4e3da] text-xs uppercase tracking-wider text-[#73766e]">
+                      <tr>
+                        <th className="py-3 pr-4">IPO Company</th>
+                        <th className="py-3 pr-4">Category</th>
+                        <th className="py-3 pr-4">Subscription</th>
+                        <th className="py-3 pr-4">Recorded At</th>
+                        <th className="py-3 pr-4">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {subscriptions.map((record) => (
+                        <tr key={record.id} className="border-b border-[#efeee8]">
+                          <td className="py-4 pr-4 font-semibold">{getIPOName(record.ipo_id)}</td>
+                          <td className="py-4 pr-4">{record.category}</td>
+                          <td className="py-4 pr-4">
+                            {record.subscription_times === null
+                              ? '—'
+                              : `${record.subscription_times}×`}
+                          </td>
+                          <td className="py-4 pr-4">{formatDate(record.recorded_at)}</td>
                           <td className="py-4 pr-4">
                             <div className="flex gap-2">
                               <button
-                                onClick={() => startEditGMP(gmp)}
+                                onClick={() => startEditSubscription(record)}
                                 className="font-semibold text-[#28734d]"
                               >
                                 Edit
                               </button>
                               <button
-                                onClick={() => deleteGMP(gmp.id)}
+                                onClick={() => deleteSubscription(record.id)}
                                 className="font-semibold text-red-600"
                               >
                                 Delete
@@ -851,9 +1043,9 @@ export default function AdminPage() {
                     </tbody>
                   </table>
 
-                  {gmps.length === 0 && (
+                  {subscriptions.length === 0 && (
                     <p className="py-8 text-center text-sm text-[#73766e]">
-                      No GMP records yet. Add your first record above.
+                      No subscription records yet.
                     </p>
                   )}
                 </div>
