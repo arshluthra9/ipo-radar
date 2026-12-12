@@ -1,12 +1,9 @@
 
-import Link from 'next/link';
+'use client';
 
-const stats = [
-  { label: 'Watchlist', value: '—', note: 'IPOs being tracked' },
-  { label: 'Applications', value: '—', note: 'Applications recorded' },
-  { label: 'Portfolio value', value: '—', note: 'Your tracked investments' },
-  { label: 'Total gain / loss', value: '—', note: 'Based on your entries' },
-];
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { supabase } from '@/lib/supabase';
 
 const quickLinks = [
   { label: 'IPO Calendar', href: '/calendar' },
@@ -16,7 +13,103 @@ const quickLinks = [
   { label: 'Allotment Information', href: '/allotment' },
 ];
 
+const formatINR = (amount: number) =>
+  `₹${amount.toLocaleString('en-IN', {
+    maximumFractionDigits: 2,
+  })}`;
+
 export default function DashboardPage() {
+  const [watchlistCount, setWatchlistCount] = useState('—');
+  const [portfolioValue, setPortfolioValue] = useState('—');
+  const [profitLoss, setProfitLoss] = useState('—');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    async function loadDashboard() {
+      setLoading(true);
+      setError('');
+
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+
+      if (authError || !user) {
+        setError('Please sign in to view your dashboard.');
+        setLoading(false);
+        return;
+      }
+
+      const [watchlistResult, portfolioResult] = await Promise.all([
+        supabase
+          .from('watchlist')
+          .select('id', { count: 'exact', head: true })
+          .eq('user_id', user.id),
+
+        supabase
+          .from('portfolio')
+          .select('shares, buy_price, current_price')
+          .eq('user_id', user.id),
+      ]);
+
+      if (watchlistResult.error || portfolioResult.error) {
+        setError('Unable to load all dashboard statistics. Please refresh.');
+      } else {
+        setWatchlistCount(String(watchlistResult.count ?? 0));
+
+        const holdings = portfolioResult.data || [];
+
+        const invested = holdings.reduce(
+          (sum, item) =>
+            sum + Number(item.shares) * Number(item.buy_price),
+          0
+        );
+
+        const value = holdings.reduce(
+          (sum, item) =>
+            sum + Number(item.shares) * Number(item.current_price),
+          0
+        );
+
+        setPortfolioValue(formatINR(value));
+
+        const gain = value - invested;
+
+        setProfitLoss(
+          `${gain > 0 ? '+' : gain < 0 ? '−' : ''}${formatINR(Math.abs(gain))}`
+        );
+      }
+
+      setLoading(false);
+    }
+
+    loadDashboard();
+  }, []);
+
+  const stats = [
+    {
+      label: 'Watchlist',
+      value: loading ? '...' : watchlistCount,
+      note: 'IPOs being tracked',
+    },
+    {
+      label: 'Applications',
+      value: 'Not tracked',
+      note: 'Personal application tracking not available yet',
+    },
+    {
+      label: 'Portfolio value',
+      value: loading ? '...' : portfolioValue,
+      note: 'Based on manually entered prices',
+    },
+    {
+      label: 'Total gain / loss',
+      value: loading ? '...' : profitLoss,
+      note: 'Calculated from your portfolio entries',
+    },
+  ];
+
   return (
     <main className="min-h-screen bg-[#f7f6f1] px-5 py-12 text-[#20251f]">
       <div className="mx-auto max-w-7xl">
@@ -41,6 +134,15 @@ export default function DashboardPage() {
           </Link>
         </div>
 
+        {error && (
+          <div
+            role="alert"
+            className="mb-7 border border-[#d9b6a7] bg-[#f6ebe5] p-4 text-sm text-[#8b4935]"
+          >
+            {error}
+          </div>
+        )}
+
         <div className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((stat) => (
             <div
@@ -50,42 +152,46 @@ export default function DashboardPage() {
               <p className="text-sm font-medium text-[#77786f]">
                 {stat.label}
               </p>
-              <p className="mt-4 text-3xl font-black">{stat.value}</p>
-              <p className="mt-2 text-xs text-[#92938a]">{stat.note}</p>
-              <p className="mt-4 text-[10px] font-bold uppercase tracking-wider text-[#92938a]">
-                Preview · Data connection pending
+              <p className="mt-4 text-2xl font-black sm:text-3xl">
+                {stat.value}
               </p>
+              <p className="mt-2 text-xs leading-5 text-[#92938a]">
+                {stat.note}
+              </p>
+              {stat.label === 'Applications' && (
+                <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#92938a]">
+                  Feature pending
+                </p>
+              )}
             </div>
           ))}
         </div>
 
         <div className="grid gap-6 lg:grid-cols-3">
           <section className="border border-[#deded4] bg-white p-7 lg:col-span-2">
-            <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
-                  Activity
-                </p>
-                <h2 className="mt-2 text-2xl font-black">
-                  Recent activity
-                </h2>
-              </div>
-              <span className="text-xs text-[#92938a]">Activity feed preview</span>
+            <div className="mb-7">
+              <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
+                Activity
+              </p>
+              <h2 className="mt-2 text-2xl font-black">
+                Your account overview
+              </h2>
             </div>
 
             <div className="border-l-2 border-[#28734d] bg-[#f7f6f1] p-5">
               <h3 className="font-bold">
-                Your IPO activity will appear here
+                Your investment workspace is connected
               </h3>
-              <p className="mt-2 text-sm text-[#77786f]">
-                Track applications, investments and watchlist updates from one
-                place.
+              <p className="mt-2 text-sm leading-6 text-[#77786f]">
+                Your watchlist and portfolio summaries are loaded from your
+                account. Add or update your entries to keep this overview
+                current.
               </p>
             </div>
 
             <p className="mt-6 text-xs leading-6 text-[#92938a]">
-              Personal activity history and dashboard summaries will be
-              connected to your account during the backend integration phase.
+              Portfolio prices are manually entered. Applications and a
+              detailed activity history are not yet tracked.
             </p>
           </section>
 
@@ -113,10 +219,9 @@ export default function DashboardPage() {
         <div className="mt-8 border border-[#deded4] bg-[#eeeee6] p-6">
           <p className="text-sm font-bold">A note about your data</p>
           <p className="mt-2 text-sm leading-6 text-[#77786f]">
-            This dashboard currently displays preview information, not live
-            account statistics. Your existing account, watchlist and portfolio
-            features will be connected to the dashboard summaries during the
-            backend integration phase.
+            Dashboard figures are calculated from your saved account data.
+            Portfolio values use manually entered prices and are estimates,
+            not live market valuations.
           </p>
         </div>
       </div>
