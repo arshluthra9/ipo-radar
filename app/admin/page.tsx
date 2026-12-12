@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
 type IPO = {
@@ -21,8 +21,14 @@ type IPO = {
   allotment_date: string | null;
   listing_date: string | null;
   description: string | null;
-  created_at: string;
-  updated_at: string;
+};
+
+type GMP = {
+  id: string;
+  ipo_id: string | null;
+  gmp_value: number | null;
+  source: string | null;
+  recorded_at: string | null;
 };
 
 type IPOForm = {
@@ -43,7 +49,7 @@ type IPOForm = {
   description: string;
 };
 
-const emptyForm: IPOForm = {
+const emptyIPO: IPOForm = {
   company_name: '',
   slug: '',
   symbol: '',
@@ -61,116 +67,122 @@ const emptyForm: IPOForm = {
   description: '',
 };
 
-const inputClass =
-  'w-full border border-[#deded4] bg-white px-4 py-3 text-sm text-[#20251f] outline-none focus:border-[#28734d]';
-
-const labelClass =
-  'mb-2 block text-xs font-bold uppercase tracking-wider text-[#686b62]';
-
-function makeSlug(value: string) {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
+function localDateTime(value?: string | null) {
+  const date = value ? new Date(value) : new Date();
+  const offset = date.getTimezoneOffset() * 60000;
+  return new Date(date.getTime() - offset).toISOString().slice(0, 16);
 }
 
+function formatDate(value?: string | null) {
+  if (!value) return '—';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString();
+}
+
+const inputClass =
+  'w-full rounded-lg border border-[#deded5] bg-white px-3 py-2.5 text-sm text-[#20251f] outline-none focus:border-[#28734d]';
+
+const buttonClass =
+  'rounded-lg bg-[#28734d] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#205c3d] disabled:cursor-not-allowed disabled:opacity-50';
+
+const secondaryButton =
+  'rounded-lg border border-[#deded5] px-4 py-2.5 text-sm font-semibold text-[#20251f] transition hover:bg-[#eeeee7]';
+
 export default function AdminPage() {
-  const [authorized, setAuthorized] = useState(false);
-  const [checking, setChecking] = useState(true);
-  const [ipos, setIpos] = useState<IPO[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState('Overview');
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState<IPOForm>(emptyForm);
+  const [success, setSuccess] = useState('');
 
-  const loadIPOs = useCallback(async () => {
+  const [ipos, setIpos] = useState<IPO[]>([]);
+  const [gmps, setGmps] = useState<GMP[]>([]);
+
+  const [ipoFormOpen, setIpoFormOpen] = useState(false);
+  const [editingIPO, setEditingIPO] = useState<string | null>(null);
+  const [ipoForm, setIpoForm] = useState<IPOForm>(emptyIPO);
+  const [ipoSearch, setIpoSearch] = useState('');
+  const [ipoFilter, setIpoFilter] = useState('all');
+
+  const [gmpFormOpen, setGmpFormOpen] = useState(false);
+  const [editingGMP, setEditingGMP] = useState<string | null>(null);
+  const [gmpForm, setGmpForm] = useState({
+    ipo_id: '',
+    gmp_value: '',
+    source: '',
+    recorded_at: localDateTime(),
+  });
+
+  async function loadData() {
     setLoading(true);
     setError('');
 
-    const { data, error } = await supabase
-      .from('ipos')
-      .select('*')
-      .order('created_at', { ascending: false });
+    const [ipoResult, gmpResult] = await Promise.all([
+      supabase.from('ipos').select('*').order('created_at', { ascending: false }),
+      supabase.from('ipo_gmp').select('*').order('recorded_at', { ascending: false }),
+    ]);
 
-    if (error) {
-      setError(error.message);
-      setIpos([]);
-    } else {
-      setIpos((data || []) as IPO[]);
+    if (ipoResult.error) {
+      setError('Could not load IPO records: ' + ipoResult.error.message);
+      setLoading(false);
+      return;
     }
 
+    if (gmpResult.error) {
+      setError('Could not load GMP records: ' + gmpResult.error.message);
+      setLoading(false);
+      return;
+    }
+
+    setIpos((ipoResult.data || []) as IPO[]);
+    setGmps((gmpResult.data || []) as GMP[]);
     setLoading(false);
-  }, []);
+  }
 
   useEffect(() => {
-    async function checkAdmin() {
-      const {
-        data: { user },
-        error: authError,
-      } = await supabase.auth.getUser();
+    async function verifyAdmin() {
+      const { data: authData, error: authError } =
+        await supabase.auth.getUser();
 
-      if (authError || !user) {
+      if (authError || !authData.user) {
         window.location.replace('/login');
         return;
       }
 
-      const { data, error } = await supabase
+      const { data: admin, error: adminError } = await supabase
         .from('admin_users')
         .select('user_id')
-        .eq('user_id', user.id)
+        .eq('user_id', authData.user.id)
         .maybeSingle();
 
-      if (error || !data) {
+      if (adminError || !admin) {
         window.location.replace('/dashboard');
         return;
       }
 
-      setAuthorized(true);
-      setChecking(false);
+      await loadData();
     }
 
-    checkAdmin();
+    verifyAdmin();
   }, []);
 
-  useEffect(() => {
-    if (authorized) {
-      loadIPOs();
-    }
-  }, [authorized, loadIPOs]);
-
-  function updateField(
-    field: keyof IPOForm,
-    value: string
-  ) {
-    setForm((current) => ({
-      ...current,
-      [field]: value,
-    }));
-  }
-
-  function openNewForm() {
-    setEditingId(null);
-    setForm(emptyForm);
+  function startNewIPO() {
+    setEditingIPO(null);
+    setIpoForm(emptyIPO);
+    setIpoFormOpen(true);
     setError('');
-    setMessage('');
-    setShowForm(true);
+    setSuccess('');
   }
 
-  function openEditForm(ipo: IPO) {
-    setEditingId(ipo.id);
-    setForm({
+  function startEditIPO(ipo: IPO) {
+    setEditingIPO(ipo.id);
+    setIpoForm({
       company_name: ipo.company_name || '',
       slug: ipo.slug || '',
       symbol: ipo.symbol || '',
       market: ipo.market || 'India',
       exchange: ipo.exchange || '',
-      ipo_type: ipo.ipo_type || 'Mainboard',
+      ipo_type: ipo.ipo_type || '',
       status: ipo.status || 'upcoming',
       price_band: ipo.price_band || '',
       issue_size: ipo.issue_size?.toString() || '',
@@ -181,480 +193,677 @@ export default function AdminPage() {
       listing_date: ipo.listing_date || '',
       description: ipo.description || '',
     });
-
+    setIpoFormOpen(true);
     setError('');
-    setMessage('');
-    setShowForm(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setSuccess('');
   }
 
   async function saveIPO(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setSaving(true);
+    setError('');
+    setSuccess('');
 
-    if (!form.company_name.trim()) {
-      setError('Company name is required.');
+    const payload = {
+      company_name: ipoForm.company_name.trim(),
+      slug: ipoForm.slug.trim() || null,
+      symbol: ipoForm.symbol.trim() || null,
+      market: ipoForm.market,
+      exchange: ipoForm.exchange.trim() || null,
+      ipo_type: ipoForm.ipo_type || null,
+      status: ipoForm.status,
+      price_band: ipoForm.price_band.trim() || null,
+      issue_size: ipoForm.issue_size ? Number(ipoForm.issue_size) : null,
+      lot_size: ipoForm.lot_size ? Number(ipoForm.lot_size) : null,
+      open_date: ipoForm.open_date || null,
+      close_date: ipoForm.close_date || null,
+      allotment_date: ipoForm.allotment_date || null,
+      listing_date: ipoForm.listing_date || null,
+      description: ipoForm.description.trim() || null,
+      updated_at: new Date().toISOString(),
+    };
+
+    const result = editingIPO
+      ? await supabase.from('ipos').update(payload).eq('id', editingIPO)
+      : await supabase.from('ipos').insert(payload);
+
+    if (result.error) {
+      setError('Could not save IPO: ' + result.error.message);
+    } else {
+      setSuccess(editingIPO ? 'IPO updated successfully.' : 'IPO added successfully.');
+      setIpoFormOpen(false);
+      setEditingIPO(null);
+      await loadData();
+    }
+
+    setSaving(false);
+  }
+
+  async function deleteIPO(id: string) {
+    if (!window.confirm('Delete this IPO? Related GMP records may also be deleted if the database relationship uses CASCADE.')) {
+      return;
+    }
+
+    setError('');
+    setSuccess('');
+
+    const { error } = await supabase.from('ipos').delete().eq('id', id);
+
+    if (error) {
+      setError('Could not delete IPO: ' + error.message);
+    } else {
+      setSuccess('IPO deleted.');
+      await loadData();
+    }
+  }
+
+  function startNewGMP() {
+    setEditingGMP(null);
+    setGmpForm({
+      ipo_id: ipos[0]?.id || '',
+      gmp_value: '',
+      source: '',
+      recorded_at: localDateTime(),
+    });
+    setGmpFormOpen(true);
+    setError('');
+    setSuccess('');
+  }
+
+  function startEditGMP(gmp: GMP) {
+    setEditingGMP(gmp.id);
+    setGmpForm({
+      ipo_id: gmp.ipo_id || '',
+      gmp_value: gmp.gmp_value?.toString() || '',
+      source: gmp.source || '',
+      recorded_at: localDateTime(gmp.recorded_at),
+    });
+    setGmpFormOpen(true);
+    setError('');
+    setSuccess('');
+  }
+
+  async function saveGMP(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!gmpForm.ipo_id) {
+      setError('Please select an IPO.');
+      return;
+    }
+
+    if (gmpForm.gmp_value.trim() === '' || !Number.isFinite(Number(gmpForm.gmp_value))) {
+      setError('Please enter a valid GMP value.');
       return;
     }
 
     setSaving(true);
     setError('');
-    setMessage('');
+    setSuccess('');
 
     const payload = {
-      company_name: form.company_name.trim(),
-      slug: form.slug.trim() || makeSlug(form.company_name),
-      symbol: form.symbol.trim() || null,
-      market: form.market,
-      exchange: form.exchange.trim() || null,
-      ipo_type: form.ipo_type || null,
-      status: form.status,
-      price_band: form.price_band.trim() || null,
-      issue_size: form.issue_size ? Number(form.issue_size) : null,
-      lot_size: form.lot_size ? Number(form.lot_size) : null,
-      open_date: form.open_date || null,
-      close_date: form.close_date || null,
-      allotment_date: form.allotment_date || null,
-      listing_date: form.listing_date || null,
-      description: form.description.trim() || null,
-      updated_at: new Date().toISOString(),
+      ipo_id: gmpForm.ipo_id,
+      gmp_value: Number(gmpForm.gmp_value),
+      source: gmpForm.source.trim() || null,
+      recorded_at: gmpForm.recorded_at
+        ? new Date(gmpForm.recorded_at).toISOString()
+        : new Date().toISOString(),
     };
 
-    const result = editingId
-      ? await supabase
-          .from('ipos')
-          .update(payload)
-          .eq('id', editingId)
-      : await supabase
-          .from('ipos')
-          .insert(payload);
+    const result = editingGMP
+      ? await supabase.from('ipo_gmp').update(payload).eq('id', editingGMP)
+      : await supabase.from('ipo_gmp').insert(payload);
 
     if (result.error) {
-      setError(result.error.message);
-      setSaving(false);
-      return;
+      setError('Could not save GMP record: ' + result.error.message);
+    } else {
+      setSuccess(editingGMP ? 'GMP record updated.' : 'GMP record added.');
+      setGmpFormOpen(false);
+      setEditingGMP(null);
+      await loadData();
     }
-
-    setMessage(
-      editingId
-        ? 'IPO updated successfully.'
-        : 'IPO added successfully.'
-    );
 
     setSaving(false);
-    setShowForm(false);
-    setEditingId(null);
-    setForm(emptyForm);
-
-    await loadIPOs();
   }
 
-  async function deleteIPO(ipo: IPO) {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete ${ipo.company_name}? This cannot be undone.`
-    );
-
-    if (!confirmed) return;
+  async function deleteGMP(id: string) {
+    if (!window.confirm('Delete this GMP record?')) return;
 
     setError('');
-    setMessage('');
+    setSuccess('');
 
-    const { error } = await supabase
-      .from('ipos')
-      .delete()
-      .eq('id', ipo.id);
+    const { error } = await supabase.from('ipo_gmp').delete().eq('id', id);
 
     if (error) {
-      setError(error.message);
-      return;
+      setError('Could not delete GMP record: ' + error.message);
+    } else {
+      setSuccess('GMP record deleted.');
+      await loadData();
     }
-
-    setMessage(`${ipo.company_name} deleted successfully.`);
-    await loadIPOs();
   }
 
   const filteredIPOs = ipos.filter((ipo) => {
-    const matchesSearch =
-      ipo.company_name.toLowerCase().includes(search.toLowerCase()) ||
-      (ipo.symbol || '').toLowerCase().includes(search.toLowerCase());
+    const matchesSearch = ipo.company_name
+      .toLowerCase()
+      .includes(ipoSearch.toLowerCase());
 
     const matchesStatus =
-      statusFilter === 'all' || ipo.status === statusFilter;
+      ipoFilter === 'all' || ipo.status === ipoFilter;
 
     return matchesSearch && matchesStatus;
   });
 
-  if (checking) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f7f6f1] text-[#20251f]">
-        Checking administrator access...
-      </main>
-    );
+  function getIPOName(id: string | null) {
+    return ipos.find((ipo) => ipo.id === id)?.company_name || 'Unlinked IPO';
   }
 
-  if (!authorized) return null;
+  const upcomingCount = ipos.filter(
+    (ipo) => ipo.status === 'upcoming'
+  ).length;
+
+  const openCount = ipos.filter(
+    (ipo) => ipo.status === 'open'
+  ).length;
 
   return (
-    <main className="min-h-screen bg-[#f7f6f1] px-5 py-10 text-[#20251f] sm:px-6">
+    <main className="min-h-screen bg-[#f7f6f1] px-4 py-8 text-[#20251f] sm:px-6 lg:px-10">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-10 flex flex-col justify-between gap-5 border-b border-[#deded4] pb-8 sm:flex-row sm:items-end">
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="mb-3 text-xs font-bold uppercase tracking-[3px] text-[#28734d]">
-              IPO RADAR · Administration
+            <p className="mb-2 text-xs font-bold uppercase tracking-[3px] text-[#28734d]">
+              IPO RADAR / CONTROL ROOM
             </p>
-            <h1 className="text-4xl font-black sm:text-5xl">
-              IPO Manager
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              Admin Dashboard
             </h1>
-            <p className="mt-3 text-sm text-[#686b62]">
-              Manage IPO listings and their information.
+            <p className="mt-2 text-sm text-[#73766e]">
+              Manage IPO listings and grey market premium records.
             </p>
           </div>
 
-          <button
-            onClick={openNewForm}
-            className="bg-[#28734d] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#205d3e]"
-          >
-            + Add New IPO
+          <button onClick={loadData} className={secondaryButton}>
+            Refresh data
           </button>
         </div>
 
-        <div className="mb-8 grid gap-4 sm:grid-cols-3">
-          <div className="border border-[#deded4] bg-white p-6">
-            <p className="text-sm text-[#686b62]">Total IPO records</p>
-            <p className="mt-2 text-3xl font-black">{ipos.length}</p>
-          </div>
-
-          <div className="border border-[#deded4] bg-white p-6">
-            <p className="text-sm text-[#686b62]">Upcoming IPOs</p>
-            <p className="mt-2 text-3xl font-black">
-              {ipos.filter((ipo) => ipo.status === 'upcoming').length}
-            </p>
-          </div>
-
-          <div className="border border-[#deded4] bg-white p-6">
-            <p className="text-sm text-[#686b62]">Open IPOs</p>
-            <p className="mt-2 text-3xl font-black">
-              {ipos.filter((ipo) => ipo.status === 'open').length}
-            </p>
-          </div>
+        <div className="mb-6 flex flex-wrap gap-2 border-b border-[#deded5] pb-4">
+          {['Overview', 'IPO Listings', 'GMP Management'].map((tab) => (
+            <button
+              key={tab}
+              onClick={() => {
+                setActiveTab(tab);
+                setError('');
+                setSuccess('');
+              }}
+              className={`rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
+                activeTab === tab
+                  ? 'bg-[#28734d] text-white'
+                  : 'text-[#62665e] hover:bg-[#eaeae2]'
+              }`}
+            >
+              {tab}
+            </button>
+          ))}
         </div>
 
         {error && (
-          <div className="mb-5 border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          <div className="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
             {error}
           </div>
         )}
 
-        {message && (
-          <div className="mb-5 border border-green-200 bg-green-50 p-4 text-sm text-green-800">
-            {message}
+        {success && (
+          <div className="mb-5 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800">
+            {success}
           </div>
         )}
 
-        {showForm && (
-          <form
-            onSubmit={saveIPO}
-            className="mb-10 border border-[#deded4] bg-white p-6 sm:p-8"
-          >
-            <div className="mb-7 flex items-center justify-between gap-4">
-              <h2 className="text-2xl font-black">
-                {editingId ? 'Edit IPO' : 'Add New IPO'}
-              </h2>
+        {loading ? (
+          <div className="rounded-xl border border-[#e4e3da] bg-white p-10 text-center text-sm text-[#73766e]">
+            Loading admin data...
+          </div>
+        ) : (
+          <>
+            {activeTab === 'Overview' && (
+              <>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {[
+                    { label: 'Total IPOs', value: ipos.length },
+                    { label: 'Upcoming IPOs', value: upcomingCount },
+                    { label: 'Open IPOs', value: openCount },
+                    { label: 'GMP Records', value: gmps.length },
+                  ].map((item) => (
+                    <div
+                      key={item.label}
+                      className="rounded-xl border border-[#e4e3da] bg-white p-6"
+                    >
+                      <p className="text-sm text-[#73766e]">{item.label}</p>
+                      <p className="mt-3 text-3xl font-bold tabular-nums">
+                        {item.value}
+                      </p>
+                    </div>
+                  ))}
+                </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setShowForm(false);
-                  setEditingId(null);
-                  setForm(emptyForm);
-                }}
-                className="text-sm font-semibold text-[#686b62] hover:text-[#20251f]"
-              >
-                Cancel
-              </button>
-            </div>
-
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              <div>
-                <label className={labelClass}>Company name *</label>
-                <input
-                  required
-                  className={inputClass}
-                  value={form.company_name}
-                  onChange={(e) => updateField('company_name', e.target.value)}
-                  placeholder="Company name"
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>Slug</label>
-                <input
-                  className={inputClass}
-                  value={form.slug}
-                  onChange={(e) => updateField('slug', e.target.value)}
-                  placeholder="company-name"
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>Symbol</label>
-                <input
-                  className={inputClass}
-                  value={form.symbol}
-                  onChange={(e) => updateField('symbol', e.target.value)}
-                  placeholder="COMPANY"
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>Market</label>
-                <select
-                  className={inputClass}
-                  value={form.market}
-                  onChange={(e) => updateField('market', e.target.value)}
-                >
-                  <option>India</option>
-                  <option>United States</option>
-                  <option>United Kingdom</option>
-                  <option>Other</option>
-                </select>
-              </div>
-
-              <div>
-                <label className={labelClass}>Exchange</label>
-                <input
-                  className={inputClass}
-                  value={form.exchange}
-                  onChange={(e) => updateField('exchange', e.target.value)}
-                  placeholder="NSE, BSE, NASDAQ..."
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>IPO type</label>
-                <select
-                  className={inputClass}
-                  value={form.ipo_type}
-                  onChange={(e) => updateField('ipo_type', e.target.value)}
-                >
-                  <option>Mainboard</option>
-                  <option>SME</option>
-                  <option>Other</option>
-                </select>
-              </div>
-
-              <div>
-                <label className={labelClass}>Status</label>
-                <select
-                  className={inputClass}
-                  value={form.status}
-                  onChange={(e) => updateField('status', e.target.value)}
-                >
-                  <option value="upcoming">Upcoming</option>
-                  <option value="open">Open</option>
-                  <option value="closed">Closed</option>
-                  <option value="listed">Listed</option>
-                  <option value="withdrawn">Withdrawn</option>
-                </select>
-              </div>
-
-              <div>
-                <label className={labelClass}>Price band</label>
-                <input
-                  className={inputClass}
-                  value={form.price_band}
-                  onChange={(e) => updateField('price_band', e.target.value)}
-                  placeholder="₹100–₹120"
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>Issue size</label>
-                <input
-                  type="number"
-                  min="0"
-                  step="any"
-                  className={inputClass}
-                  value={form.issue_size}
-                  onChange={(e) => updateField('issue_size', e.target.value)}
-                  placeholder="Amount in crore"
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>Lot size</label>
-                <input
-                  type="number"
-                  min="1"
-                  step="1"
-                  className={inputClass}
-                  value={form.lot_size}
-                  onChange={(e) => updateField('lot_size', e.target.value)}
-                  placeholder="Number of shares"
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>Opening date</label>
-                <input
-                  type="date"
-                  className={inputClass}
-                  value={form.open_date}
-                  onChange={(e) => updateField('open_date', e.target.value)}
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>Closing date</label>
-                <input
-                  type="date"
-                  className={inputClass}
-                  value={form.close_date}
-                  onChange={(e) => updateField('close_date', e.target.value)}
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>Allotment date</label>
-                <input
-                  type="date"
-                  className={inputClass}
-                  value={form.allotment_date}
-                  onChange={(e) => updateField('allotment_date', e.target.value)}
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>Listing date</label>
-                <input
-                  type="date"
-                  className={inputClass}
-                  value={form.listing_date}
-                  onChange={(e) => updateField('listing_date', e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div className="mt-5">
-              <label className={labelClass}>Description</label>
-              <textarea
-                rows={4}
-                className={inputClass}
-                value={form.description}
-                onChange={(e) => updateField('description', e.target.value)}
-                placeholder="Company and IPO description..."
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={saving}
-              className="mt-7 bg-[#28734d] px-8 py-3 font-bold text-white transition hover:bg-[#205d3e] disabled:opacity-50"
-            >
-              {saving
-                ? 'Saving...'
-                : editingId
-                  ? 'Save Changes'
-                  : 'Add IPO'}
-            </button>
-          </form>
-        )}
-
-        <div className="mb-5 flex flex-col gap-3 sm:flex-row">
-          <input
-            className={`${inputClass} sm:max-w-md`}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search company or symbol..."
-          />
-
-          <select
-            className={`${inputClass} sm:max-w-xs`}
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          >
-            <option value="all">All statuses</option>
-            <option value="upcoming">Upcoming</option>
-            <option value="open">Open</option>
-            <option value="closed">Closed</option>
-            <option value="listed">Listed</option>
-            <option value="withdrawn">Withdrawn</option>
-          </select>
-
-          <button
-            onClick={loadIPOs}
-            disabled={loading}
-            className="border border-[#deded4] bg-white px-5 py-3 text-sm font-bold hover:border-[#28734d] disabled:opacity-50"
-          >
-            {loading ? 'Loading...' : 'Refresh'}
-          </button>
-        </div>
-
-        <div className="overflow-x-auto border border-[#deded4] bg-white">
-          <table className="w-full min-w-[850px] text-left text-sm">
-            <thead className="border-b border-[#deded4] bg-[#eeeee7]">
-              <tr>
-                <th className="p-4">Company</th>
-                <th className="p-4">Market</th>
-                <th className="p-4">Price band</th>
-                <th className="p-4">Status</th>
-                <th className="p-4">Closing date</th>
-                <th className="p-4">Actions</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {filteredIPOs.map((ipo) => (
-                <tr key={ipo.id} className="border-b border-[#deded4]">
-                  <td className="p-4">
-                    <p className="font-bold">{ipo.company_name}</p>
-                    <p className="mt-1 text-xs text-[#999a91]">
-                      {ipo.symbol || 'No symbol'}
+                <div className="mt-6 grid gap-5 lg:grid-cols-2">
+                  <section className="rounded-xl border border-[#e4e3da] bg-white p-6">
+                    <h2 className="text-lg font-bold">IPO Listings</h2>
+                    <p className="mt-1 text-sm text-[#73766e]">
+                      Add and maintain company IPO information.
                     </p>
-                  </td>
-                  <td className="p-4">{ipo.market}</td>
-                  <td className="p-4">{ipo.price_band || '—'}</td>
-                  <td className="p-4">
-                    <span className="inline-block bg-[#eeeee7] px-3 py-1 text-xs font-bold capitalize">
-                      {ipo.status}
-                    </span>
-                  </td>
-                  <td className="p-4">{ipo.close_date || '—'}</td>
-                  <td className="p-4">
-                    <div className="flex gap-3">
-                      <button
-                        onClick={() => openEditForm(ipo)}
-                        className="font-bold text-[#28734d] hover:underline"
-                      >
-                        Edit
+                    <button
+                      onClick={() => {
+                        setActiveTab('IPO Listings');
+                        startNewIPO();
+                      }}
+                      className={`${buttonClass} mt-5`}
+                    >
+                      Add New IPO
+                    </button>
+                  </section>
+
+                  <section className="rounded-xl border border-[#e4e3da] bg-white p-6">
+                    <h2 className="text-lg font-bold">GMP Management</h2>
+                    <p className="mt-1 text-sm text-[#73766e]">
+                      Record and update grey market premium data.
+                    </p>
+                    <button
+                      onClick={() => {
+                        setActiveTab('GMP Management');
+                        startNewGMP();
+                      }}
+                      disabled={ipos.length === 0}
+                      className={`${buttonClass} mt-5`}
+                    >
+                      Add GMP Record
+                    </button>
+                  </section>
+                </div>
+
+                <p className="mt-5 text-xs leading-5 text-[#85877f]">
+                  GMP and IPO information entered here is manually managed.
+                  These records are not automatically verified or updated by
+                  a live market feed.
+                </p>
+              </>
+            )}
+
+            {activeTab === 'IPO Listings' && (
+              <section className="rounded-xl border border-[#e4e3da] bg-white p-5 sm:p-6">
+                <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                  <div>
+                    <h2 className="text-xl font-bold">IPO Listings</h2>
+                    <p className="mt-1 text-sm text-[#73766e]">
+                      {ipos.length} IPO records in the database
+                    </p>
+                  </div>
+                  <button onClick={startNewIPO} className={buttonClass}>
+                    + Add New IPO
+                  </button>
+                </div>
+
+                {ipoFormOpen && (
+                  <form
+                    onSubmit={saveIPO}
+                    className="mb-7 rounded-xl border border-[#deded5] bg-[#fafaf7] p-5"
+                  >
+                    <h3 className="mb-4 text-lg font-bold">
+                      {editingIPO ? 'Edit IPO' : 'Add New IPO'}
+                    </h3>
+
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                      {[
+                        ['company_name', 'Company Name'],
+                        ['slug', 'URL Slug'],
+                        ['symbol', 'Symbol'],
+                        ['market', 'Market'],
+                        ['exchange', 'Exchange'],
+                        ['ipo_type', 'IPO Type'],
+                        ['price_band', 'Price Band'],
+                        ['issue_size', 'Issue Size'],
+                        ['lot_size', 'Lot Size'],
+                      ].map(([key, label]) => (
+                        <label key={key} className="text-sm font-medium">
+                          {label}
+                          <input
+                            className={`${inputClass} mt-1`}
+                            required={key === 'company_name' || key === 'market'}
+                            type="text"
+                            value={ipoForm[key as keyof IPOForm]}
+                            onChange={(e) =>
+                              setIpoForm((prev) => ({
+                                ...prev,
+                                [key]: e.target.value,
+                              }))
+                            }
+                          />
+                        </label>
+                      ))}
+
+                      <label className="text-sm font-medium">
+                        Status
+                        <select
+                          className={`${inputClass} mt-1`}
+                          value={ipoForm.status}
+                          onChange={(e) =>
+                            setIpoForm((prev) => ({
+                              ...prev,
+                              status: e.target.value,
+                            }))
+                          }
+                        >
+                          <option value="upcoming">Upcoming</option>
+                          <option value="open">Open</option>
+                          <option value="closed">Closed</option>
+                          <option value="listed">Listed</option>
+                          <option value="withdrawn">Withdrawn</option>
+                        </select>
+                      </label>
+
+                      {[
+                        ['open_date', 'Open Date'],
+                        ['close_date', 'Close Date'],
+                        ['allotment_date', 'Allotment Date'],
+                        ['listing_date', 'Listing Date'],
+                      ].map(([key, label]) => (
+                        <label key={key} className="text-sm font-medium">
+                          {label}
+                          <input
+                            className={`${inputClass} mt-1`}
+                            type="date"
+                            value={ipoForm[key as keyof IPOForm]}
+                            onChange={(e) =>
+                              setIpoForm((prev) => ({
+                                ...prev,
+                                [key]: e.target.value,
+                              }))
+                            }
+                          />
+                        </label>
+                      ))}
+
+                      <label className="text-sm font-medium sm:col-span-2 lg:col-span-3">
+                        Description
+                        <textarea
+                          className={`${inputClass} mt-1`}
+                          rows={3}
+                          value={ipoForm.description}
+                          onChange={(e) =>
+                            setIpoForm((prev) => ({
+                              ...prev,
+                              description: e.target.value,
+                            }))
+                          }
+                        />
+                      </label>
+                    </div>
+
+                    <div className="mt-5 flex flex-wrap gap-3">
+                      <button disabled={saving} className={buttonClass}>
+                        {saving ? 'Saving...' : 'Save IPO'}
                       </button>
                       <button
-                        onClick={() => deleteIPO(ipo)}
-                        className="font-bold text-red-600 hover:underline"
+                        type="button"
+                        onClick={() => setIpoFormOpen(false)}
+                        className={secondaryButton}
                       >
-                        Delete
+                        Cancel
                       </button>
                     </div>
-                  </td>
-                </tr>
-              ))}
+                  </form>
+                )}
 
-              {!loading && filteredIPOs.length === 0 && (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="p-10 text-center text-[#686b62]"
+                <div className="mb-4 flex flex-col gap-3 sm:flex-row">
+                  <input
+                    className={inputClass}
+                    placeholder="Search company name..."
+                    value={ipoSearch}
+                    onChange={(e) => setIpoSearch(e.target.value)}
+                  />
+                  <select
+                    className={`${inputClass} sm:max-w-48`}
+                    value={ipoFilter}
+                    onChange={(e) => setIpoFilter(e.target.value)}
                   >
-                    No IPO records found.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+                    <option value="all">All statuses</option>
+                    <option value="upcoming">Upcoming</option>
+                    <option value="open">Open</option>
+                    <option value="closed">Closed</option>
+                    <option value="listed">Listed</option>
+                    <option value="withdrawn">Withdrawn</option>
+                  </select>
+                </div>
 
-        <p className="mt-4 text-xs text-[#999a91]">
-          Showing {filteredIPOs.length} of {ipos.length} IPO records.
-          Changes are saved directly to Supabase.
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[700px] text-left text-sm">
+                    <thead className="border-b border-[#e4e3da] text-xs uppercase tracking-wider text-[#73766e]">
+                      <tr>
+                        <th className="py-3 pr-4">Company</th>
+                        <th className="py-3 pr-4">Market</th>
+                        <th className="py-3 pr-4">Price Band</th>
+                        <th className="py-3 pr-4">Status</th>
+                        <th className="py-3 pr-4">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredIPOs.map((ipo) => (
+                        <tr key={ipo.id} className="border-b border-[#efeee8]">
+                          <td className="py-4 pr-4 font-semibold">
+                            {ipo.company_name}
+                          </td>
+                          <td className="py-4 pr-4">{ipo.market}</td>
+                          <td className="py-4 pr-4">{ipo.price_band || '—'}</td>
+                          <td className="py-4 pr-4 capitalize">{ipo.status}</td>
+                          <td className="py-4 pr-4">
+                            <div className="flex gap-2">
+                              <button
+                                onClick={() => startEditIPO(ipo)}
+                                className="font-semibold text-[#28734d]"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                onClick={() => deleteIPO(ipo.id)}
+                                className="font-semibold text-red-600"
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+
+                  {filteredIPOs.length === 0 && (
+                    <p className="py-8 text-center text-sm text-[#73766e]">
+                      No IPO records found.
+                    </p>
+                  )}
+                </div>
+              </section>
+            )}
+
+            {activeTab === 'GMP Management' && (
+              <section className="rounded-xl border border-[#e4e3da] bg-white p-5 sm:p-6">
+                <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                  <div>
+                    <h2 className="text-xl font-bold">GMP Management</h2>
+                    <p className="mt-1 text-sm text-[#73766e]">
+                      {gmps.length} GMP records in the database
+                    </p>
+                  </div>
+                  <button
+                    onClick={startNewGMP}
+                    disabled={ipos.length === 0}
+                    className={buttonClass}
+                  >
+                    + Add GMP Record
+                  </button>
+                </div>
+
+                {ipos.length === 0 && (
+                  <p className="mb-5 rounded-lg bg-[#f7f6f1] p-4 text-sm text-[#73766e]">
+                    Add an IPO listing first before creating a linked GMP record.
+                  </p>
+                )}
+
+                {gmpFormOpen && (
+                  <form
+                    onSubmit={saveGMP}
+                    className="mb-7 rounded-xl border border-[#deded5] bg-[#fafaf7] p-5"
+                  >
+                    <h3 className="mb-4 text-lg font-bold">
+                      {editingGMP ? 'Edit GMP Record' : 'Add GMP Record'}
+                    </h3>
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <label className="text-sm font-medium">
+                        Select IPO
+                        <select
+                          className={`${inputClass} mt-1`}
+                          required
+                          value={gmpForm.ipo_id}
+                          onChange={(e) =>
+                            setGmpForm((prev) => ({
+                              ...prev,
+                              ipo_id: e.target.value,
+                            }))
+                          }
+                        >
+                          <option value="">Choose an IPO</option>
+                          {ipos.map((ipo) => (
+                            <option key={ipo.id} value={ipo.id}>
+                              {ipo.company_name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+
+                      <label className="text-sm font-medium">
+                        GMP Value (₹)
+                        <input
+                          className={`${inputClass} mt-1`}
+                          type="number"
+                          step="0.01"
+                          required
+                          value={gmpForm.gmp_value}
+                          onChange={(e) =>
+                            setGmpForm((prev) => ({
+                              ...prev,
+                              gmp_value: e.target.value,
+                            }))
+                          }
+                          placeholder="Example: 120"
+                        />
+                      </label>
+
+                      <label className="text-sm font-medium">
+                        Source
+                        <input
+                          className={`${inputClass} mt-1`}
+                          type="text"
+                          value={gmpForm.source}
+                          onChange={(e) =>
+                            setGmpForm((prev) => ({
+                              ...prev,
+                              source: e.target.value,
+                            }))
+                          }
+                          placeholder="Source name or URL"
+                        />
+                      </label>
+
+                      <label className="text-sm font-medium">
+                        Recorded At
+                        <input
+                          className={`${inputClass} mt-1`}
+                          type="datetime-local"
+                          value={gmpForm.recorded_at}
+                          onChange={(e) =>
+                            setGmpForm((prev) => ({
+                              ...prev,
+                              recorded_at: e.target.value,
+                            }))
+                          }
+                        />
+                      </label>
+                    </div>
+
+                    <div className="mt-5 flex flex-wrap gap-3">
+                      <button disabled={saving} className={buttonClass}>
+                        {saving ? 'Saving...' : 'Save GMP Record'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setGmpFormOpen(false)}
+                        className={secondaryButton}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[650px] text-left text-sm">
+                    <thead className="border-b border-[#e4e3da] text-xs uppercase tracking-wider text-[#73766e]">
+                      <tr>
+                        <th className="py-3 pr-4">IPO Company</th>
+                        <th className="py-3 pr-4">GMP Value</th>
+                        <th className="py-3 pr-4">Source</th>
+                        <th className="py-3 pr-4">Recorded At</th>
+                        <th className="py-3 pr-4">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {gmps.map((gmp) => (
+                        <tr key={gmp.id} className="border-b border-[#efeee8]">
+                          <td className="py-4 pr-4 font-semibold">
+                            {getIPOName(gmp.ipo_id)}
+                          </td>
+                          <td className="py-4 pr-4">
+                            {gmp.gmp_value === null
+                              ? '—'
+                              : `₹${gmp.gmp_value}`}
+                          </td>
+                          <td className="py-4 pr-4">{gmp.source || '—'}</td>
+                          <td className="py-4 pr-4">
+                            {formatDate(gmp.recorded_at)}
+                          </td>
+                          <td className="py-4 pr-4">
+                            <div className="flex gap-2">
+                              <button
+                                onClick={() => startEditGMP(gmp)}
+                                className="font-semibold text-[#28734d]"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                onClick={() => deleteGMP(gmp.id)}
+                                className="font-semibold text-red-600"
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+
+                  {gmps.length === 0 && (
+                    <p className="py-8 text-center text-sm text-[#73766e]">
+                      No GMP records yet. Add your first record above.
+                    </p>
+                  )}
+                </div>
+              </section>
+            )}
+          </>
+        )}
+
+        <p className="mt-8 text-center text-xs text-[#85877f]">
+          IPO RADAR Admin · Research. Understand. Track.
         </p>
       </div>
     </main>
