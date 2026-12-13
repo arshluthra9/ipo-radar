@@ -117,9 +117,6 @@ export default function AdminPage() {
   const [gmps, setGmps] = useState<GMP[]>([]);
   const [financials, setFinancials] = useState<Financial[]>([]);
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
-  const [automationStatus, setAutomationStatus] = useState<any>(null);
-  const [automationLoading, setAutomationLoading] = useState(false);
-  const [automationError, setAutomationError] = useState('');
   const [financialFormOpen, setFinancialFormOpen] = useState(false);
   const [editingFinancial, setEditingFinancial] = useState<string | null>(null);
   const [financialForm, setFinancialForm] = useState({ ipo_id: '', financial_year: '', revenue: '', profit: '', assets: '', liabilities: '', net_worth: '', financial_scope: 'consolidated', period_end: '', period_type: 'annual', statement_status: 'audited', document_type: 'RHP', document_page: '', currency: 'INR', unit: 'INR crore', notes: '', source_name: '', source_url: '' });
@@ -147,15 +144,6 @@ export default function AdminPage() {
     subscription_times: '',
     recorded_at: localDateTime(),
   });
-
-  async function loadAutomationStatus() {
-    setAutomationLoading(true);
-    setAutomationError('');
-    const { data, error } = await supabase.rpc('get_ipo_automation_status');
-    if (error) setAutomationError(error.message);
-    else setAutomationStatus(data);
-    setAutomationLoading(false);
-  }
 
   async function loadData() {
     setLoading(true);
@@ -220,7 +208,6 @@ export default function AdminPage() {
       }
 
       await loadData();
-      await loadAutomationStatus();
     }
 
     verifyAdmin();
@@ -614,7 +601,7 @@ export default function AdminPage() {
         </div>
 
         <div className="mb-6 flex flex-wrap gap-2 border-b border-[#deded5] pb-4">
-          {['Overview', 'IPO Listings', 'Financials', 'GMP Management', 'Subscription Data', 'Automation'].map((tab) => (
+          {['Overview', 'IPO Listings', 'Financials', 'GMP Management', 'Subscription Data'].map((tab) => (
             <button
               key={tab}
               onClick={() => {
@@ -1097,77 +1084,6 @@ export default function AdminPage() {
             )}
 
             {/* SUBSCRIPTION DATA */}
-            {activeTab === 'Automation' && (
-              <section className="space-y-6">
-                <div className="flex flex-wrap items-end justify-between gap-3">
-                  <div>
-                    <h2 className="text-xl font-bold">Background Automation</h2>
-                    <p className="mt-1 text-sm text-[#73766e]">Live status from Supabase scheduled jobs and saved processing checkpoints.</p>
-                  </div>
-                  <button type="button" onClick={loadAutomationStatus} disabled={automationLoading} className={secondaryButton}>
-                    {automationLoading ? 'Refreshing…' : 'Refresh status'}
-                  </button>
-                </div>
-                {automationError && <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{automationError}</p>}
-                {automationLoading && !automationStatus && <p className="py-8 text-center text-sm text-[#73766e]">Loading automation status…</p>}
-                {automationStatus && (
-                  <>
-                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                      {(automationStatus.jobs || []).map((job: any) => (
-                        <div key={job.job_name} className="rounded-xl border border-[#e4e3da] bg-white p-4">
-                          <div className="flex items-center justify-between gap-2">
-                            <p className="text-sm font-semibold capitalize">{String(job.job_name).replace(/^ipo-radar-/, '').replace(/-/g, ' ')}</p>
-                            <span className={job.active ? 'rounded-full bg-[#e9f3ec] px-2 py-1 text-[10px] font-bold text-[#28734d]' : 'rounded-full bg-[#f3eee6] px-2 py-1 text-[10px] font-bold text-[#8a6330]'}>
-                              {job.active ? 'Active' : 'Paused'}
-                            </span>
-                          </div>
-                          <p className="mt-3 text-xs text-[#73766e]">Schedule: <span className="font-medium text-[#20251f]">{job.schedule}</span></p>
-                          <p className="mt-1 text-xs text-[#73766e]">Last run: <span className="font-medium text-[#20251f]">{formatDate(job.last_run_at)}</span></p>
-                          <p className="mt-1 text-xs text-[#73766e]">Result: <span className="font-medium text-[#20251f]">{job.last_status || 'Waiting for first scheduled run'}</span></p>
-                          {job.last_status === 'failed' && <p className="mt-2 text-xs text-red-700">{job.last_message}</p>}
-                        </div>
-                      ))}
-                    </div>
-                    <div className="grid gap-4 lg:grid-cols-2">
-                      <div className="rounded-xl border border-[#e4e3da] bg-white p-5">
-                        <h3 className="font-semibold">Financial PDF processing</h3>
-                        <div className="mt-4 grid grid-cols-3 gap-3 text-center">
-                          <div><p className="text-2xl font-bold tabular-nums">{automationStatus.pdf_queue?.pending ?? 0}</p><p className="text-xs text-[#73766e]">Pending</p></div>
-                          <div><p className="text-2xl font-bold tabular-nums">{automationStatus.pdf_queue?.completed ?? 0}</p><p className="text-xs text-[#73766e]">Scanned</p></div>
-                          <div><p className="text-2xl font-bold tabular-nums">{automationStatus.pdf_queue?.failed ?? 0}</p><p className="text-xs text-[#73766e]">Failed</p></div>
-                        </div>
-                        {automationStatus.pdf_queue?.active_issuer && (
-                          <div className="mt-4 rounded-lg bg-[#f7f6f1] p-3">
-                            <p className="text-xs text-[#73766e]">Current document</p>
-                            <p className="mt-1 text-sm font-semibold">{automationStatus.pdf_queue.active_issuer}</p>
-                            <p className="mt-1 text-xs text-[#73766e]">Next page: {automationStatus.pdf_queue.active_next_page ?? '—'} of {automationStatus.pdf_queue.active_page_count ?? '—'}</p>
-                          </div>
-                        )}
-                        <p className="mt-3 text-xs text-[#73766e]">{automationStatus.pdf_queue?.review_required ?? 0} documents currently require human review.</p>
-                      </div>
-                      <div className="rounded-xl border border-[#e4e3da] bg-white p-5">
-                        <h3 className="font-semibold">Subscription refresh</h3>
-                        <div className="mt-3 flex items-end justify-between gap-3">
-                          <p className="text-2xl font-bold tabular-nums">{automationStatus.subscription_refresh?.next_offset ?? 0} <span className="text-sm font-normal text-[#73766e]">/ {automationStatus.subscription_refresh?.expected_total ?? 0}</span></p>
-                          <p className="text-xs text-[#73766e]">{automationStatus.subscription_refresh?.run_date || 'Not started'}</p>
-                        </div>
-                        <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#eeeee7]">
-                          <div className="h-full rounded-full bg-[#28734d]" style={{ width: (automationStatus.subscription_refresh?.expected_total ? Math.min(100, (automationStatus.subscription_refresh.next_offset / automationStatus.subscription_refresh.expected_total) * 100) : 0) + '%' }} />
-                        </div>
-                        <p className="mt-2 text-xs text-[#73766e]">{automationStatus.subscription_refresh?.completed_at ? 'Today's refresh completed.' : 'Refresh runs in checkpointed batches of eight IPOs.'}</p>
-                        {automationStatus.subscription_refresh?.last_error && <p className="mt-2 text-xs text-red-700">{automationStatus.subscription_refresh.last_error}</p>}
-                      </div>
-                    </div>
-                    <div className="rounded-xl border border-[#e4e3da] bg-[#f7f6f1] p-4 text-xs leading-5 text-[#666a61]">
-                      IPO master records: {automationStatus.counts?.ipo_master ?? 0} · Subscription rows: {automationStatus.counts?.subscription_rows ?? 0} · Financial records: {automationStatus.counts?.financial_rows ?? 0} · Saved offer documents: {automationStatus.counts?.documents ?? 0}.
-                      <p className="mt-2">Financial extraction creates review candidates only. It never automatically marks financial figures as verified.</p>
-                      <p className="mt-1">Last checked: {formatDate(automationStatus.checked_at)}</p>
-                    </div>
-                  </>
-                )}
-              </section>
-            )}
-
             {activeTab === 'Subscription Data' && (
               <section className="rounded-xl border border-[#e4e3da] bg-white p-5 sm:p-6">
                 <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
