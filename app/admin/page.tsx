@@ -588,6 +588,12 @@ export default function AdminPage() {
             >
               Subscription Backfill →
             </Link>
+            <Link
+              href="/admin/offer-documents"
+              className={buttonClass}
+            >
+              Offer Document Match →
+            </Link>
             <button onClick={loadData} className={secondaryButton}>
               Refresh data
             </button>
