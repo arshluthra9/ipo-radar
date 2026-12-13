@@ -95,6 +95,7 @@ export default function SubscriptionImportPage() {
   }
 
   const percent = progress.total ? Math.round((progress.processed / progress.total) * 100) : 0;
+  const importComplete = !importing && progress.total > 0 && progress.processed >= progress.total;
 
   return (
     <main className="min-h-screen bg-[#f7f6f1] px-5 py-10 text-[#20251f] sm:px-8">
@@ -141,13 +142,20 @@ export default function SubscriptionImportPage() {
 
         {(importing || progress.processed > 0) && (
           <section className="mt-6 border border-[#deded4] bg-white p-5">
-            <div className="flex items-center justify-between text-sm"><strong>Import progress</strong><span>{progress.processed.toLocaleString('en-IN')} / {progress.total.toLocaleString('en-IN')}</span></div>
+            <div className="flex items-center justify-between text-sm"><strong>{importComplete ? 'Import complete' : 'Import progress'}</strong><span>{progress.processed.toLocaleString('en-IN')} / {progress.total.toLocaleString('en-IN')}</span></div>
             <div className="mt-3 h-2 overflow-hidden bg-[#e8e8df]"><div className="h-full bg-[#28734d] transition-all" style={{ width: `${percent}%` }} /></div>
             <div className="mt-4 grid grid-cols-3 gap-3 text-sm">
               <div><p className="text-xs text-[#77796f]">IPO snapshots saved</p><p className="mt-1 text-xl font-semibold">{progress.saved}</p></div>
               <div><p className="text-xs text-[#77796f]">Category rows saved</p><p className="mt-1 text-xl font-semibold">{progress.rows}</p></div>
               <div><p className="text-xs text-[#77796f]">Skipped</p><p className="mt-1 text-xl font-semibold">{progress.skipped}</p></div>
             </div>
+            {importComplete && (
+              <div role="status" className="mt-5 border border-[#b8d8c3] bg-[#edf6ef] p-4 text-sm leading-6 text-[#205c3d]">
+                <p className="font-semibold">Backfill completed successfully.</p>
+                <p className="mt-1">{progress.saved.toLocaleString('en-IN')} IPO snapshots saved as {progress.rows.toLocaleString('en-IN')} category rows. {progress.skipped.toLocaleString('en-IN')} candidate records skipped after detail checks.</p>
+                <p className="mt-1">All imported data remains unverified secondary-source data. No GMP or listing gains were imported.</p>
+              </div>
+            )}
           </section>
         )}
       </div>
