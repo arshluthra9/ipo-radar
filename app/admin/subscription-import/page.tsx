@@ -37,6 +37,7 @@ export default function SubscriptionImportPage() {
   const [progress, setProgress] = useState({ processed: 0, total: 0, saved: 0, rows: 0, skipped: 0 });
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [finished, setFinished] = useState(false);
 
   async function callFunction(body: Record<string, unknown>) {
     const { data, error: invokeError } = await supabase.functions.invoke('ipo-subscription-backfill', { body });
@@ -66,6 +67,7 @@ export default function SubscriptionImportPage() {
     setImporting(true);
     setError('');
     setNotice('');
+    setFinished(false);
     setProgress({ processed: 0, total, saved: 0, rows: 0, skipped: 0 });
     try {
       let offset = 0;
@@ -87,6 +89,7 @@ export default function SubscriptionImportPage() {
         const completed = Math.min(offset, total);
         setProgress({ processed: completed, total, saved, rows, skipped });
         if (completed >= total || batch.done) {
+          setFinished(true);
           setNotice(`Backfill finished. ${saved} IPO snapshots saved as ${rows} category rows; ${skipped} records skipped. All imported data remains unverified.`);
           break;
         }
@@ -100,7 +103,7 @@ export default function SubscriptionImportPage() {
   }
 
   const percent = progress.total ? Math.round((progress.processed / progress.total) * 100) : 0;
-  const importComplete = progress.total > 0 && progress.processed >= progress.total;
+  const importComplete = finished || (progress.total > 0 && progress.processed >= progress.total);
 
   return (
     <main className="min-h-screen bg-[#f7f6f1] px-5 py-10 text-[#20251f] sm:px-8">
@@ -147,14 +150,14 @@ export default function SubscriptionImportPage() {
 
         {(importing || progress.processed > 0) && (
           <section className="mt-6 border border-[#deded4] bg-white p-5">
-            <div className="flex items-center justify-between text-sm"><strong>{importComplete ? 'Import complete' : 'Import progress'}</strong><span>{progress.processed.toLocaleString('en-IN')} / {progress.total.toLocaleString('en-IN')}</span></div>
+            <div className="flex items-center justify-between text-sm"><strong>{importComplete ? 'Import completed' : importing ? 'Import in progress' : 'Import stopped'}</strong><span>{progress.processed.toLocaleString('en-IN')} / {progress.total.toLocaleString('en-IN')}</span></div>
             <div className="mt-3 h-2 overflow-hidden bg-[#e8e8df]"><div className="h-full bg-[#28734d] transition-all" style={{ width: `${percent}%` }} /></div>
             <div className="mt-4 grid grid-cols-3 gap-3 text-sm">
               <div><p className="text-xs text-[#77796f]">IPO snapshots saved</p><p className="mt-1 text-xl font-semibold">{progress.saved.toLocaleString('en-IN')}</p></div>
               <div><p className="text-xs text-[#77796f]">Category rows saved</p><p className="mt-1 text-xl font-semibold">{progress.rows.toLocaleString('en-IN')}</p></div>
               <div><p className="text-xs text-[#77796f]">Skipped</p><p className="mt-1 text-xl font-semibold">{progress.skipped.toLocaleString('en-IN')}</p></div>
             </div>
-            {importComplete && (
+            {importComplete && !importing && (
               <div role="status" className="mt-5 border border-[#b8d8c3] bg-[#edf6ef] p-4 text-sm leading-6 text-[#205c3d]">
                 <p className="font-semibold">Backfill completed successfully.</p>
                 <p className="mt-1">{progress.saved.toLocaleString('en-IN')} IPO snapshots saved as {progress.rows.toLocaleString('en-IN')} category rows. {progress.skipped.toLocaleString('en-IN')} candidate records skipped after detail checks.</p>
