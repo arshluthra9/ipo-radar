@@ -73,12 +73,40 @@ export default function OfferDocumentMatchPage() {
   }
 
   async function runBulkFinancialProcess() {
-    setBulkBusy(true); setBulkError(''); setBulkResult(null);
-    const { data, error } = await supabase.functions.invoke('ipo-financial-bulk-process', { body: { action: 'process', limit: 2 } });
-    if (error) setBulkError(error.message || 'Bulk PDF processing failed.');
-    else if (data?.error) setBulkError(data.message || data.error);
-    else { setBulkResult(data); await loadSavedFilings(); }
-    setBulkBusy(false);
+    setBulkBusy(true); setBulkError(''); setBulkResult({ processed: 0, progress: 'Starting resumable scan…', results: [] });
+    let completedCalls = 0;
+    let finished = false;
+    const summaries: any[] = [];
+    try {
+      while (completedCalls < 40 && !finished) {
+        const { data, error } = await supabase.functions.invoke('ipo-financial-bulk-process', { body: { action: 'process' } });
+        if (error) throw new Error(error.message || 'Bulk PDF processing failed.');
+        if (data?.error) throw new Error(data.message || data.error);
+        completedCalls += 1;
+        if (data?.action === 'queue_complete') {
+          finished = true;
+          setBulkResult({ processed: summaries.length, results: summaries, note: data.message, progress: 'Queue complete.' });
+          break;
+        }
+        if (data?.status === 'failed') throw new Error(data.message || 'A filing PDF could not be processed.');
+        if (data?.status === 'scanning') {
+          setBulkResult({ processed: summaries.length + 1, results: summaries, progress: data.issuer_name + ': scanned through page ' + data.pages_scanned + ' of ' + data.page_count + '…', note: 'The worker is saving progress every 20 pages.' });
+        } else if (data?.done) {
+          summaries.push(data);
+          setBulkResult({ processed: summaries.length, results: summaries, progress: data.issuer_name + ': PDF scan complete.', note: 'Moving to the next saved filing automatically.' });
+        }
+        if (data?.action !== 'chunk_complete') throw new Error('Unexpected bulk worker response.');
+      }
+      if (!finished && completedCalls >= 40) {
+        setBulkResult({ processed: summaries.length, results: summaries, progress: 'Batch paused safely after 40 chunks.', note: 'Click the button again to resume from the saved page position; no pages will be rescanned unnecessarily.' });
+      }
+      await loadSavedFilings();
+    } catch (e) {
+      setBulkError(e instanceof Error ? e.message : 'Bulk PDF processing failed.');
+      await loadSavedFilings();
+    } finally {
+      setBulkBusy(false);
+    }
   }
 
   async function runFinancialParse(documentId: string) {
@@ -213,10 +241,10 @@ export default function OfferDocumentMatchPage() {
           <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#28734d]">Bulk extraction engine · Phase 2</p>
           <h2 className="mt-2 text-2xl font-semibold">Inspect saved SEBI PDFs</h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-[#686b62]">Load saved official filings, locate the direct SEBI PDF, and sample text. One document and up to 20 selected pages per request. No financial figures are imported.</p>
-          <div className="mt-5 flex flex-wrap items-center gap-3"><button type="button" disabled={bulkBusy || pdfBusy} onClick={runBulkFinancialProcess} className="bg-[#28734d] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{bulkBusy ? 'Processing batch…' : 'Process next 2 PDFs automatically'}</button><button type="button" disabled={pdfBusy || bulkBusy} onClick={loadSavedFilings} className="bg-[#28734d] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{pdfBusy ? 'Working…' : 'Refresh filing queue'}</button></div>
-          <p className="mt-2 text-xs text-[#77796f]">The batch worker downloads saved SEBI PDFs, scans every page for financial-statement sections, and saves candidate pages. It handles two filings per click; repeat only to continue the queue. No manual page selection.</p>
+          <div className="mt-5 flex flex-wrap items-center gap-3"><button type="button" disabled={bulkBusy || pdfBusy} onClick={runBulkFinancialProcess} className="bg-[#28734d] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{bulkBusy ? 'Scanning PDFs…' : 'Start / resume automatic PDF scan'}</button><button type="button" disabled={pdfBusy || bulkBusy} onClick={loadSavedFilings} className="bg-[#28734d] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{pdfBusy ? 'Working…' : 'Refresh filing queue'}</button></div>
+          <p className="mt-2 text-xs text-[#77796f]">The worker scans each PDF in resumable 20-page chunks, automatically continues across saved filings, and saves financial statement candidates. One click runs up to 40 chunks; if paused, click again and it resumes from the saved page. No manual page selection.</p>
           {bulkError && <p role="alert" className="mt-3 text-sm text-red-700">{bulkError}</p>}
-          {bulkResult && <div className="mt-4 border border-[#deded4] bg-[#f7f6f1] p-4"><strong className="text-sm">Batch processed: {bulkResult.processed || 0}</strong>{(bulkResult.results || []).map((r: any) => <p key={r.document_id} className="mt-2 text-xs"><strong>{r.issuer_name}</strong> — {r.status}{r.page_count ? ` · ${r.page_count} pages scanned · ${r.financial_pages_found} candidate pages · ${r.pages_saved} pages saved` : ''}{r.error ? ` · ${r.error}` : ''}</p>)}<p className="mt-2 text-xs text-[#686b62]">{bulkResult.note}</p></div>}
+          {bulkResult && <div className="mt-4 border border-[#deded4] bg-[#f7f6f1] p-4"><strong className="text-sm">PDF scan progress · {bulkResult.processed || 0} completed filing(s)</strong>{bulkResult.progress && <p className="mt-2 text-sm font-medium text-[#28734d]">{bulkResult.progress}</p>}{(bulkResult.results || []).map((r: any) => <p key={r.document_id} className="mt-2 text-xs"><strong>{r.issuer_name}</strong> — {r.status}{r.page_count ? ` · ${r.page_count} pages · ${r.financial_pages_found} financial candidate pages` : ''}</p>)}<p className="mt-2 text-xs text-[#686b62]">{bulkResult.note}</p></div>}
           {pdfError && <p role="alert" className="mt-4 text-sm text-red-700">{pdfError}</p>}
           {parseError && <p role="alert" className="mt-4 text-sm text-red-700">{parseError}</p>}
           {parseResult && <div className="mt-4 border border-[#deded4] bg-[#f7f6f1] p-4">
