@@ -118,7 +118,7 @@ export default function OfferDocumentMatchPage() {
         <section className="mt-8 border border-[#deded4] bg-white p-5 sm:p-7">
           <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#28734d]">Bulk discovery engine · Phase 1</p>
           <h2 className="mt-2 text-2xl font-semibold">Scan SEBI filings in batches</h2>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-[#686b62]">Searches the regulator's public issue filing index, filters for final RHP / Prospectus entries, and matches issuer names to the 3,349 IPO master records. Preview does not write to the database.</p>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-[#686b62]">Searches the regulator&apos;s public issue filing index, filters for final RHP / Prospectus entries, and matches issuer names to the 3,349 IPO master records. Preview does not write to the database.</p>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
             <label className="w-full sm:max-w-xs">
               <span className="text-xs font-bold uppercase tracking-wide text-[#77796f]">Filing pages to scan (25 entries per page)</span>
