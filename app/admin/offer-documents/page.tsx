@@ -90,7 +90,7 @@ export default function OfferDocumentMatchPage() {
         }
         if (data?.status === 'failed') throw new Error(data.message || 'A filing PDF could not be processed.');
         if (data?.status === 'scanning') {
-          setBulkResult({ processed: summaries.length + 1, results: summaries, progress: data.issuer_name + ': scanned through page ' + data.pages_scanned + ' of ' + data.page_count + '…', note: 'The worker is saving progress every 20 pages.' });
+          setBulkResult({ processed: summaries.length + 1, results: summaries, progress: data.issuer_name + ': scanned through page ' + data.pages_scanned + ' of ' + data.page_count + '…', note: 'The worker is saving progress every 5 pages.' });
         } else if (data?.done) {
           summaries.push(data);
           setBulkResult({ processed: summaries.length, results: summaries, progress: data.issuer_name + ': PDF scan complete.', note: 'Moving to the next saved filing automatically.' });
@@ -242,7 +242,7 @@ export default function OfferDocumentMatchPage() {
           <h2 className="mt-2 text-2xl font-semibold">Inspect saved SEBI PDFs</h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-[#686b62]">Load saved official filings, locate the direct SEBI PDF, and sample text. One document and up to 20 selected pages per request. No financial figures are imported.</p>
           <div className="mt-5 flex flex-wrap items-center gap-3"><button type="button" disabled={bulkBusy || pdfBusy} onClick={runBulkFinancialProcess} className="bg-[#28734d] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{bulkBusy ? 'Scanning PDFs…' : 'Start / resume automatic PDF scan'}</button><button type="button" disabled={pdfBusy || bulkBusy} onClick={loadSavedFilings} className="bg-[#28734d] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{pdfBusy ? 'Working…' : 'Refresh filing queue'}</button></div>
-          <p className="mt-2 text-xs text-[#77796f]">The worker scans each PDF in resumable 20-page chunks, automatically continues across saved filings, and saves financial statement candidates. One click runs up to 40 chunks; if paused, click again and it resumes from the saved page. No manual page selection.</p>
+          <p className="mt-2 text-xs text-[#77796f]">The worker scans each PDF in resumable 5-page chunks, automatically continues across saved filings, and saves financial statement candidates. One click runs up to 40 chunks; if paused, click again and it resumes from the saved page. No manual page selection.</p>
           {bulkError && <p role="alert" className="mt-3 text-sm text-red-700">{bulkError}</p>}
           {bulkResult && <div className="mt-4 border border-[#deded4] bg-[#f7f6f1] p-4"><strong className="text-sm">PDF scan progress · {bulkResult.processed || 0} completed filing(s)</strong>{bulkResult.progress && <p className="mt-2 text-sm font-medium text-[#28734d]">{bulkResult.progress}</p>}{(bulkResult.results || []).map((r: any) => <p key={r.document_id} className="mt-2 text-xs"><strong>{r.issuer_name}</strong> — {r.status}{r.page_count ? ` · ${r.page_count} pages · ${r.financial_pages_found} financial candidate pages` : ''}</p>)}<p className="mt-2 text-xs text-[#686b62]">{bulkResult.note}</p></div>}
           {pdfError && <p role="alert" className="mt-4 text-sm text-red-700">{pdfError}</p>}
