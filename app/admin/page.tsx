@@ -38,7 +38,7 @@ type Financial = {
   liabilities: number | null; net_worth: number | null;
   financial_scope: string | null; period_end: string | null; period_type: string | null;
   statement_status: string | null; document_type: string | null; document_page: string | null;
-  currency: string | null; unit: string | null; notes: string | null;
+  currency: string | null; unit: string | null; notes: string | null; source_name: string | null; source_url: string | null;
 };
 
 type Subscription = {
@@ -119,7 +119,7 @@ export default function AdminPage() {
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [financialFormOpen, setFinancialFormOpen] = useState(false);
   const [editingFinancial, setEditingFinancial] = useState<string | null>(null);
-  const [financialForm, setFinancialForm] = useState({ ipo_id: '', financial_year: '', revenue: '', profit: '', assets: '', liabilities: '', net_worth: '', financial_scope: 'consolidated', period_end: '', period_type: 'annual', statement_status: 'audited', document_type: 'RHP', document_page: '', currency: 'INR', unit: 'INR crore', notes: '' });
+  const [financialForm, setFinancialForm] = useState({ ipo_id: '', financial_year: '', revenue: '', profit: '', assets: '', liabilities: '', net_worth: '', financial_scope: 'consolidated', period_end: '', period_type: 'annual', statement_status: 'audited', document_type: 'RHP', document_page: '', currency: 'INR', unit: 'INR crore', notes: '', source_name: '', source_url: '' });
 
   const [ipoFormOpen, setIpoFormOpen] = useState(false);
   const [editingIPO, setEditingIPO] = useState<string | null>(null);
@@ -311,17 +311,21 @@ export default function AdminPage() {
   // FINANCIALS MANAGEMENT
   function startNewFinancial() {
     setEditingFinancial(null);
-    setFinancialForm({ ipo_id: ipos[0]?.id || '', financial_year: '', revenue: '', profit: '', assets: '', liabilities: '', net_worth: '', financial_scope: 'consolidated', period_end: '', period_type: 'annual', statement_status: 'audited', document_type: 'RHP', document_page: '', currency: 'INR', unit: 'INR crore', notes: '' });
+    setFinancialForm({ ipo_id: ipos[0]?.id || '', financial_year: '', revenue: '', profit: '', assets: '', liabilities: '', net_worth: '', financial_scope: 'consolidated', period_end: '', period_type: 'annual', statement_status: 'audited', document_type: 'RHP', document_page: '', currency: 'INR', unit: 'INR crore', notes: '', source_name: '', source_url: '' });
     setFinancialFormOpen(true); setError(''); setSuccess('');
   }
   function startEditFinancial(record: Financial) {
     setEditingFinancial(record.id);
-    setFinancialForm({ ipo_id: record.ipo_id || '', financial_year: record.financial_year || '', revenue: record.revenue?.toString() || '', profit: record.profit?.toString() || '', assets: record.assets?.toString() || '', liabilities: record.liabilities?.toString() || '', net_worth: record.net_worth?.toString() || '', financial_scope: record.financial_scope || 'unknown', period_end: record.period_end || '', period_type: record.period_type || 'annual', statement_status: record.statement_status || 'unknown', document_type: record.document_type || '', document_page: record.document_page || '', currency: record.currency || 'INR', unit: record.unit || 'INR crore', notes: record.notes || '' });
+    setFinancialForm({ ipo_id: record.ipo_id || '', financial_year: record.financial_year || '', revenue: record.revenue?.toString() || '', profit: record.profit?.toString() || '', assets: record.assets?.toString() || '', liabilities: record.liabilities?.toString() || '', net_worth: record.net_worth?.toString() || '', financial_scope: record.financial_scope || 'unknown', period_end: record.period_end || '', period_type: record.period_type || 'annual', statement_status: record.statement_status || 'unknown', document_type: record.document_type || '', document_page: record.document_page || '', currency: record.currency || 'INR', unit: record.unit || 'INR crore', notes: record.notes || '', source_name: record.source_name || '', source_url: record.source_url || '' });
     setFinancialFormOpen(true); setError(''); setSuccess('');
   }
   async function saveFinancial(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!financialForm.ipo_id || !financialForm.financial_year.trim()) { setError('Select an IPO and enter a financial year.'); return; }
+    if (financialForm.source_url.trim()) {
+      try { const parsed = new URL(financialForm.source_url.trim()); if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error(); }
+      catch { setError('Enter a valid HTTPS or HTTP source document URL.'); return; }
+    }
     const fields = ['revenue', 'profit', 'assets', 'liabilities', 'net_worth'] as const;
     if (fields.some((key) => financialForm[key].trim() !== '' && !Number.isFinite(Number(financialForm[key])))) { setError('Enter valid numbers for all financial figures.'); return; }
     setSaving(true); setError(''); setSuccess('');
@@ -341,6 +345,8 @@ export default function AdminPage() {
       currency: financialForm.currency.trim() || null,
       unit: financialForm.unit.trim() || null,
       notes: financialForm.notes.trim() || null,
+      source_name: financialForm.source_name.trim() || null,
+      source_url: financialForm.source_url.trim() || null,
       data_status: 'unverified',
     };
     const result = editingFinancial ? await supabase.from('ipo_financials').update(payload).eq('id', editingFinancial) : await supabase.from('ipo_financials').insert(payload);
@@ -930,6 +936,12 @@ export default function AdminPage() {
                           <input type="number" step="any" className={inputClass + ' mt-1'} value={financialForm[key]} onChange={(e) => setFinancialForm((p) => ({ ...p, [key]: e.target.value }))} />
                         </label>
                       ))}
+                      <label className="text-sm font-medium">Source Name
+                        <input className={inputClass + ' mt-1'} value={financialForm.source_name} onChange={(e) => setFinancialForm((p) => ({ ...p, source_name: e.target.value }))} placeholder="e.g. NSE RHP / Company Annual Report" />
+                      </label>
+                      <label className="text-sm font-medium sm:col-span-2">Source Document URL
+                        <input type="url" className={inputClass + ' mt-1'} value={financialForm.source_url} onChange={(e) => setFinancialForm((p) => ({ ...p, source_url: e.target.value }))} placeholder="https://..." />
+                      </label>
                       <label className="text-sm font-medium sm:col-span-2 lg:col-span-3">Source Notes
                         <textarea className={inputClass + ' mt-1'} rows={2} value={financialForm.notes} onChange={(e) => setFinancialForm((p) => ({ ...p, notes: e.target.value }))} placeholder="Any restatement, accounting notes or context" />
                       </label>
