@@ -40,6 +40,7 @@ export default function AdminSourcesPage() {
   const [source, setSource] = useState<'issues' | 'subscriptions'>('issues');
   const [year, setYear] = useState('2026');
   const [stage, setStage] = useState('any');
+  const [searchText, setSearchText] = useState('');
   const [result, setResult] = useState<PreviewResult | null>(null);
   const [error, setError] = useState('');
 
@@ -51,7 +52,7 @@ export default function AdminSourcesPage() {
     try {
       const { data, error: invokeError } = await supabase.functions.invoke(
         'ipo-source-preview',
-        { body: { source, limit: 100, year: year === 'all' ? null : Number(year), stage } }
+        { body: { source, limit: 100, year: year === 'all' ? null : Number(year), stage, search: searchText } }
       );
 
       if (invokeError) {
@@ -83,12 +84,12 @@ export default function AdminSourcesPage() {
           Source Preview<span className="text-[#28734d]">.</span>
         </h1>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-[#686b62]">
-          Search the public IPO feeds by listing year and lifecycle stage. Inspect source records before any import.
+          Search the public IPO feeds by company, symbol, listing year and lifecycle stage. Inspect source records before any import.
           This administrator-only tool never writes to your IPO database.
         </p>
 
         <section className="mt-9 border border-[#deded4] bg-white p-5 sm:p-7">
-          <div className="grid gap-5 sm:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-4">
             <div>
               <label htmlFor="source" className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">
                 Data source
@@ -118,6 +119,19 @@ export default function AdminSourcesPage() {
                 <option value="2024">2024</option>
                 <option value="all">All years</option>
               </select>
+            </div>
+            <div>
+              <label htmlFor="record-search" className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">
+                Company or symbol
+              </label>
+              <input
+                id="record-search"
+                type="search"
+                value={searchText}
+                onChange={(event) => setSearchText(event.target.value)}
+                placeholder="e.g. INTEGRIS, TMCINDIA"
+                className="mt-3 block w-full border border-[#d5d5ca] bg-white px-4 py-3 text-sm outline-none focus:border-[#28734d]"
+              />
             </div>
             <div>
               <label htmlFor="stage" className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">
