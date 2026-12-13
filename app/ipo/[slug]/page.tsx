@@ -429,9 +429,15 @@ export default function IPOPage() {
                                     <p className="text-xs text-[#77796f]">
                                       {formatLabel(key)}
                                     </p>
-                                    <p className="mt-1 break-words text-sm font-semibold">
-                                      {formatValue(value)}
-                                    </p>
+                                    {key === 'source_url' && typeof value === 'string' && value.startsWith('http') ? (
+                                      <a href={value} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block break-all text-sm font-semibold text-[#28734d] underline">
+                                        Open source document
+                                      </a>
+                                    ) : (
+                                      <p className="mt-1 break-words text-sm font-semibold">
+                                        {formatValue(value)}
+                                      </p>
+                                    )}
                                   </div>
                                 ))}
                             </div>
