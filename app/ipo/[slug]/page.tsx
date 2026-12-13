@@ -415,6 +415,12 @@ export default function IPOPage() {
                             key={String(record.id || index)}
                             className="border border-[#deded4] p-4"
                           >
+                            {record.data_status !== 'verified' && (
+                              <div className="mb-4 border border-[#d8c9a9] bg-[#fbf7ed] p-3">
+                                <p className="text-xs font-bold uppercase tracking-wide text-[#785b24]">Unverified financial data</p>
+                                <p className="mt-1 text-xs leading-5 text-[#6d6048]">Transcribed from the linked offer document. These figures have not been independently verified and should be treated as provisional research data.</p>
+                              </div>
+                            )}
                             <div className="grid gap-4 sm:grid-cols-2">
                               {Object.entries(record)
                                 .filter(
