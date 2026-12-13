@@ -109,7 +109,12 @@ export default function IPOPage() {
       ipoData = slugData as IPO | null;
 
       // Also support detail URLs using the IPO UUID.
-      if (!ipoData && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(slug))) {
+      if (
+        !ipoData &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          String(slug)
+        )
+      ) {
         const { data, error: idError } = await supabase
           .from('ipos')
           .select('*')
@@ -153,17 +158,9 @@ export default function IPOPage() {
             .order('recorded_at', { ascending: false }),
         ]);
 
-      setFinancials(
-        (financialResult.data || []) as DataRow[]
-      );
-
-      setSubscriptions(
-        (subscriptionResult.data || []) as DataRow[]
-      );
-
-      setGmpRecords(
-        (gmpResult.data || []) as DataRow[]
-      );
+      setFinancials((financialResult.data || []) as DataRow[]);
+      setSubscriptions((subscriptionResult.data || []) as DataRow[]);
+      setGmpRecords((gmpResult.data || []) as DataRow[]);
 
       setLoading(false);
     }
@@ -233,7 +230,7 @@ export default function IPOPage() {
           </h1>
 
           <p className="mt-3 max-w-2xl text-[#686b62]">
-            Examine the company's business, financials, issue structure and
+            Examine the company&apos;s business, financials, issue structure and
             available market data before evaluating an IPO.
           </p>
 
@@ -381,7 +378,8 @@ export default function IPOPage() {
                       <strong>Exchange:</strong> {ipo.exchange || 'Not available'}
                     </p>
                     <p>
-                      {ipo.description || 'No verified company description has been added yet.'}
+                      {ipo.description ||
+                        'No verified company description has been added yet.'}
                     </p>
                   </div>
                 )}
@@ -389,7 +387,10 @@ export default function IPOPage() {
                 {activeSection === 'Issue Details' && (
                   <div className="mt-6 grid gap-4 sm:grid-cols-2">
                     {issueDetails.map(([label, value]) => (
-                      <div key={label} className="border-b border-[#eeeDE5] py-3">
+                      <div
+                        key={label}
+                        className="border-b border-[#eeeDE5] py-3"
+                      >
                         <p className="text-xs text-[#77796f]">{label}</p>
                         <p className="mt-1 font-semibold">
                           {formatValue(value)}
@@ -416,9 +417,15 @@ export default function IPOPage() {
                           >
                             <div className="grid gap-4 sm:grid-cols-2">
                               {Object.entries(record)
-                                .filter(([key]) => key !== 'id' && key !== 'ipo_id')
+                                .filter(
+                                  ([key]) =>
+                                    key !== 'id' && key !== 'ipo_id'
+                                )
                                 .map(([key, value]) => (
-                                  <div key={key} className="border-b border-[#eeeDE5] py-2">
+                                  <div
+                                    key={key}
+                                    className="border-b border-[#eeeDE5] py-2"
+                                  >
                                     <p className="text-xs text-[#77796f]">
                                       {formatLabel(key)}
                                     </p>
