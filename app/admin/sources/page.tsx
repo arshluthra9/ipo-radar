@@ -11,6 +11,8 @@ type PreviewRecord = {
   market?: string | null;
   board?: string | null;
   status?: string | null;
+  stage?: string | null;
+  year?: number | string | null;
   as_of?: string | null;
   price_band?: string | null;
   issue_size?: number | string | null;
@@ -23,7 +25,9 @@ type PreviewResult = {
   source_key?: string;
   fetched_at?: string;
   total_records_detected?: number;
+  matching_records?: number;
   records_returned?: number;
+  filters?: { year?: number | null; stage?: string };
   records?: PreviewRecord[];
   warning?: string;
   error?: string;
@@ -34,6 +38,8 @@ type PreviewResult = {
 export default function AdminSourcesPage() {
   const [loading, setLoading] = useState(false);
   const [source, setSource] = useState<'issues' | 'subscriptions'>('issues');
+  const [year, setYear] = useState('2026');
+  const [stage, setStage] = useState('any');
   const [result, setResult] = useState<PreviewResult | null>(null);
   const [error, setError] = useState('');
 
@@ -42,21 +48,25 @@ export default function AdminSourcesPage() {
     setError('');
     setResult(null);
 
-    const { data, error: invokeError } = await supabase.functions.invoke(
-      'ipo-source-preview',
-      { body: { source, limit: 50 } }
-    );
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke(
+        'ipo-source-preview',
+        { body: { source, limit: 100, year: year === 'all' ? null : Number(year), stage } }
+      );
 
-    if (invokeError) {
-      setError(invokeError.message || 'Could not contact the data preview service.');
-    } else if (data?.error) {
-      setError(data.message || data.error);
-      setResult(data as PreviewResult);
-    } else {
-      setResult(data as PreviewResult);
+      if (invokeError) {
+        setError(invokeError.message || 'Could not contact the data preview service.');
+      } else if (data?.error) {
+        setError(data.message || data.error);
+        setResult(data as PreviewResult);
+      } else {
+        setResult(data as PreviewResult);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'The preview request failed.');
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   }
 
   return (
@@ -73,30 +83,67 @@ export default function AdminSourcesPage() {
           Source Preview<span className="text-[#28734d]">.</span>
         </h1>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-[#686b62]">
-          Fetch a sample from the public IPO data feed and inspect its fields before any import.
-          This tool is restricted to administrators and does not write to your IPO database.
+          Search the public IPO feeds by listing year and lifecycle stage. Inspect source records before any import.
+          This administrator-only tool never writes to your IPO database.
         </p>
 
         <section className="mt-9 border border-[#deded4] bg-white p-5 sm:p-7">
-          <label htmlFor="source" className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">
-            Data source
-          </label>
-          <select
-            id="source"
-            value={source}
-            onChange={(event) => setSource(event.target.value as 'issues' | 'subscriptions')}
-            className="mt-3 block w-full max-w-md border border-[#d5d5ca] bg-white px-4 py-3 text-sm outline-none focus:border-[#28734d]"
-          >
-            <option value="issues">IPO issue index — company and issue records</option>
-            <option value="subscriptions">Subscription API — category-wise demand</option>
-          </select>
+          <div className="grid gap-5 sm:grid-cols-3">
+            <div>
+              <label htmlFor="source" className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">
+                Data source
+              </label>
+              <select
+                id="source"
+                value={source}
+                onChange={(event) => setSource(event.target.value as 'issues' | 'subscriptions')}
+                className="mt-3 block w-full border border-[#d5d5ca] bg-white px-4 py-3 text-sm outline-none focus:border-[#28734d]"
+              >
+                <option value="issues">IPO issue index — company and issue records</option>
+                <option value="subscriptions">Subscription API — category-wise demand</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="year" className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">
+                IPO year
+              </label>
+              <select
+                id="year"
+                value={year}
+                onChange={(event) => setYear(event.target.value)}
+                className="mt-3 block w-full border border-[#d5d5ca] bg-white px-4 py-3 text-sm outline-none focus:border-[#28734d]"
+              >
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+                <option value="all">All years</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="stage" className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">
+                IPO stage
+              </label>
+              <select
+                id="stage"
+                value={stage}
+                onChange={(event) => setStage(event.target.value)}
+                className="mt-3 block w-full border border-[#d5d5ca] bg-white px-4 py-3 text-sm outline-none focus:border-[#28734d]"
+              >
+                <option value="any">All stages</option>
+                <option value="upcoming">Upcoming</option>
+                <option value="open">Open</option>
+                <option value="closed">Closed</option>
+                <option value="post_listing">Post-listing</option>
+              </select>
+            </div>
+          </div>
           <button
             type="button"
             onClick={runPreview}
             disabled={loading}
             className="mt-5 rounded-lg bg-[#28734d] px-5 py-3 text-sm font-semibold text-white hover:bg-[#205c3d] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {loading ? 'Fetching preview…' : 'Fetch source preview'}
+            {loading ? 'Searching source…' : 'Find IPO records'}
           </button>
         </section>
 
@@ -110,12 +157,12 @@ export default function AdminSourcesPage() {
           <>
             <section className="mt-6 grid gap-4 sm:grid-cols-3">
               <div className="border border-[#deded4] bg-white p-5">
-                <p className="text-xs uppercase tracking-wider text-[#77796f]">Records detected</p>
+                <p className="text-xs uppercase tracking-wider text-[#77796f]">Records in source</p>
                 <p className="mt-2 text-3xl font-semibold">{result.total_records_detected ?? '—'}</p>
               </div>
               <div className="border border-[#deded4] bg-white p-5">
-                <p className="text-xs uppercase tracking-wider text-[#77796f]">Returned for preview</p>
-                <p className="mt-2 text-3xl font-semibold">{result.records_returned ?? '—'}</p>
+                <p className="text-xs uppercase tracking-wider text-[#77796f]">Matching your filters</p>
+                <p className="mt-2 text-3xl font-semibold">{result.matching_records ?? result.records_returned ?? '—'}</p>
               </div>
               <div className="border border-[#deded4] bg-white p-5">
                 <p className="text-xs uppercase tracking-wider text-[#77796f]">Fetched at</p>
@@ -129,11 +176,15 @@ export default function AdminSourcesPage() {
 
             <section className="mt-6 overflow-hidden border border-[#deded4] bg-white">
               <div className="border-b border-[#deded4] px-5 py-4">
-                <h2 className="font-semibold">Fetched records</h2>
-                <p className="mt-1 text-xs text-[#77796f]">Raw source fields are retained in each expandable record.</p>
+                <h2 className="font-semibold">Matching IPO records</h2>
+                <p className="mt-1 text-xs text-[#77796f]">
+                  Showing up to 100 matches. Click “View JSON” to inspect a complete source record.
+                </p>
               </div>
               {!result.records?.length ? (
-                <p className="p-6 text-sm text-[#77796f]">The feed responded, but no records were detected in the expected format. We need to inspect its schema before mapping.</p>
+                <p className="p-6 text-sm text-[#77796f]">
+                  No records matched these filters. Try All stages or All years. No database data has been changed.
+                </p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[850px] text-left text-sm">
@@ -141,9 +192,9 @@ export default function AdminSourcesPage() {
                       <tr>
                         <th className="px-4 py-3">Company</th>
                         <th className="px-4 py-3">Symbol</th>
+                        <th className="px-4 py-3">Year</th>
                         <th className="px-4 py-3">Board</th>
-                        <th className="px-4 py-3">Status</th>
-                        <th className="px-4 py-3">As of</th>
+                        <th className="px-4 py-3">Stage</th>
                         <th className="px-4 py-3">Source payload</th>
                       </tr>
                     </thead>
@@ -152,12 +203,12 @@ export default function AdminSourcesPage() {
                         <tr key={record.slug || record.symbol || index} className="border-t border-[#eeeDE5] align-top">
                           <td className="px-4 py-3 font-semibold">{record.company_name || record.slug || '—'}</td>
                           <td className="px-4 py-3">{record.symbol || '—'}</td>
+                          <td className="px-4 py-3">{record.year || '—'}</td>
                           <td className="px-4 py-3">{record.board || '—'}</td>
-                          <td className="px-4 py-3">{record.status || '—'}</td>
-                          <td className="px-4 py-3">{record.as_of || '—'}</td>
+                          <td className="px-4 py-3">{record.stage || record.status || '—'}</td>
                           <td className="px-4 py-3">
                             <details>
-                              <summary className="cursor-pointer font-semibold text-[#28734d]">Inspect JSON</summary>
+                              <summary className="cursor-pointer font-semibold text-[#28734d]">View JSON</summary>
                               <pre className="mt-2 max-w-xl overflow-auto whitespace-pre-wrap break-all bg-[#f7f6f1] p-3 text-xs">{JSON.stringify(record.raw || record, null, 2)}</pre>
                             </details>
                           </td>
