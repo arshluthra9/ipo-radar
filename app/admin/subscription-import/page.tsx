@@ -1,0 +1,156 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { supabase } from '@/lib/supabase';
+
+type Preview = {
+  mode?: string;
+  source_records_detected?: number;
+  eligible_final_equity_snapshots?: number;
+  excluded_records?: number;
+  batch_size?: number;
+  estimated_batches?: number;
+  fetched_at?: string;
+  warning?: string;
+  error?: string;
+  message?: string;
+};
+
+type BatchResult = {
+  processed?: number;
+  ipo_snapshots_saved?: number;
+  rows_saved?: number;
+  skipped?: number;
+  next_offset?: number;
+  total?: number;
+  done?: boolean;
+  skip_reasons?: Record<string, number>;
+  error?: string;
+  message?: string;
+};
+
+export default function SubscriptionImportPage() {
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [progress, setProgress] = useState({ processed: 0, total: 0, saved: 0, rows: 0, skipped: 0 });
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  async function callFunction(body: Record<string, unknown>) {
+    const { data, error: invokeError } = await supabase.functions.invoke('ipo-subscription-backfill', { body });
+    if (invokeError) throw new Error(invokeError.message || 'Could not contact the subscription importer.');
+    if (data?.error) throw new Error(data.message || data.error);
+    return data;
+  }
+
+  async function runPreview() {
+    setLoading(true);
+    setError('');
+    setNotice('');
+    setPreview(null);
+    try {
+      setPreview(await callFunction({ action: 'preview' }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Preview failed.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function confirmImport() {
+    if (!preview?.eligible_final_equity_snapshots) return;
+    const total = preview.eligible_final_equity_snapshots;
+    setImporting(true);
+    setError('');
+    setNotice('');
+    setProgress({ processed: 0, total, saved: 0, rows: 0, skipped: 0 });
+    try {
+      let offset = 0;
+      let saved = 0;
+      let rows = 0;
+      let skipped = 0;
+      while (offset < total) {
+        const batch: BatchResult = await callFunction({
+          action: 'import',
+          offset,
+          batch_size: 8,
+          expected_total: total,
+        });
+        offset = batch.next_offset ?? offset + (batch.processed ?? 0);
+        saved += batch.ipo_snapshots_saved ?? 0;
+        rows += batch.rows_saved ?? 0;
+        skipped += batch.skipped ?? 0;
+        setProgress({ processed: Math.min(offset, total), total, saved, rows, skipped });
+        if (batch.done) break;
+        if (!batch.processed) throw new Error('Importer made no progress. Stop and run preview again.');
+      }
+      setNotice(`Backfill finished. ${saved} IPO snapshots saved as ${rows} category rows; ${skipped} records skipped. All imported data remains unverified.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Import stopped.');
+    } finally {
+      setImporting(false);
+    }
+  }
+
+  const percent = progress.total ? Math.round((progress.processed / progress.total) * 100) : 0;
+
+  return (
+    <main className="min-h-screen bg-[#f7f6f1] px-5 py-10 text-[#20251f] sm:px-8">
+      <div className="mx-auto max-w-5xl">
+        <Link href="/admin" className="text-sm font-semibold text-[#28734d] hover:underline">← Back to Admin</Link>
+        <p className="mt-8 text-xs font-bold uppercase tracking-[2px] text-[#28734d]">IPO RADAR / Data operations</p>
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Subscription Backfill<span className="text-[#28734d]">.</span></h1>
+        <p className="mt-4 max-w-3xl text-sm leading-7 text-[#686b62]">
+          Import the latest available final subscription snapshot for each eligible Mainboard and SME IPO. The importer stores category-wise values with the original source timestamp and prevents duplicate snapshots.
+        </p>
+
+        <section className="mt-8 border border-[#deded4] bg-white p-5 sm:p-7">
+          <h2 className="text-lg font-semibold">Before importing</h2>
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-[#686b62]">
+            <li>This is a one-time backfill of the latest final snapshot available per IPO, not day-by-day bidding history.</li>
+            <li>Only final snapshots with an exact or lower-bound basis are eligible.</li>
+            <li>Only IPOs already present in the IPO RADAR master table are matched. No new IPO master rows are created.</li>
+            <li>Values are stored as unverified secondary-source data. GMP and listing gains are not imported.</li>
+            <li>Re-running the import is safe: the source timestamp and unique snapshot key prevent duplicate rows.</li>
+          </ul>
+          <button type="button" onClick={runPreview} disabled={loading || importing} className="mt-6 rounded-lg bg-[#28734d] px-5 py-3 text-sm font-semibold text-white hover:bg-[#205c3d] disabled:cursor-not-allowed disabled:opacity-50">
+            {loading ? 'Checking source manifest…' : 'Preview available snapshots'}
+          </button>
+        </section>
+
+        {error && <div role="alert" className="mt-6 border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</div>}
+        {notice && <div role="status" className="mt-6 border border-[#b8d8c3] bg-[#edf6ef] p-4 text-sm leading-6 text-[#205c3d]">{notice}</div>}
+
+        {preview && (
+          <>
+            <section className="mt-6 grid gap-4 sm:grid-cols-3">
+              <div className="border border-[#deded4] bg-white p-5"><p className="text-xs uppercase tracking-wider text-[#77796f]">Source records</p><p className="mt-2 text-3xl font-semibold">{preview.source_records_detected ?? '—'}</p></div>
+              <div className="border border-[#deded4] bg-white p-5"><p className="text-xs uppercase tracking-wider text-[#77796f]">Eligible final IPO snapshots</p><p className="mt-2 text-3xl font-semibold">{preview.eligible_final_equity_snapshots ?? '—'}</p></div>
+              <div className="border border-[#deded4] bg-white p-5"><p className="text-xs uppercase tracking-wider text-[#77796f]">Estimated batches</p><p className="mt-2 text-3xl font-semibold">{preview.estimated_batches ?? '—'}</p></div>
+            </section>
+            <div className="mt-6 border border-amber-300 bg-amber-50 p-4 text-sm leading-6 text-amber-900">{preview.warning}</div>
+            {preview.eligible_final_equity_snapshots ? (
+              <button type="button" onClick={confirmImport} disabled={importing || loading} className="mt-6 rounded-lg bg-[#20251f] px-5 py-3 text-sm font-semibold text-white hover:bg-[#343b33] disabled:cursor-not-allowed disabled:opacity-50">
+                {importing ? 'Importing batches…' : 'Confirm & import final snapshots'}
+              </button>
+            ) : <p className="mt-6 text-sm text-[#686b62]">No eligible final IPO snapshots were found. Nothing has been imported.</p>}
+          </>
+        )}
+
+        {(importing || progress.processed > 0) && (
+          <section className="mt-6 border border-[#deded4] bg-white p-5">
+            <div className="flex items-center justify-between text-sm"><strong>Import progress</strong><span>{progress.processed.toLocaleString('en-IN')} / {progress.total.toLocaleString('en-IN')}</span></div>
+            <div className="mt-3 h-2 overflow-hidden bg-[#e8e8df]"><div className="h-full bg-[#28734d] transition-all" style={{ width: `${percent}%` }} /></div>
+            <div className="mt-4 grid grid-cols-3 gap-3 text-sm">
+              <div><p className="text-xs text-[#77796f]">IPO snapshots saved</p><p className="mt-1 text-xl font-semibold">{progress.saved}</p></div>
+              <div><p className="text-xs text-[#77796f]">Category rows saved</p><p className="mt-1 text-xl font-semibold">{progress.rows}</p></div>
+              <div><p className="text-xs text-[#77796f]">Skipped</p><p className="mt-1 text-xl font-semibold">{progress.skipped}</p></div>
+            </div>
+          </section>
+        )}
+      </div>
+    </main>
+  );
+}
