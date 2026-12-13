@@ -1,12 +1,84 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { supabase } from '@/lib/supabase';
+
+type IPO = {
+  id: string;
+  company_name: string;
+  slug: string | null;
+  symbol: string | null;
+  market: string | null;
+  ipo_type: string | null;
+  status: string;
+  price_band: string | null;
+  issue_size: number | null;
+};
 
 export default function ExplorerPage() {
+  const [ipos, setIpos] = useState<IPO[]>([]);
   const [market, setMarket] = useState('All Markets');
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All IPOs');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    async function loadIPOs() {
+      setLoading(true);
+      setError('');
+
+      const { data, error } = await supabase
+        .from('ipos')
+        .select(
+          'id, company_name, slug, symbol, market, ipo_type, status, price_band, issue_size, created_at'
+        )
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        setError(error.message);
+        setIpos([]);
+      } else {
+        setIpos((data || []) as IPO[]);
+      }
+
+      setLoading(false);
+    }
+
+    loadIPOs();
+  }, []);
+
+  const filteredIPOs = useMemo(() => {
+    return ipos.filter((ipo) => {
+      const term = search.toLowerCase().trim();
+
+      const matchesSearch =
+        !term ||
+        ipo.company_name.toLowerCase().includes(term) ||
+        (ipo.symbol || '').toLowerCase().includes(term) ||
+        (ipo.ipo_type || '').toLowerCase().includes(term);
+
+      const ipoMarket = (ipo.market || 'India').toLowerCase();
+
+      const matchesMarket =
+        market === 'All Markets' ||
+        (market === 'India' && ipoMarket === 'india') ||
+        (market === 'Global' && ipoMarket !== 'india');
+
+      const status = (ipo.status || '').toLowerCase();
+
+      const matchesCategory =
+        category === 'All IPOs' ||
+        (category === 'Upcoming' && status === 'upcoming') ||
+        (category === 'Ongoing' &&
+          (status === 'open' || status === 'ongoing')) ||
+        (category === 'Listed' && status === 'listed');
+
+      return matchesSearch && matchesMarket && matchesCategory;
+    });
+  }, [ipos, search, market, category]);
 
   return (
     <main className="min-h-screen bg-[#f7f6f1] text-[#20251f]">
@@ -28,9 +100,11 @@ export default function ExplorerPage() {
 
           <div className="border-l-2 border-[#28734d] pl-5">
             <p className="text-xs uppercase tracking-[1.5px] text-[#77796f]">
-              Coverage
+              Database coverage
             </p>
-            <p className="mt-2 text-2xl font-semibold">Worldwide</p>
+            <p className="mt-2 text-2xl font-semibold">
+              {loading ? 'Loading...' : `${ipos.length} IPO records`}
+            </p>
           </div>
         </div>
 
@@ -48,7 +122,7 @@ export default function ExplorerPage() {
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by company name, industry or symbol..."
+              placeholder="Search by company name, symbol or IPO type..."
               className="w-full border border-[#d5d5ca] bg-transparent px-5 py-4 pr-16 text-sm outline-none transition focus:border-[#28734d]"
             />
 
@@ -122,33 +196,86 @@ export default function ExplorerPage() {
                 Explore the market
               </h2>
             </div>
+
             <span className="text-xs text-[#77796f]">
-              Verified listings only
+              {loading
+                ? 'Loading records...'
+                : `${filteredIPOs.length} records found`}
             </span>
           </div>
 
           <div className="mt-7 overflow-x-auto border-y border-[#d8d8cc]">
-            <div className="grid min-w-[650px] grid-cols-4 gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.3px] text-[#77796f]">
+            <div className="grid min-w-[700px] grid-cols-4 gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.3px] text-[#77796f]">
               <span>Company</span>
               <span>Market</span>
-              <span>Industry</span>
+              <span>IPO type</span>
               <span>Stage</span>
             </div>
 
-            <div className="flex min-h-64 min-w-[650px] flex-col items-center justify-center border-t border-[#d8d8cc] px-5 text-center">
-              <span className="text-3xl text-[#28734d]">⌕</span>
-              <h3 className="mt-4 text-xl font-semibold">
-                Your research universe awaits.
-              </h3>
-              <p className="mt-3 max-w-md text-sm leading-6 text-[#77796f]">
-                {search
-                  ? `No verified company data available for "${search}" yet.`
-                  : 'Company profiles will appear when our verified IPO database is connected.'}
-              </p>
-              <p className="mt-5 text-[10px] font-bold uppercase tracking-[1.5px] text-[#a16b36]">
-                Database connection pending
-              </p>
-            </div>
+            {loading ? (
+              <div className="flex min-h-64 items-center justify-center border-t border-[#d8d8cc] text-sm text-[#77796f]">
+                Loading IPO records from database...
+              </div>
+            ) : error ? (
+              <div className="flex min-h-64 flex-col items-center justify-center border-t border-[#d8d8cc] px-5 text-center">
+                <h3 className="text-xl font-semibold">
+                  Could not load IPO records.
+                </h3>
+                <p className="mt-3 max-w-xl text-sm text-red-700">
+                  {error}
+                </p>
+              </div>
+            ) : filteredIPOs.length === 0 ? (
+              <div className="flex min-h-64 flex-col items-center justify-center border-t border-[#d8d8cc] px-5 text-center">
+                <span className="text-3xl text-[#28734d]">⌕</span>
+                <h3 className="mt-4 text-xl font-semibold">
+                  No matching IPOs found.
+                </h3>
+                <p className="mt-3 text-sm text-[#77796f]">
+                  Try changing your search or filters.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch('');
+                    setMarket('All Markets');
+                    setCategory('All IPOs');
+                  }}
+                  className="mt-5 text-xs font-bold text-[#28734d] hover:underline"
+                >
+                  Reset filters
+                </button>
+              </div>
+            ) : (
+              filteredIPOs.map((ipo) => (
+                <Link
+                  key={ipo.id}
+                  href={`/ipo/${encodeURIComponent(ipo.slug || ipo.id)}`}
+                  className="grid min-w-[700px] grid-cols-4 gap-4 border-t border-[#d8d8cc] py-5 transition hover:bg-[#eeeee6]"
+                >
+                  <div>
+                    <p className="font-semibold">{ipo.company_name}</p>
+                    {ipo.symbol && (
+                      <p className="mt-1 text-xs text-[#77796f]">
+                        {ipo.symbol}
+                      </p>
+                    )}
+                  </div>
+
+                  <span className="text-sm">
+                    {ipo.market || 'India'}
+                  </span>
+
+                  <span className="text-sm">
+                    {ipo.ipo_type || 'Not specified'}
+                  </span>
+
+                  <span className="text-sm capitalize">
+                    {ipo.status || 'Not specified'}
+                  </span>
+                </Link>
+              ))
+            )}
           </div>
         </section>
 
