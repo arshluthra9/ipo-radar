@@ -109,7 +109,7 @@ export default function SubscriptionImportPage() {
         <section className="mt-8 border border-[#deded4] bg-white p-5 sm:p-7">
           <h2 className="text-lg font-semibold">Before importing</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-[#686b62]">
-            <li>This is a one-time backfill attempt, not day-by-day bidding history. The manifest preview is a candidate count: each IPO's detail is checked during import to confirm final status and supported basis.</li>
+            <li>This is a one-time backfill attempt, not day-by-day bidding history. The manifest preview is a candidate count: each IPO&apos;s detail is checked during import to confirm final status and supported basis.</li>
             <li>Only detail records confirmed as final with an exact or lower-bound basis are saved; non-final or invalid records are skipped.</li>
             <li>Only records matching an existing IPO master row by symbol or slug are saved. Unmatched records are skipped; no new IPO master rows are created.</li>
             <li>Values are stored as unverified secondary-source data. GMP and listing gains are not imported.</li>
