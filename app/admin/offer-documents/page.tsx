@@ -50,6 +50,9 @@ export default function OfferDocumentMatchPage() {
   const [pageEnd, setPageEnd] = useState('5');
   const [parseResult, setParseResult] = useState<any>(null);
   const [parseError, setParseError] = useState('');
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkResult, setBulkResult] = useState<any>(null);
+  const [bulkError, setBulkError] = useState('');
 
   async function loadSavedFilings() {
     setPdfBusy(true); setPdfError('');
@@ -67,6 +70,15 @@ export default function OfferDocumentMatchPage() {
     else if (data?.error) setPdfError(data.message || data.error);
     else { setPdfResult(data); await loadSavedFilings(); }
     setPdfBusy(false);
+  }
+
+  async function runBulkFinancialProcess() {
+    setBulkBusy(true); setBulkError(''); setBulkResult(null);
+    const { data, error } = await supabase.functions.invoke('ipo-financial-bulk-process', { body: { action: 'process', limit: 2 } });
+    if (error) setBulkError(error.message || 'Bulk PDF processing failed.');
+    else if (data?.error) setBulkError(data.message || data.error);
+    else { setBulkResult(data); await loadSavedFilings(); }
+    setBulkBusy(false);
   }
 
   async function runFinancialParse(documentId: string) {
@@ -147,7 +159,7 @@ export default function OfferDocumentMatchPage() {
         <p className="mt-8 text-xs font-bold uppercase tracking-[2px] text-[#28734d]">IPO RADAR / Official filings</p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Offer document match<span className="text-[#28734d]">.</span></h1>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-[#686b62]">
-          Discover official SEBI RHP and final prospectus filings in batches, match them against the IPO master database, and queue documents for later extraction. No company-by-company searching.
+          Discover official SEBI RHP and final prospectus filings in batches, match them against the IPO master database, and queue documents for automated bulk extraction.
         </p>
 
         <section className="mt-8 border border-[#deded4] bg-white p-5 sm:p-7">
@@ -201,7 +213,10 @@ export default function OfferDocumentMatchPage() {
           <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#28734d]">Bulk extraction engine · Phase 2</p>
           <h2 className="mt-2 text-2xl font-semibold">Inspect saved SEBI PDFs</h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-[#686b62]">Load saved official filings, locate the direct SEBI PDF, and sample text. One document and up to 20 selected pages per request. No financial figures are imported.</p>
-          <div className="mt-4"><button type="button" disabled={pdfBusy} onClick={loadSavedFilings} className="bg-[#28734d] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{pdfBusy ? 'Working…' : 'Load saved filings'}</button></div>
+          <div className="mt-5 flex flex-wrap items-center gap-3"><button type="button" disabled={bulkBusy || pdfBusy} onClick={runBulkFinancialProcess} className="bg-[#28734d] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{bulkBusy ? 'Processing batch…' : 'Process next 2 PDFs automatically'}</button><button type="button" disabled={pdfBusy || bulkBusy} onClick={loadSavedFilings} className="bg-[#28734d] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{pdfBusy ? 'Working…' : 'Refresh filing queue'}</button></div>
+          <p className="mt-2 text-xs text-[#77796f]">The batch worker downloads saved SEBI PDFs, scans every page for financial-statement sections, and saves candidate pages. It handles two filings per click; repeat only to continue the queue. No manual page selection.</p>
+          {bulkError && <p role="alert" className="mt-3 text-sm text-red-700">{bulkError}</p>}
+          {bulkResult && <div className="mt-4 border border-[#deded4] bg-[#f7f6f1] p-4"><strong className="text-sm">Batch processed: {bulkResult.processed || 0}</strong>{(bulkResult.results || []).map((r: any) => <p key={r.document_id} className="mt-2 text-xs"><strong>{r.issuer_name}</strong> — {r.status}{r.page_count ? ` · ${r.page_count} pages scanned · ${r.financial_pages_found} candidate pages · ${r.pages_saved} pages saved` : ''}{r.error ? ` · ${r.error}` : ''}</p>)}<p className="mt-2 text-xs text-[#686b62]">{bulkResult.note}</p></div>}
           {pdfError && <p role="alert" className="mt-4 text-sm text-red-700">{pdfError}</p>}
           {parseError && <p role="alert" className="mt-4 text-sm text-red-700">{parseError}</p>}
           {parseResult && <div className="mt-4 border border-[#deded4] bg-[#f7f6f1] p-4">
@@ -213,7 +228,7 @@ export default function OfferDocumentMatchPage() {
           </div>}
           {pdfResult && <div className="mt-4 border border-[#d8e5d9] bg-[#f5f8f2] p-4 text-sm"><strong>{pdfResult.issuer_name}</strong> · {pdfResult.action === 'inspect_complete' ? 'PDF inspected' : 'Text extracted'} · {pdfResult.pdf_page_count} pages · {pdfResult.pdf_size_bytes ? Math.round(pdfResult.pdf_size_bytes / 1024) + ' KB' : pdfResult.text_characters + ' characters'}<p className="mt-1 text-xs text-[#686b62]">{pdfResult.note}</p>{pdfResult.keyword_hits?.length > 0 && <p className="mt-2 text-xs">Financial keywords: {pdfResult.keyword_hits.join(', ')}</p>}{pdfResult.pages?.slice(0, 3).map((p: any) => <p key={p.page} className="mt-2 text-xs"><strong>Page {p.page}:</strong> {p.text.slice(0, 350)}{p.text.length > 350 ? '…' : ''}</p>)}</div>}
           {savedFilings.length > 0 && <div className="mt-5 overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="bg-[#f1f1e9] text-xs uppercase text-[#686b62]"><tr><th className="px-3 py-3">Issuer</th><th className="px-3 py-3">Filing</th><th className="px-3 py-3">PDF status</th><th className="px-3 py-3">Actions</th></tr></thead><tbody>{savedFilings.map((doc: any) => <tr key={doc.id} className="border-t border-[#eeeDE5]"><td className="px-3 py-3 font-semibold">{doc.issuer_name}<span className="block text-xs font-normal text-[#77796f]">{doc.symbol || 'No symbol'}</span></td><td className="px-3 py-3">{doc.document_type} · {doc.filing_date || '—'}</td><td className="px-3 py-3">{doc.extraction_status || 'pending'}{doc.pdf_page_count ? ' · ' + doc.pdf_page_count + ' pages' : ''}</td><td className="px-3 py-3"><div className="flex flex-wrap gap-2"><button type="button" disabled={pdfBusy} onClick={() => runPdfAction('inspect', doc.id)} className="font-semibold text-[#28734d] underline disabled:opacity-40">Inspect PDF</button>{doc.pdf_page_count && <button type="button" disabled={pdfBusy} onClick={() => runPdfAction('extract', doc.id)} className="font-semibold text-[#28734d] underline disabled:opacity-40">Extract selected pages</button>}{doc.extraction_status === 'text_extracted' && <button type="button" disabled={pdfBusy} onClick={() => runFinancialParse(doc.id)} className="font-semibold text-[#28734d] underline disabled:opacity-40">Parse financial tables</button>}</div></td></tr>)}</tbody></table><div className="mt-4 flex flex-wrap items-end gap-3"><label className="text-xs font-semibold text-[#686b62]">Start page<input type="number" min="1" value={pageStart} onChange={e => setPageStart(e.target.value)} className="mt-1 block w-24 border border-[#d5d5ca] px-3 py-2 text-sm" /></label><label className="text-xs font-semibold text-[#686b62]">End page<input type="number" min="1" value={pageEnd} onChange={e => setPageEnd(e.target.value)} className="mt-1 block w-24 border border-[#d5d5ca] px-3 py-2 text-sm" /></label><span className="text-xs text-[#77796f]">Maximum 20 pages per request.</span></div></div>}
-          <p className="mt-4 text-xs leading-5 text-[#77796f]">PDFs above 15 MB or without selectable text are stopped and flagged. Scanned PDFs need a separate OCR workflow. No values are copied into IPO financial records.</p>
+          <p className="mt-4 text-xs leading-5 text-[#77796f]">PDFs above 15 MB or without selectable text are flagged. Scanned PDFs need OCR. Bulk processing saves candidate pages only; no financial values are copied into IPO financial records.</p>
         </section>
 
         <section className="mt-8 border border-[#deded4] bg-white p-5 sm:p-7">
