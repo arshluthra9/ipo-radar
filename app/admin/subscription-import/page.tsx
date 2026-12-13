@@ -103,15 +103,15 @@ export default function SubscriptionImportPage() {
         <p className="mt-8 text-xs font-bold uppercase tracking-[2px] text-[#28734d]">IPO RADAR / Data operations</p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Subscription Backfill<span className="text-[#28734d]">.</span></h1>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-[#686b62]">
-          Import the latest available final subscription snapshot for each eligible Mainboard and SME IPO. The importer stores category-wise values with the original source timestamp and prevents duplicate snapshots.
+          Review candidate Mainboard and SME subscription snapshots from the source manifest. The importer checks each individual IPO detail for a final snapshot and an existing IPO master match before saving category-wise values with the original source timestamp.
         </p>
 
         <section className="mt-8 border border-[#deded4] bg-white p-5 sm:p-7">
           <h2 className="text-lg font-semibold">Before importing</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-[#686b62]">
-            <li>This is a one-time backfill of the latest final snapshot available per IPO, not day-by-day bidding history.</li>
-            <li>Only final snapshots with an exact or lower-bound basis are eligible.</li>
-            <li>Only IPOs already present in the IPO RADAR master table are matched. No new IPO master rows are created.</li>
+            <li>This is a one-time backfill attempt, not day-by-day bidding history. The manifest preview is a candidate count: each IPO's detail is checked during import to confirm final status and supported basis.</li>
+            <li>Only detail records confirmed as final with an exact or lower-bound basis are saved; non-final or invalid records are skipped.</li>
+            <li>Only records matching an existing IPO master row by symbol or slug are saved. Unmatched records are skipped; no new IPO master rows are created.</li>
             <li>Values are stored as unverified secondary-source data. GMP and listing gains are not imported.</li>
             <li>Re-running the import is safe: the source timestamp and unique snapshot key prevent duplicate rows.</li>
           </ul>
@@ -127,7 +127,7 @@ export default function SubscriptionImportPage() {
           <>
             <section className="mt-6 grid gap-4 sm:grid-cols-3">
               <div className="border border-[#deded4] bg-white p-5"><p className="text-xs uppercase tracking-wider text-[#77796f]">Source records</p><p className="mt-2 text-3xl font-semibold">{preview.source_records_detected ?? '—'}</p></div>
-              <div className="border border-[#deded4] bg-white p-5"><p className="text-xs uppercase tracking-wider text-[#77796f]">Eligible final IPO snapshots</p><p className="mt-2 text-3xl font-semibold">{preview.eligible_final_equity_snapshots ?? '—'}</p></div>
+              <div className="border border-[#deded4] bg-white p-5"><p className="text-xs uppercase tracking-wider text-[#77796f]">Candidate snapshots (detail check pending)</p><p className="mt-2 text-3xl font-semibold">{preview.eligible_final_equity_snapshots ?? '—'}</p></div>
               <div className="border border-[#deded4] bg-white p-5"><p className="text-xs uppercase tracking-wider text-[#77796f]">Estimated batches</p><p className="mt-2 text-3xl font-semibold">{preview.estimated_batches ?? '—'}</p></div>
             </section>
             <div className="mt-6 border border-amber-300 bg-amber-50 p-4 text-sm leading-6 text-amber-900">{preview.warning}</div>
@@ -135,7 +135,7 @@ export default function SubscriptionImportPage() {
               <button type="button" onClick={confirmImport} disabled={importing || loading} className="mt-6 rounded-lg bg-[#20251f] px-5 py-3 text-sm font-semibold text-white hover:bg-[#343b33] disabled:cursor-not-allowed disabled:opacity-50">
                 {importing ? 'Importing batches…' : 'Confirm & import final snapshots'}
               </button>
-            ) : <p className="mt-6 text-sm text-[#686b62]">No eligible final IPO snapshots were found. Nothing has been imported.</p>}
+            ) : <p className="mt-6 text-sm text-[#686b62]">No candidate snapshots were found. Nothing has been imported.</p>}
           </>
         )}
 
