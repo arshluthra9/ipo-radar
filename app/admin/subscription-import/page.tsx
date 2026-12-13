@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 
@@ -15,6 +15,13 @@ type Preview = {
   warning?: string;
   error?: string;
   message?: string;
+};
+
+type BackfillStatus = {
+  ipo_snapshots_saved?: number;
+  rows_saved?: number;
+  data_status?: string;
+  error?: string;
 };
 
 type BatchResult = {
@@ -32,6 +39,7 @@ type BatchResult = {
 
 export default function SubscriptionImportPage() {
   const [preview, setPreview] = useState<Preview | null>(null);
+  const [savedStatus, setSavedStatus] = useState<BackfillStatus | null>(null);
   const [loading, setLoading] = useState(false);
   const [importing, setImporting] = useState(false);
   const [progress, setProgress] = useState({ processed: 0, total: 0, saved: 0, rows: 0, skipped: 0 });
@@ -45,6 +53,22 @@ export default function SubscriptionImportPage() {
     if (data?.error) throw new Error(data.message || data.error);
     return data;
   }
+
+  useEffect(() => {
+    let active = true;
+    async function loadSavedStatus() {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) return;
+      try {
+        const result = await callFunction({ action: 'status' });
+        if (active) setSavedStatus(result as BackfillStatus);
+      } catch {
+        // The page remains usable if status retrieval is temporarily unavailable.
+      }
+    }
+    loadSavedStatus();
+    return () => { active = false; };
+  }, []);
 
   async function runPreview() {
     setLoading(true);
@@ -128,6 +152,19 @@ export default function SubscriptionImportPage() {
             {loading ? 'Checking source manifest…' : 'Preview available snapshots'}
           </button>
         </section>
+
+        {savedStatus && (savedStatus.ipo_snapshots_saved ?? 0) > 0 && (
+          <section className="mt-6 border border-[#b8d8c3] bg-[#edf6ef] p-5 text-[#205c3d]">
+            <p className="text-xs font-bold uppercase tracking-[1.5px]">Previously saved backfill data</p>
+            <h2 className="mt-2 text-xl font-semibold">Your import is safely stored.</h2>
+            <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
+              <div><p className="text-xs opacity-80">IPO snapshots saved</p><p className="mt-1 text-3xl font-semibold">{(savedStatus.ipo_snapshots_saved ?? 0).toLocaleString('en-IN')}</p></div>
+              <div><p className="text-xs opacity-80">Category rows saved</p><p className="mt-1 text-3xl font-semibold">{(savedStatus.rows_saved ?? 0).toLocaleString('en-IN')}</p></div>
+              <div><p className="text-xs opacity-80">Data status</p><p className="mt-2 text-lg font-semibold">Unverified</p></div>
+            </div>
+            <p className="mt-3 text-sm leading-6">This summary is loaded from Supabase each time this page opens. Do not run the import again just to see the summary.</p>
+          </section>
+        )}
 
         {error && <div role="alert" className="mt-6 border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</div>}
         {notice && <div role="status" className="mt-6 border border-[#b8d8c3] bg-[#edf6ef] p-4 text-sm leading-6 text-[#205c3d]">{notice}</div>}
