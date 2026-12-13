@@ -563,6 +563,12 @@ export default function AdminPage() {
             >
               IPO Source Preview →
             </Link>
+            <Link
+              href="/admin/subscription-import"
+              className={buttonClass}
+            >
+              Subscription Backfill →
+            </Link>
             <button onClick={loadData} className={secondaryButton}>
               Refresh data
             </button>
