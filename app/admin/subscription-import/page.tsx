@@ -50,6 +50,7 @@ export default function SubscriptionImportPage() {
     setError('');
     setNotice('');
     setPreview(null);
+    setProgress({ processed: 0, total: 0, saved: 0, rows: 0, skipped: 0 });
     try {
       setPreview(await callFunction({ action: 'preview' }));
     } catch (err) {
@@ -78,15 +79,19 @@ export default function SubscriptionImportPage() {
           batch_size: 8,
           expected_total: total,
         });
-        offset = batch.next_offset ?? offset + (batch.processed ?? 0);
+        const processedThisBatch = batch.processed ?? 0;
+        offset = batch.next_offset ?? offset + processedThisBatch;
         saved += batch.ipo_snapshots_saved ?? 0;
         rows += batch.rows_saved ?? 0;
         skipped += batch.skipped ?? 0;
-        setProgress({ processed: Math.min(offset, total), total, saved, rows, skipped });
-        if (batch.done) break;
-        if (!batch.processed) throw new Error('Importer made no progress. Stop and run preview again.');
+        const completed = Math.min(offset, total);
+        setProgress({ processed: completed, total, saved, rows, skipped });
+        if (completed >= total || batch.done) {
+          setNotice(`Backfill finished. ${saved} IPO snapshots saved as ${rows} category rows; ${skipped} records skipped. All imported data remains unverified.`);
+          break;
+        }
+        if (!processedThisBatch) throw new Error('Importer made no progress. Stop and run preview again.');
       }
-      setNotice(`Backfill finished. ${saved} IPO snapshots saved as ${rows} category rows; ${skipped} records skipped. All imported data remains unverified.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Import stopped.');
     } finally {
@@ -95,7 +100,7 @@ export default function SubscriptionImportPage() {
   }
 
   const percent = progress.total ? Math.round((progress.processed / progress.total) * 100) : 0;
-  const importComplete = !importing && progress.total > 0 && progress.processed >= progress.total;
+  const importComplete = progress.total > 0 && progress.processed >= progress.total;
 
   return (
     <main className="min-h-screen bg-[#f7f6f1] px-5 py-10 text-[#20251f] sm:px-8">
@@ -133,8 +138,8 @@ export default function SubscriptionImportPage() {
             </section>
             <div className="mt-6 border border-amber-300 bg-amber-50 p-4 text-sm leading-6 text-amber-900">{preview.warning}</div>
             {preview.eligible_final_equity_snapshots ? (
-              <button type="button" onClick={confirmImport} disabled={importing || loading} className="mt-6 rounded-lg bg-[#20251f] px-5 py-3 text-sm font-semibold text-white hover:bg-[#343b33] disabled:cursor-not-allowed disabled:opacity-50">
-                {importing ? 'Importing batches…' : 'Confirm & import final snapshots'}
+              <button type="button" onClick={confirmImport} disabled={importing || loading || importComplete} className="mt-6 rounded-lg bg-[#20251f] px-5 py-3 text-sm font-semibold text-white hover:bg-[#343b33] disabled:cursor-not-allowed disabled:opacity-50">
+                {importComplete ? 'Import completed' : importing ? 'Importing batches…' : 'Confirm & import final snapshots'}
               </button>
             ) : <p className="mt-6 text-sm text-[#686b62]">No candidate snapshots were found. Nothing has been imported.</p>}
           </>
@@ -145,9 +150,9 @@ export default function SubscriptionImportPage() {
             <div className="flex items-center justify-between text-sm"><strong>{importComplete ? 'Import complete' : 'Import progress'}</strong><span>{progress.processed.toLocaleString('en-IN')} / {progress.total.toLocaleString('en-IN')}</span></div>
             <div className="mt-3 h-2 overflow-hidden bg-[#e8e8df]"><div className="h-full bg-[#28734d] transition-all" style={{ width: `${percent}%` }} /></div>
             <div className="mt-4 grid grid-cols-3 gap-3 text-sm">
-              <div><p className="text-xs text-[#77796f]">IPO snapshots saved</p><p className="mt-1 text-xl font-semibold">{progress.saved}</p></div>
-              <div><p className="text-xs text-[#77796f]">Category rows saved</p><p className="mt-1 text-xl font-semibold">{progress.rows}</p></div>
-              <div><p className="text-xs text-[#77796f]">Skipped</p><p className="mt-1 text-xl font-semibold">{progress.skipped}</p></div>
+              <div><p className="text-xs text-[#77796f]">IPO snapshots saved</p><p className="mt-1 text-xl font-semibold">{progress.saved.toLocaleString('en-IN')}</p></div>
+              <div><p className="text-xs text-[#77796f]">Category rows saved</p><p className="mt-1 text-xl font-semibold">{progress.rows.toLocaleString('en-IN')}</p></div>
+              <div><p className="text-xs text-[#77796f]">Skipped</p><p className="mt-1 text-xl font-semibold">{progress.skipped.toLocaleString('en-IN')}</p></div>
             </div>
             {importComplete && (
               <div role="status" className="mt-5 border border-[#b8d8c3] bg-[#edf6ef] p-4 text-sm leading-6 text-[#205c3d]">
