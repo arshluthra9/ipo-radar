@@ -132,6 +132,7 @@ export default function AdminSourcesPage() {
           Source Preview<span className="text-[#28734d]">.</span>
         </h1>
         <Link href="/admin/bulk-import" className="mt-5 inline-flex border border-[#28734d] px-4 py-3 text-sm font-semibold text-[#28734d] hover:bg-[#edf6ef]">Open bulk IPO import →</Link>
+        <Link href="/admin/subscription-import" className="ml-3 mt-5 inline-flex border border-[#28734d] px-4 py-3 text-sm font-semibold text-[#28734d] hover:bg-[#edf6ef]">Open subscription backfill →</Link>
 
         <p className="mt-4 max-w-2xl text-sm leading-7 text-[#686b62]">
           Preview source records first. Subscription imports require a separate confirmation and are stored with their original timestamp and secondary-source provenance.
