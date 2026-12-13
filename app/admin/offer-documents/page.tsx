@@ -38,6 +38,28 @@ export default function OfferDocumentMatchPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [searched, setSearched] = useState(false);
+  const [discoveryPages, setDiscoveryPages] = useState('2');
+  const [discoveryLoading, setDiscoveryLoading] = useState(false);
+  const [discoveryResult, setDiscoveryResult] = useState<any>(null);
+  const [discoveryError, setDiscoveryError] = useState('');
+
+  async function runDiscovery(action: 'preview' | 'import') {
+    setDiscoveryLoading(true);
+    setDiscoveryError('');
+    const { data, error: invokeError } = await supabase.functions.invoke('ipo-financial-document-discovery', {
+      body: { action, pages: Number(discoveryPages), search: '' },
+    });
+    if (invokeError) {
+      setDiscoveryError(invokeError.message || 'SEBI discovery request failed.');
+      setDiscoveryResult(null);
+    } else if (data?.error) {
+      setDiscoveryError(data.message || data.error);
+      setDiscoveryResult(data);
+    } else {
+      setDiscoveryResult(data);
+    }
+    setDiscoveryLoading(false);
+  }
 
   async function searchIPOs(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -90,8 +112,55 @@ export default function OfferDocumentMatchPage() {
         <p className="mt-8 text-xs font-bold uppercase tracking-[2px] text-[#28734d]">IPO RADAR / Official filings</p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Offer document match<span className="text-[#28734d]">.</span></h1>
         <p className="mt-4 max-w-3xl text-sm leading-7 text-[#686b62]">
-          Find the exact IPO master record, then match it against an official exchange or SEBI filing. This is a document-discovery workflow, not an automatic financial-data extractor.
+          Discover official SEBI RHP and final prospectus filings in batches, match them against the IPO master database, and queue documents for later extraction. No company-by-company searching.
         </p>
+
+        <section className="mt-8 border border-[#deded4] bg-white p-5 sm:p-7">
+          <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#28734d]">Bulk discovery engine · Phase 1</p>
+          <h2 className="mt-2 text-2xl font-semibold">Scan SEBI filings in batches</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-[#686b62]">Searches the regulator's public issue filing index, filters for final RHP / Prospectus entries, and matches issuer names to the 3,349 IPO master records. Preview does not write to the database.</p>
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
+            <label className="w-full sm:max-w-xs">
+              <span className="text-xs font-bold uppercase tracking-wide text-[#77796f]">Filing pages to scan (25 entries per page)</span>
+              <select value={discoveryPages} onChange={(e) => setDiscoveryPages(e.target.value)} className="mt-2 w-full border border-[#d5d5ca] bg-white px-3 py-3 text-sm">
+                <option value="1">1 page · up to 25 entries</option>
+                <option value="2">2 pages · up to 50 entries</option>
+                <option value="5">5 pages · up to 125 entries</option>
+                <option value="10">10 pages · up to 250 entries</option>
+              </select>
+            </label>
+            <button type="button" disabled={discoveryLoading} onClick={() => runDiscovery('preview')} className="bg-[#28734d] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{discoveryLoading ? 'Scanning…' : 'Preview SEBI batch'}</button>
+            <button type="button" disabled={discoveryLoading || !discoveryResult?.records?.length} onClick={() => runDiscovery('import')} className="border border-[#28734d] px-5 py-3 text-sm font-semibold text-[#28734d] disabled:opacity-40">Import matched filings</button>
+          </div>
+          {discoveryError && <p role="alert" className="mt-4 text-sm text-red-700">{discoveryError}</p>}
+          {discoveryResult && (
+            <div className="mt-5 border-t border-[#e8e8df] pt-5">
+              {discoveryResult.action === 'import_complete' ? (
+                <div className="grid gap-3 sm:grid-cols-4">
+                  <div><strong className="block text-2xl">{discoveryResult.filings_found}</strong><span className="text-xs text-[#77796f]">Filings found</span></div>
+                  <div><strong className="block text-2xl">{discoveryResult.matched_filings}</strong><span className="text-xs text-[#77796f]">Matched</span></div>
+                  <div><strong className="block text-2xl">{discoveryResult.inserted}</strong><span className="text-xs text-[#77796f]">New document links saved</span></div>
+                  <div><strong className="block text-2xl">{discoveryResult.unmatched}</strong><span className="text-xs text-[#77796f]">Unmatched</span></div>
+                </div>
+              ) : (
+                <>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <div><strong className="block text-2xl">{discoveryResult.filings_found}</strong><span className="text-xs text-[#77796f]">Filings found</span></div>
+                    <div><strong className="block text-2xl">{discoveryResult.matched_to_ipo_master}</strong><span className="text-xs text-[#77796f]">Matched to IPO database</span></div>
+                    <div><strong className="block text-2xl">{discoveryResult.unmatched}</strong><span className="text-xs text-[#77796f]">Need matching review</span></div>
+                  </div>
+                  <div className="mt-4 max-h-[420px] overflow-auto">
+                    <table className="w-full min-w-[650px] text-left text-sm">
+                      <thead className="sticky top-0 bg-[#f1f1e9] text-xs uppercase text-[#686b62]"><tr><th className="px-3 py-3">SEBI issuer / filing</th><th className="px-3 py-3">Matched IPO</th><th className="px-3 py-3">Type</th><th className="px-3 py-3">Filing</th></tr></thead>
+                      <tbody>{(discoveryResult.records || []).map((doc: any, index: number) => <tr key={doc.source_url || index} className="border-t border-[#eeeDE5]"><td className="px-3 py-3"><a href={doc.source_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#28734d] underline">{doc.issuer_name} ↗</a><span className="block text-xs text-[#77796f]">{doc.symbol || 'No symbol'}</span></td><td className="px-3 py-3">{doc.matched_company || 'Unmatched'}</td><td className="px-3 py-3">{doc.document_type}</td><td className="px-3 py-3">{doc.filing_date || '—'}</td></tr>)}</tbody>
+                    </table>
+                  </div>
+                  <p className="mt-3 text-xs text-[#77796f]">{discoveryResult.note}</p>
+                </>
+              )}
+            </div>
+          )}
+        </section>
 
         <section className="mt-8 border border-[#deded4] bg-white p-5 sm:p-7">
           <form onSubmit={searchIPOs} className="flex flex-col gap-3 sm:flex-row">
