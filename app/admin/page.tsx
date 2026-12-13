@@ -2,6 +2,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 
 type IPO = {
@@ -555,9 +556,17 @@ export default function AdminPage() {
             </p>
           </div>
 
-          <button onClick={loadData} className={secondaryButton}>
-            Refresh data
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/admin/sources"
+              className={buttonClass}
+            >
+              IPO Source Preview →
+            </Link>
+            <button onClick={loadData} className={secondaryButton}>
+              Refresh data
+            </button>
+          </div>
         </div>
 
         <div className="mb-6 flex flex-wrap gap-2 border-b border-[#deded5] pb-4">
