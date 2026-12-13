@@ -31,6 +31,12 @@ type GMP = {
   recorded_at: string | null;
 };
 
+type Financial = {
+  id: string; ipo_id: string | null; financial_year: string;
+  revenue: number | null; profit: number | null; assets: number | null;
+  liabilities: number | null; net_worth: number | null;
+};
+
 type Subscription = {
   id: string;
   ipo_id: string | null;
@@ -105,7 +111,11 @@ export default function AdminPage() {
 
   const [ipos, setIpos] = useState<IPO[]>([]);
   const [gmps, setGmps] = useState<GMP[]>([]);
+  const [financials, setFinancials] = useState<Financial[]>([]);
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
+  const [financialFormOpen, setFinancialFormOpen] = useState(false);
+  const [editingFinancial, setEditingFinancial] = useState<string | null>(null);
+  const [financialForm, setFinancialForm] = useState({ ipo_id: '', financial_year: '', revenue: '', profit: '', assets: '', liabilities: '', net_worth: '' });
 
   const [ipoFormOpen, setIpoFormOpen] = useState(false);
   const [editingIPO, setEditingIPO] = useState<string | null>(null);
@@ -135,10 +145,11 @@ export default function AdminPage() {
     setLoading(true);
     setError('');
 
-    const [ipoResult, gmpResult, subscriptionResult] = await Promise.all([
+    const [ipoResult, gmpResult, subscriptionResult, financialResult] = await Promise.all([
       supabase.from('ipos').select('*').order('created_at', { ascending: false }),
       supabase.from('ipo_gmp').select('*').order('recorded_at', { ascending: false }),
       supabase.from('ipo_subscriptions').select('*').order('recorded_at', { ascending: false }),
+      supabase.from('ipo_financials').select('*').order('financial_year', { ascending: false }),
     ]);
 
     if (ipoResult.error) {
@@ -159,9 +170,15 @@ export default function AdminPage() {
       return;
     }
 
+    if (financialResult.error) {
+      setError('Could not load financial records: ' + financialResult.error.message);
+      setLoading(false);
+      return;
+    }
     setIpos((ipoResult.data || []) as IPO[]);
     setGmps((gmpResult.data || []) as GMP[]);
     setSubscriptions((subscriptionResult.data || []) as Subscription[]);
+    setFinancials((financialResult.data || []) as Financial[]);
     setLoading(false);
   }
 
@@ -285,6 +302,44 @@ export default function AdminPage() {
       setSuccess('IPO deleted.');
       await loadData();
     }
+  }
+
+  // FINANCIALS MANAGEMENT
+  function startNewFinancial() {
+    setEditingFinancial(null);
+    setFinancialForm({ ipo_id: ipos[0]?.id || '', financial_year: '', revenue: '', profit: '', assets: '', liabilities: '', net_worth: '' });
+    setFinancialFormOpen(true); setError(''); setSuccess('');
+  }
+  function startEditFinancial(record: Financial) {
+    setEditingFinancial(record.id);
+    setFinancialForm({ ipo_id: record.ipo_id || '', financial_year: record.financial_year || '', revenue: record.revenue?.toString() || '', profit: record.profit?.toString() || '', assets: record.assets?.toString() || '', liabilities: record.liabilities?.toString() || '', net_worth: record.net_worth?.toString() || '' });
+    setFinancialFormOpen(true); setError(''); setSuccess('');
+  }
+  async function saveFinancial(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!financialForm.ipo_id || !financialForm.financial_year.trim()) { setError('Select an IPO and enter a financial year.'); return; }
+    const fields = ['revenue', 'profit', 'assets', 'liabilities', 'net_worth'] as const;
+    if (fields.some((key) => financialForm[key].trim() !== '' && !Number.isFinite(Number(financialForm[key])))) { setError('Enter valid numbers for all financial figures.'); return; }
+    setSaving(true); setError(''); setSuccess('');
+    const payload = {
+      ipo_id: financialForm.ipo_id, financial_year: financialForm.financial_year.trim(),
+      revenue: financialForm.revenue.trim() === '' ? null : Number(financialForm.revenue),
+      profit: financialForm.profit.trim() === '' ? null : Number(financialForm.profit),
+      assets: financialForm.assets.trim() === '' ? null : Number(financialForm.assets),
+      liabilities: financialForm.liabilities.trim() === '' ? null : Number(financialForm.liabilities),
+      net_worth: financialForm.net_worth.trim() === '' ? null : Number(financialForm.net_worth),
+    };
+    const result = editingFinancial ? await supabase.from('ipo_financials').update(payload).eq('id', editingFinancial) : await supabase.from('ipo_financials').insert(payload);
+    if (result.error) setError('Could not save financial record: ' + result.error.message);
+    else { setSuccess(editingFinancial ? 'Financial record updated.' : 'Financial record added.'); setFinancialFormOpen(false); setEditingFinancial(null); await loadData(); }
+    setSaving(false);
+  }
+  async function deleteFinancial(id: string) {
+    if (!window.confirm('Delete this financial record?')) return;
+    setError(''); setSuccess('');
+    const { error } = await supabase.from('ipo_financials').delete().eq('id', id);
+    if (error) setError('Could not delete financial record: ' + error.message);
+    else { setSuccess('Financial record deleted.'); await loadData(); }
   }
 
   // GMP MANAGEMENT
@@ -506,7 +561,7 @@ export default function AdminPage() {
         </div>
 
         <div className="mb-6 flex flex-wrap gap-2 border-b border-[#deded5] pb-4">
-          {['Overview', 'IPO Listings', 'GMP Management', 'Subscription Data'].map((tab) => (
+          {['Overview', 'IPO Listings', 'Financials', 'GMP Management', 'Subscription Data'].map((tab) => (
             <button
               key={tab}
               onClick={() => {
@@ -551,6 +606,7 @@ export default function AdminPage() {
                     { label: 'Total IPOs', value: ipos.length },
                     { label: 'Upcoming IPOs', value: upcomingCount },
                     { label: 'Open IPOs', value: openCount },
+                    { label: 'Financial Records', value: financials.length },
                     { label: 'GMP Records', value: gmps.length },
                     { label: 'Subscription Records', value: subscriptions.length },
                   ].map((item) => (
@@ -573,6 +629,13 @@ export default function AdminPage() {
                         startNewIPO();
                       },
                       disabled: false,
+                    },
+                    {
+                      title: 'Financials',
+                      description: 'Manage yearly revenue, profit, assets and liabilities.',
+                      tab: 'Financials', action: 'Add Financial Record',
+                      click: () => { setActiveTab('Financials'); startNewFinancial(); },
+                      disabled: ipos.length === 0,
                     },
                     {
                       title: 'GMP Management',
@@ -780,6 +843,51 @@ export default function AdminPage() {
                     </p>
                   )}
                 </div>
+              </section>
+            )}
+
+            {/* FINANCIALS MANAGEMENT */}
+            {activeTab === 'Financials' && (
+              <section className="rounded-xl border border-[#e4e3da] bg-white p-5 sm:p-6">
+                <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                  <div><h2 className="text-xl font-bold">Financials Management</h2><p className="mt-1 text-sm text-[#73766e]">{financials.length} records · Amounts in ₹ crore</p></div>
+                  <button onClick={startNewFinancial} disabled={ipos.length === 0} className={buttonClass}>+ Add Financial Record</button>
+                </div>
+                {financialFormOpen && (
+                  <form onSubmit={saveFinancial} className="mb-7 rounded-xl border border-[#deded5] bg-[#fafaf7] p-5">
+                    <h3 className="mb-4 text-lg font-bold">{editingFinancial ? 'Edit Financial Record' : 'Add Financial Record'}</h3>
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                      <label className="text-sm font-medium">Select IPO
+                        <select required className={inputClass + ' mt-1'} value={financialForm.ipo_id} onChange={(e) => setFinancialForm((p) => ({ ...p, ipo_id: e.target.value }))}>
+                          <option value="">Choose an IPO</option>{ipos.map((ipo) => <option key={ipo.id} value={ipo.id}>{ipo.company_name}</option>)}
+                        </select>
+                      </label>
+                      <label className="text-sm font-medium">Financial Year
+                        <input required className={inputClass + ' mt-1'} placeholder="FY2025" value={financialForm.financial_year} onChange={(e) => setFinancialForm((p) => ({ ...p, financial_year: e.target.value }))} />
+                      </label>
+                      {([['revenue', 'Revenue (₹ crore)'], ['profit', 'Profit (₹ crore)'], ['assets', 'Assets (₹ crore)'], ['liabilities', 'Liabilities (₹ crore)'], ['net_worth', 'Net Worth (₹ crore)']] as const).map(([key, label]) => (
+                        <label key={key} className="text-sm font-medium">{label}
+                          <input type="number" step="any" className={inputClass + ' mt-1'} value={financialForm[key]} onChange={(e) => setFinancialForm((p) => ({ ...p, [key]: e.target.value }))} />
+                        </label>
+                      ))}
+                    </div>
+                    <div className="mt-5 flex flex-wrap gap-3"><button disabled={saving} className={buttonClass}>{saving ? 'Saving...' : 'Save Financial Record'}</button><button type="button" onClick={() => setFinancialFormOpen(false)} className={secondaryButton}>Cancel</button></div>
+                  </form>
+                )}
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[850px] text-left text-sm">
+                    <thead className="border-b border-[#e4e3da] text-xs uppercase tracking-wider text-[#73766e]"><tr><th className="py-3 pr-4">Company</th><th className="py-3 pr-4">Year</th><th className="py-3 pr-4">Revenue</th><th className="py-3 pr-4">Profit</th><th className="py-3 pr-4">Assets</th><th className="py-3 pr-4">Liabilities</th><th className="py-3 pr-4">Net Worth</th><th className="py-3">Actions</th></tr></thead>
+                    <tbody>{financials.map((record) => (
+                      <tr key={record.id} className="border-b border-[#efeee8]">
+                        <td className="py-4 pr-4 font-semibold">{getIPOName(record.ipo_id)}</td><td className="py-4 pr-4">{record.financial_year}</td>
+                        {[record.revenue, record.profit, record.assets, record.liabilities, record.net_worth].map((value, index) => <td key={index} className="py-4 pr-4">{value == null ? '—' : Number(value).toLocaleString('en-IN')}</td>)}
+                        <td className="py-4"><div className="flex gap-3"><button onClick={() => startEditFinancial(record)} className="font-semibold text-[#28734d]">Edit</button><button onClick={() => deleteFinancial(record.id)} className="font-semibold text-red-600">Delete</button></div></td>
+                      </tr>
+                    ))}</tbody>
+                  </table>
+                  {financials.length === 0 && <p className="py-8 text-center text-sm text-[#73766e]">No financial records yet. Add verified figures to display them on IPO detail pages.</p>}
+                </div>
+                <p className="mt-4 text-xs leading-5 text-[#85877f]">Enter figures only from reliable filings or official company documents. Do not estimate missing figures.</p>
               </section>
             )}
 
