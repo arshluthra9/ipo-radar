@@ -57,26 +57,28 @@ export default function ComparePage() {
   const [error, setError] = useState('');
 
   async function searchIPOs() {
-    const term = query.trim();
+    const term = query.trim().replace(/[,%()]/g, ' ');
     if (!term) return;
     setLoading(true);
     setError('');
     setSearched(true);
-    const { data, error: searchError } = await supabase
-      .from('ipos')
-      .select('id, company_name, slug, symbol, exchange, ipo_type, sector, status, price_band, issue_price, issue_size, lot_size, open_date, close_date, listing_date, listing_gain_percent, data_status, source_name, source_url')
-      .eq('market', 'India')
-      .ilike('company_name', `%${term}%`)
-      .order('company_name', { ascending: true })
-      .limit(10);
+    try {
+      const { data, error: searchError } = await supabase
+        .from('ipos')
+        .select('id, company_name, slug, symbol, exchange, ipo_type, sector, status, price_band, issue_price, issue_size, lot_size, open_date, close_date, listing_date, listing_gain_percent, data_status, source_name, source_url')
+        .eq('market', 'India')
+        .or(`company_name.ilike.%${term}%,symbol.ilike.%${term}%`)
+        .order('company_name', { ascending: true })
+        .limit(10);
 
-    if (searchError) {
+      if (searchError) throw searchError;
+      setResults((data || []) as IPO[]);
+    } catch {
       setError('Could not search the IPO database. Please try again.');
       setResults([]);
-    } else {
-      setResults((data || []) as IPO[]);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }
 
   function addIPO(ipo: IPO) {
@@ -102,7 +104,7 @@ export default function ComparePage() {
         <section className="mt-10 border-y border-[#deded4] py-8">
           <label htmlFor="compare-search" className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">Find an IPO to compare</label>
           <div className="mt-3 flex flex-col gap-3 sm:flex-row">
-            <input id="compare-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') void searchIPOs(); }} placeholder="Search by company name..." className="min-w-0 flex-1 border border-[#d5d5ca] bg-transparent px-5 py-4 text-sm outline-none focus:border-[#28734d]" />
+            <input id="compare-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') void searchIPOs(); }} placeholder="Search by company name or symbol..." className="min-w-0 flex-1 border border-[#d5d5ca] bg-transparent px-5 py-4 text-sm outline-none focus:border-[#28734d]" />
             <button type="button" onClick={() => void searchIPOs()} disabled={!query.trim() || loading} className="bg-[#28734d] px-7 py-4 text-sm font-bold text-white hover:bg-[#205d3e] disabled:opacity-50">{loading ? 'Searching…' : 'Search IPOs'}</button>
           </div>
           {error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}
