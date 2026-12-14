@@ -25,7 +25,7 @@ export default function AnalyzerPage() {
         .from('ipos')
         .select('id, company_name, symbol, status, issue_price, lot_size')
         .eq('market', 'India')
-        .ilike('company_name', `%${term}%`)
+        .or(`company_name.ilike.%${term.replace(/[,%()]/g, ' ')}%,symbol.ilike.%${term.replace(/[,%()]/g, ' ')}%`)
         .order('company_name', { ascending: true })
         .limit(8);
       if (error) throw error;
@@ -110,7 +110,7 @@ export default function AnalyzerPage() {
                     value={lookup}
                     onChange={(e) => setLookup(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') void searchIPORecords(); }}
-                    placeholder="Search Indian IPO by company name"
+                    placeholder="Search Indian IPO by company name or symbol"
                     className="min-w-0 flex-1 border border-[#d0d0c5] bg-transparent px-4 py-3 text-sm outline-none focus:border-[#28734d]"
                   />
                   <button type="button" onClick={() => void searchIPORecords()} disabled={!lookup.trim() || lookupLoading} className="bg-[#28734d] px-5 py-3 text-xs font-bold text-white disabled:opacity-50">
