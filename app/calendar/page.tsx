@@ -58,6 +58,7 @@ export default function CalendarPage() {
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [exporting, setExporting] = useState(false);
 
   const loadIPOs = useCallback(async () => {
     setLoading(true);
@@ -103,6 +104,72 @@ export default function CalendarPage() {
     loadIPOs();
   }, [loadIPOs]);
 
+  async function exportCalendar() {
+    setExporting(true);
+    setError('');
+    try {
+      const rows: {
+        company_name: string;
+        symbol: string | null;
+        status: string | null;
+        price_band: string | null;
+        issue_size: number | null;
+        open_date: string | null;
+        close_date: string | null;
+        listing_date: string | null;
+        data_status: string | null;
+        source_name: string | null;
+        source_url: string | null;
+      }[] = [];
+      for (let from = 0; ; from += 1000) {
+        let query = supabase
+          .from('ipos')
+          .select('company_name, symbol, status, price_band, issue_size, open_date, close_date, listing_date, data_status, source_name, source_url')
+          .eq('market', 'India')
+          .order('open_date', { ascending: false, nullsFirst: false })
+          .range(from, from + 999);
+        if (status === 'Upcoming') {
+          query = query.gt('open_date', indiaToday()).neq('status', 'listed');
+        } else if (status === 'Ongoing') {
+          query = query.in('status', ['open', 'ongoing']);
+        } else if (status === 'Closed') {
+          query = query.eq('status', 'closed');
+        } else if (status === 'Listed') {
+          query = query.eq('status', 'listed');
+        }
+        const term = search.trim().replace(/[,%()]/g, ' ');
+        if (term) query = query.or(`company_name.ilike.%${term}%,symbol.ilike.%${term}%`);
+        const { data, error: exportError } = await query;
+        if (exportError) throw exportError;
+        rows.push(...(data || []));
+        if (!data || data.length < 1000) break;
+      }
+      const csvCell = (value: unknown) => {
+        const raw = String(value ?? '');
+        const safe = /^[=+@-]/.test(raw) ? `'${raw}` : raw;
+        return `"${safe.replace(/"/g, '""')}"`;
+      };
+      const headers = ['Company', 'Symbol', 'Status', 'Price band', 'Issue size (₹ crore)', 'Open date', 'Close date', 'Listing date', 'Data status', 'Source', 'Source URL'];
+      const lines = rows.map((row) => [
+        row.company_name, row.symbol, row.status, row.price_band, row.issue_size,
+        row.open_date, row.close_date, row.listing_date, row.data_status, row.source_name, row.source_url,
+      ].map(csvCell).join(','));
+      const csv = '\uFEFF' + [headers.map(csvCell).join(','), ...lines].join('\r\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `ipo-radar-calendar-${indiaToday()}.csv`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      setError('Could not export the IPO calendar. Please try again.');
+    } finally {
+      setExporting(false);
+    }
+  }
+
   function changeFilter(fn: () => void) {
     fn();
     setPage(0);
@@ -131,13 +198,18 @@ export default function CalendarPage() {
         </div>
 
         <div className="mt-12 border-y border-[#deded4] py-7">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">IPO status</p>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">IPO status</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {['All', 'Upcoming', 'Ongoing', 'Closed', 'Listed'].map(item => (
                   <button key={item} onClick={() => changeFilter(() => setStatus(item))} className={`border px-4 py-3 text-xs font-semibold ${status === item ? 'border-[#20251f] bg-[#20251f] text-white' : 'border-[#d2d2c7] text-[#686b62] hover:border-[#20251f]'}`}>{item}</button>
                 ))}
               </div>
+            </div>
+            <button type="button" onClick={() => void exportCalendar()} disabled={exporting || loading} className="border border-[#28734d] px-5 py-3 text-xs font-bold text-[#28734d] hover:bg-[#e8eee7] disabled:opacity-50">
+              {exporting ? 'Preparing CSV…' : 'Export filtered IPOs'}
+            </button>
           </div>
           <div className="mt-7">
             <label htmlFor="calendar-search" className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">Search companies</label>
