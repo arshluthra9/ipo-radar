@@ -40,6 +40,11 @@ const workspaceLinks = [
 export default function Navbar() {
   const pathname = usePathname();
   const [isAdmin, setIsAdmin] = useState(false);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+
+  useEffect(() => {
+    setOpenMenu(null);
+  }, [pathname]);
 
   useEffect(() => {
     let active = true;
@@ -98,9 +103,13 @@ export default function Navbar() {
         <nav aria-label="Main navigation" className="flex flex-1 flex-wrap items-center justify-center gap-x-5 gap-y-3">
           {primaryLinks.map((link) =>
             link.items ? (
-              <details key={link.name} className="group relative">
-                <summary
-                  className={`flex cursor-pointer list-none items-center gap-1 border-b-2 pb-1 text-sm font-semibold transition marker:hidden ${
+              <div key={link.name} className="relative">
+                <button
+                  type="button"
+                  aria-expanded={openMenu === link.name}
+                  aria-haspopup="true"
+                  onClick={() => setOpenMenu((current) => current === link.name ? null : link.name)}
+                  className={`flex cursor-pointer items-center gap-1 border-b-2 pb-1 text-sm font-semibold transition ${
                     link.items.some((item) => isActive(item.href))
                       ? 'border-[#28734d] text-[#28734d]'
                       : 'border-transparent text-[#686b62] hover:text-[#28734d]'
@@ -108,15 +117,17 @@ export default function Navbar() {
                 >
                   {link.name}
                   <span aria-hidden="true" className="text-xs">⌄</span>
-                </summary>
-                <div className="absolute left-0 top-full z-50 mt-3 min-w-48 rounded-xl border border-[#deded4] bg-white p-2 shadow-xl">
-                  {link.items.map((item) => (
-                    <Link key={item.href} href={item.href} className={menuClass(item.href)}>
-                      {item.name}
-                    </Link>
-                  ))}
-                </div>
-              </details>
+                </button>
+                {openMenu === link.name && (
+                  <div className="absolute left-0 top-full z-50 mt-3 min-w-48 rounded-xl border border-[#deded4] bg-white p-2 shadow-xl">
+                    {link.items.map((item) => (
+                      <Link key={item.href} href={item.href} onClick={() => setOpenMenu(null)} className={menuClass(item.href)}>
+                        {item.name}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
             ) : (
               <Link key={link.href} href={link.href} className={linkClass(link.href)}>
                 {link.name}
@@ -131,9 +142,13 @@ export default function Navbar() {
               Admin
             </Link>
           )}
-          <details className="group relative">
-            <summary
-              className={`flex cursor-pointer list-none items-center gap-1 border-b-2 pb-1 text-sm font-semibold transition marker:hidden ${
+          <div className="relative">
+            <button
+              type="button"
+              aria-expanded={openMenu === 'workspace'}
+              aria-haspopup="true"
+              onClick={() => setOpenMenu((current) => current === 'workspace' ? null : 'workspace')}
+              className={`flex cursor-pointer items-center gap-1 border-b-2 pb-1 text-sm font-semibold transition ${
                 workspaceLinks.some((item) => isActive(item.href))
                   ? 'border-[#28734d] text-[#28734d]'
                   : 'border-transparent text-[#686b62] hover:text-[#28734d]'
@@ -141,15 +156,17 @@ export default function Navbar() {
             >
               My Workspace
               <span aria-hidden="true" className="text-xs">⌄</span>
-            </summary>
-            <div className="absolute right-0 top-full z-50 mt-3 min-w-48 rounded-xl border border-[#deded4] bg-white p-2 shadow-xl">
-              {workspaceLinks.map((item) => (
-                <Link key={item.href} href={item.href} className={menuClass(item.href)}>
-                  {item.name}
-                </Link>
-              ))}
-            </div>
-          </details>
+            </button>
+            {openMenu === 'workspace' && (
+              <div className="absolute right-0 top-full z-50 mt-3 min-w-48 rounded-xl border border-[#deded4] bg-white p-2 shadow-xl">
+                {workspaceLinks.map((item) => (
+                  <Link key={item.href} href={item.href} onClick={() => setOpenMenu(null)} className={menuClass(item.href)}>
+                    {item.name}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
 
           <Link
             href="/login"
