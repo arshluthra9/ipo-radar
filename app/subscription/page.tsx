@@ -26,7 +26,7 @@ const PAGE_SIZE = 25;
 function formatDate(value: string | null) {
   if (!value) return '—';
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('en-IN');
+  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
 }
 
 export default function SubscriptionPage() {
@@ -93,7 +93,6 @@ export default function SubscriptionPage() {
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
-    if (!term) return records;
     return records.filter((row) => {
       const matchesCategory = categoryFilter === 'All' || row.category === categoryFilter;
       const matchesSearch = !term ||
@@ -205,9 +204,9 @@ export default function SubscriptionPage() {
               <span>IPO</span><span>Category</span><span>Subscribed</span><span>Source as of</span><span>Basis</span><span>Snapshot</span><span>Data status</span>
             </div>
             {loading ? (
-              <div className="flex min-h-56 min-w-[950px] items-center justify-center border-t border-[#d8d8cc] text-sm text-[#77796f]">Loading subscription snapshots…</div>
+              <div className="flex min-h-56 min-w-[1100px] items-center justify-center border-t border-[#d8d8cc] text-sm text-[#77796f]">Loading subscription snapshots…</div>
             ) : visible.length ? visible.map((row) => (
-              <div key={row.id} className="grid min-w-[950px] grid-cols-[2fr_1fr_1fr_1.3fr_1fr_1fr] gap-4 border-t border-[#d8d8cc] py-5 text-sm">
+              <div key={row.id} className="grid min-w-[1100px] grid-cols-[2fr_0.9fr_0.9fr_1.2fr_1fr_0.9fr_0.9fr] gap-4 border-t border-[#d8d8cc] py-5 text-sm">
                 <div>
                   {row.slug ? <Link href={`/ipo/${encodeURIComponent(row.slug)}`} className="font-semibold hover:text-[#28734d]">{row.company_name || 'Unmatched IPO'}</Link> : <p className="font-semibold">{row.company_name || 'Unmatched IPO'}</p>}
                   {row.symbol && <p className="mt-1 text-xs text-[#77796f]">{row.symbol}</p>}
