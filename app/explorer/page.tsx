@@ -29,20 +29,37 @@ export default function ExplorerPage() {
       setLoading(true);
       setError('');
 
-      const { data, error } = await supabase
-        .from('ipos')
-        .select(
-          'id, company_name, slug, symbol, market, ipo_type, status, price_band, issue_size, created_at'
-        )
-        .eq('market', 'India')
-        .eq('market', 'India')
-        .order('created_at', { ascending: false });
+      const allRows: IPO[] = [];
+      const pageSize = 1000;
+      let offset = 0;
+      let loadError: string | null = null;
 
-      if (error) {
-        setError(error.message);
+      while (true) {
+        const { data, error } = await supabase
+          .from('ipos')
+          .select(
+            'id, company_name, slug, symbol, market, ipo_type, status, price_band, issue_size, created_at'
+          )
+          .eq('market', 'India')
+          .order('created_at', { ascending: false })
+          .range(offset, offset + pageSize - 1);
+
+        if (error) {
+          loadError = error.message;
+          break;
+        }
+
+        const batch = (data || []) as IPO[];
+        allRows.push(...batch);
+        if (batch.length < pageSize) break;
+        offset += pageSize;
+      }
+
+      if (loadError) {
+        setError(loadError);
         setIpos([]);
       } else {
-        setIpos((data || []) as IPO[]);
+        setIpos(allRows);
       }
 
       setLoading(false);
