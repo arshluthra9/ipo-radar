@@ -57,32 +57,8 @@ export default function AnalyzerPage() {
             <p className="mt-5 max-w-xl text-base leading-7 text-[#686b62]">
               Explore issue pricing, estimated listing scenarios and potential
               gains using your own inputs.
-            </p>
-
-            <div className="mt-10 border-y border-[#deded4] py-8">
-              <label className="text-xs font-bold uppercase tracking-wider text-[#686b62]">
-                Market
-              </label>
-
-              <div className="mt-3 flex gap-2">
-                {['India', 'Global'].map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    aria-pressed={market === item}
-                    onClick={() => setMarket(item)}
-                    className={`border px-5 py-3 text-sm font-semibold transition ${
-                      market === item
-                        ? 'border-[#28734d] bg-[#28734d] text-white'
-                        : 'border-[#d0d0c5] hover:border-[#28734d]'
-                    }`}
-                  >
-                    {item}
-                  </button>
-                ))}
-              </div>
-
-              <div className="mt-8 grid gap-6 sm:grid-cols-2">
+            </p>            <div className="mt-10 border-y border-[#deded4] py-8">
+              <div className="grid gap-6 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="company"
@@ -198,7 +174,7 @@ export default function AnalyzerPage() {
             </h2>
 
             <p className="mt-1 text-xs text-[#77796f]">
-              {market} market · Based on your inputs
+              Indian market · Based on your inputs
             </p>
 
             <div className="mt-8 space-y-5 border-y border-[#d4d4c9] py-6">
