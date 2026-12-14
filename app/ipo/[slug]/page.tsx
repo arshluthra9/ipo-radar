@@ -26,6 +26,9 @@ type IPO = {
   data_status: string | null;
   source_name: string | null;
   source_url: string | null;
+  issue_price: number | null;
+  listing_gain_percent: number | null;
+  sector: string | null;
 };
 
 type DataRow = Record<string, unknown>;
@@ -200,7 +203,10 @@ export default function IPOPage() {
         ['Market', ipo.market],
         ['Exchange', ipo.exchange],
         ['IPO type', ipo.ipo_type],
+        ['Sector', ipo.sector],
         ['Price band', ipo.price_band],
+        ['Issue price', ipo.issue_price != null ? `₹${Number(ipo.issue_price).toLocaleString('en-IN')}` : null],
+        ['Listing-day gain', ipo.listing_gain_percent != null ? `${Number(ipo.listing_gain_percent) > 0 ? '+' : ''}${Number(ipo.listing_gain_percent).toFixed(2)}%` : null],
         [
           'Issue size',
           ipo.issue_size !== null
