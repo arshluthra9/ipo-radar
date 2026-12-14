@@ -35,6 +35,7 @@ export default function ExplorerPage() {
         .select(
           'id, company_name, slug, symbol, market, ipo_type, status, price_band, issue_size, created_at'
         )
+        .eq('market', 'India')
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -76,9 +77,9 @@ export default function ExplorerPage() {
           (status === 'open' || status === 'ongoing')) ||
         (category === 'Listed' && status === 'listed');
 
-      return matchesSearch && matchesMarket && matchesCategory;
+      return matchesSearch && matchesCategory;
     });
-  }, [ipos, search, market, category]);
+  }, [ipos, search, category]);
 
   return (
     <main className="min-h-screen bg-[#f7f6f1] text-[#20251f]">
@@ -94,7 +95,7 @@ export default function ExplorerPage() {
             </h1>
             <p className="mt-5 max-w-xl text-base leading-7 text-[#686b62]">
               Explore companies entering public markets. Search, compare and
-              investigate IPO opportunities across the world.
+              investigate IPO opportunities across India.
             </p>
           </div>
 
@@ -137,30 +138,7 @@ export default function ExplorerPage() {
             )}
           </div>
 
-          <div className="mt-8 grid gap-8 sm:grid-cols-2">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">
-                Market
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {['All Markets', 'India', 'Global'].map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    aria-pressed={market === item}
-                    onClick={() => setMarket(item)}
-                    className={`border px-4 py-3 text-xs font-semibold transition ${
-                      market === item
-                        ? 'border-[#28734d] bg-[#28734d] text-white'
-                        : 'border-[#d5d5ca] hover:border-[#28734d]'
-                    }`}
-                  >
-                    {item}
-                  </button>
-                ))}
-              </div>
-            </div>
-
+          <div className="mt-8">
             <div>
               <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">
                 Listing stage
@@ -283,7 +261,7 @@ export default function ExplorerPage() {
           {[
             ['Company profiles', 'Understand the business behind every IPO.'],
             ['Industry discovery', 'Explore offerings across different sectors.'],
-            ['Market comparison', 'Compare companies across global markets.'],
+            ['Market comparison', 'Compare Indian companies across sectors.'],
           ].map(([title, description]) => (
             <div key={title}>
               <h3 className="text-lg font-semibold">{title}</h3>
