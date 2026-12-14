@@ -5,6 +5,17 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 
+function stageLabel(stage: string | null) {
+  const labels: Record<string, string> = {
+    drhp_filed: 'DRHP filed',
+    announced: 'Announced',
+    sebi_observations: 'SEBI observations',
+    rhp_filed: 'RHP filed',
+  };
+  if (!stage) return 'Stage under review';
+  return labels[stage] || stage.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
 function indiaToday() {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Kolkata',
@@ -24,6 +35,7 @@ type IPO = {
   market: string | null;
   ipo_type: string | null;
   status: string | null;
+  source_stage: string | null;
   open_date: string | null;
   price_band: string | null;
   issue_size: number | null;
@@ -51,7 +63,7 @@ export default function ExplorerPage() {
         const { data, error } = await supabase
           .from('ipos')
           .select(
-            'id, company_name, slug, symbol, market, ipo_type, status, open_date, price_band, issue_size, data_status, created_at'
+            'id, company_name, slug, symbol, market, ipo_type, status, source_stage, open_date, price_band, issue_size, data_status, created_at'
           )
           .eq('market', 'India')
           .order('created_at', { ascending: false })
@@ -284,7 +296,7 @@ export default function ExplorerPage() {
                   <span className="text-sm">{ipo.issue_size != null ? `₹${Number(ipo.issue_size).toLocaleString('en-IN')} Cr` : '—'}</span>
 
                   <span className="text-sm">
-                    {ipo.status === 'listed' ? 'Listed' : ipo.status === 'open' || ipo.status === 'ongoing' ? 'Ongoing' : ipo.open_date && ipo.open_date > indiaToday() ? 'Upcoming' : ipo.status === 'closed' ? 'Closed' : 'Status unavailable'}
+                    {ipo.status === 'listed' ? 'Listed' : ipo.status === 'open' || ipo.status === 'ongoing' ? 'Ongoing' : ipo.open_date && ipo.open_date > indiaToday() ? 'Upcoming' : ipo.status === 'closed' ? 'Closed' : ipo.status === 'unknown' ? stageLabel(ipo.source_stage) : 'Status unavailable'}
                     {ipo.data_status === 'unverified' && <span className="mt-1 block text-[9px] font-semibold uppercase tracking-wide text-[#a16b36]">Unverified source</span>}
                   </span>
                 </Link>
