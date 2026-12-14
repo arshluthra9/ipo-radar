@@ -21,6 +21,17 @@ type IPO = {
 
 const PAGE_SIZE = 25;
 
+function indiaToday() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
 function displayDate(value: string | null) {
   if (!value) return '—';
   return new Date(value + 'T00:00:00').toLocaleDateString('en-IN', {
@@ -31,7 +42,7 @@ function displayDate(value: string | null) {
 }
 
 function displayStatus(ipo: IPO) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = indiaToday();
   if (ipo.status === 'listed') return 'Listed';
   if (ipo.status === 'open' || ipo.status === 'ongoing') return 'Ongoing';
   if (ipo.open_date && ipo.open_date > today) return 'Upcoming';
@@ -64,7 +75,7 @@ export default function CalendarPage() {
     query = query.eq('market', 'India');
 
     if (status === 'Upcoming') {
-      query = query.gt('open_date', new Date().toISOString().slice(0, 10)).neq('status', 'listed');
+      query = query.gt('open_date', indiaToday()).neq('status', 'listed');
     } else if (status === 'Ongoing') {
       query = query.in('status', ['open', 'ongoing']);
     } else if (status === 'Listed') {
@@ -150,7 +161,7 @@ export default function CalendarPage() {
             ) : error ? (
               <div className="min-h-48 border-t border-[#d8d8cc] px-5 py-10 text-center"><h3 className="text-lg font-semibold">Could not load IPO calendar.</h3><p className="mt-2 text-sm text-red-700">{error}</p></div>
             ) : ipos.length === 0 ? (
-              <div className="min-h-48 border-t border-[#d8d8cc] px-5 py-10 text-center"><h3 className="text-lg font-semibold">No matching IPOs found.</h3><p className="mt-2 text-sm text-[#77796f]">Try another market, status or search term.</p></div>
+              <div className="min-h-48 border-t border-[#d8d8cc] px-5 py-10 text-center"><h3 className="text-lg font-semibold">No matching IPOs found.</h3><p className="mt-2 text-sm text-[#77796f]">Try another status or search term.</p></div>
             ) : ipos.map(ipo => (
               <Link key={ipo.id} href={`/ipo/${encodeURIComponent(ipo.slug || ipo.id)}`} className="grid min-w-[850px] grid-cols-5 gap-4 border-t border-[#d8d8cc] py-5 transition hover:bg-[#eeeee6]">
                 <div><p className="font-semibold">{ipo.company_name}</p>{ipo.symbol && <p className="mt-1 text-xs text-[#77796f]">{ipo.symbol}</p>}</div>
