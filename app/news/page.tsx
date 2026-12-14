@@ -6,7 +6,6 @@ import { useState } from 'react';
 const categories = [
   'All News',
   'India IPOs',
-  'Global IPOs',
   'Market Updates',
   'Analysis',
 ];
@@ -17,11 +16,6 @@ const newsSections = [
     title: 'Upcoming Indian IPOs',
     description:
       'Follow companies preparing to enter the Indian primary market.',
-  },
-  {
-    category: 'Global IPOs',
-    title: 'Global IPO Watch',
-    description: 'Explore IPO developments across international markets.',
   },
   {
     category: 'Market Updates',
