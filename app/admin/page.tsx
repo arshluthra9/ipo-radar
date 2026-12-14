@@ -610,6 +610,12 @@ export default function AdminPage() {
             >
               Offer Document Match →
             </Link>
+            <Link
+              href="/admin/control-centre"
+              className={buttonClass}
+            >
+              Control Centre →
+            </Link>
             <button onClick={loadData} className={secondaryButton}>
               Refresh data
             </button>
