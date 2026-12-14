@@ -48,18 +48,28 @@ export default function NewsPage() {
     async function load() {
       setLoading(true);
       setError('');
-      const { data, error: queryError } = await supabase
-        .from('ipos')
-        .select('id, company_name, slug, symbol, status, open_date, close_date, listing_date, price_band, issue_size, data_status')
-        .eq('market', 'India')
-        .order('open_date', { ascending: false, nullsFirst: false })
-        .limit(100);
+      const allRows: IPO[] = [];
+      let queryError: { message: string } | null = null;
+      for (let from = 0; ; from += 1000) {
+        const { data, error: pageError } = await supabase
+          .from('ipos')
+          .select('id, company_name, slug, symbol, status, open_date, close_date, listing_date, price_band, issue_size, data_status')
+          .eq('market', 'India')
+          .order('open_date', { ascending: false, nullsFirst: false })
+          .range(from, from + 999);
+        if (pageError) {
+          queryError = pageError;
+          break;
+        }
+        allRows.push(...((data || []) as IPO[]));
+        if (!data || data.length < 1000) break;
+      }
       if (cancelled) return;
       if (queryError) {
         setError('IPO activity could not be loaded right now.');
         setIpos([]);
       } else {
-        setIpos((data || []) as IPO[]);
+        setIpos(allRows);
       }
       setLoading(false);
     }
