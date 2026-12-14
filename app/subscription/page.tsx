@@ -36,6 +36,7 @@ export default function SubscriptionPage() {
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [duplicateCopies, setDuplicateCopies] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -79,8 +80,17 @@ export default function SubscriptionPage() {
         companies.push(...(data || []));
       }
       if (!cancelled) {
+        const uniqueRows = new Map<string, typeof allRows[number]>();
+        for (const row of allRows) {
+          const key = [row.ipo_id || '', row.category, row.source_as_of || row.recorded_at || '', row.subscription_times ?? 'null', row.basis || '', row.is_final === null ? 'unknown' : String(row.is_final)].join('|');
+          const existing = uniqueRows.get(key);
+          const preferredSource = (row.source_name || '').includes('NSE/BSE subscription mirror');
+          if (!existing || preferredSource) uniqueRows.set(key, row);
+        }
+        const deduplicatedRows = Array.from(uniqueRows.values());
+        setDuplicateCopies(allRows.length - deduplicatedRows.length);
         const byId = new Map(companies.map((ipo) => [ipo.id, ipo]));
-        setRecords(allRows.map((row) => ({
+        setRecords(deduplicatedRows.map((row) => ({
           ...row,
           ...(row.ipo_id && byId.has(row.ipo_id) ? byId.get(row.ipo_id) : {}),
         })) as SubscriptionRow[]);
@@ -165,7 +175,7 @@ export default function SubscriptionPage() {
             </div>
             <div className="text-right">
               <p className="text-2xl font-bold">{loading ? '—' : records.length.toLocaleString('en-IN')}</p>
-              <p className="text-xs text-[#77796f]">Stored category snapshots</p>
+              <p className="text-xs text-[#77796f]">Unique category snapshots</p>
               <p className="mt-3 text-[10px] font-bold uppercase tracking-wide text-[#77796f]">Latest source update</p>
               <p className="mt-1 text-xs font-semibold">{loading ? 'Checking…' : latestSourceAsOf ? formatDate(latestSourceAsOf) : 'Not recorded'}</p>
               {!loading && sourceIsStale && <p className="mt-1 text-[10px] font-bold uppercase tracking-wide text-[#a16b36]">Older than 48 hours · may be stale</p>}
@@ -174,6 +184,7 @@ export default function SubscriptionPage() {
           <div className="mt-5 border-l-2 border-[#a16b36] bg-[#fbf7ed] p-4">
             <p className="text-xs font-bold uppercase tracking-wide text-[#785b24]">Source quality notice</p>
             <p className="mt-1 text-xs leading-5 text-[#6d6048]">Imported historical snapshots are marked unverified until independently checked. Some records use a lower-bound or bids-only basis; they must not be presented as exact multiples.</p>
+            {duplicateCopies > 0 && <p className="mt-2 text-xs leading-5 text-[#6d6048]">{duplicateCopies.toLocaleString('en-IN')} exact duplicate copies are suppressed in this view; the original source rows remain stored in the database.</p>}
           </div>
         </section>
 
