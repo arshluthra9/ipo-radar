@@ -23,6 +23,9 @@ type IPO = {
   allotment_date: string | null;
   listing_date: string | null;
   description: string | null;
+  data_status: string | null;
+  source_name: string | null;
+  source_url: string | null;
 };
 
 type DataRow = Record<string, unknown>;
@@ -251,6 +254,17 @@ export default function IPOPage() {
           )}
         </div>
 
+        {ipo && ipo.data_status !== 'verified' && (
+          <div className="mb-8 border border-[#d8c9a9] bg-[#fbf7ed] p-5">
+            <p className="text-xs font-bold uppercase tracking-wide text-[#785b24]">IPO master data is unverified</p>
+            <p className="mt-2 text-sm leading-6 text-[#6d6048]">
+              Treat issue details and dates as provisional until checked against official exchange or company filings.
+              {ipo.source_name ? ` Source: ${ipo.source_name}.` : ''}
+            </p>
+            {ipo.source_url && <a href={ipo.source_url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-xs font-semibold text-[#785b24] underline">Open recorded source</a>}
+          </div>
+        )}
+
         <section className="mb-8 border border-[#deded4] bg-white p-6">
           <label htmlFor="ipo-search" className="mb-3 block text-sm font-bold">
             Search other IPOs
@@ -456,6 +470,12 @@ export default function IPOPage() {
 
                 {activeSection === 'Subscription' && (
                   <div className="mt-6">
+                    {subscriptions.some((record) => record.data_status !== 'verified') && (
+                      <div className="mb-5 border border-[#d8c9a9] bg-[#fbf7ed] p-4">
+                        <p className="text-xs font-bold uppercase tracking-wide text-[#785b24]">Subscription data is unverified</p>
+                        <p className="mt-1 text-xs leading-5 text-[#6d6048]">These historical snapshots come from a secondary data source. Check the exchange for official figures. The recorded source timestamp and basis are shown where available.</p>
+                      </div>
+                    )}
                     {subscriptions.length === 0 ? (
                       <p className="text-sm leading-7 text-[#77796f]">
                         No subscription records are available for this IPO yet.
@@ -467,7 +487,8 @@ export default function IPOPage() {
                             <tr className="border-b border-[#deded4] text-xs uppercase text-[#77796f]">
                               <th className="py-3 pr-4">Category</th>
                               <th className="py-3 pr-4">Subscription</th>
-                              <th className="py-3">Recorded</th>
+                              <th className="py-3 pr-4">Source as of</th>
+                              <th className="py-3">Data status</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -484,10 +505,12 @@ export default function IPOPage() {
                                     ? 'Not available'
                                     : `${record.subscription_times}x`}
                                 </td>
-                                <td className="py-4">
-                                  {formatDate(
-                                    record.recorded_at as string | null
-                                  )}
+                                <td className="py-4 pr-4">
+                                  {formatDate((record.source_as_of || record.recorded_at) as string | null)}
+                                  {record.basis && <span className="mt-1 block text-xs text-[#77796f]">{formatLabel(String(record.basis))}</span>}
+                                </td>
+                                <td className="py-4 text-xs font-semibold">
+                                  {formatLabel(String(record.data_status || 'unknown'))}
                                 </td>
                               </tr>
                             ))}
@@ -500,6 +523,10 @@ export default function IPOPage() {
 
                 {activeSection === 'GMP History' && (
                   <div className="mt-6">
+                    <div className="mb-5 border border-[#d8c9a9] bg-[#fbf7ed] p-4">
+                      <p className="text-xs font-bold uppercase tracking-wide text-[#785b24]">Unofficial market indication</p>
+                      <p className="mt-1 text-xs leading-5 text-[#6d6048]">GMP is an unofficial grey-market quote, not an exchange price or reliable listing prediction. Treat every value as speculative and check its source and timestamp.</p>
+                    </div>
                     {gmpRecords.length === 0 ? (
                       <p className="text-sm leading-7 text-[#77796f]">
                         No GMP history is available for this IPO yet.
