@@ -16,7 +16,6 @@ type IPO = {
   open_date: string | null;
   price_band: string | null;
   issue_size: number | null;
-  price_band: string | null;
   data_status: string | null;
 };
 
