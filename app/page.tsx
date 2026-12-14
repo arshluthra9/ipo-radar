@@ -122,7 +122,7 @@ export default function Home() {
             <div>
               <p className="text-xs text-[#77796f]">Platform status</p>
               <p className="mt-2 text-lg font-semibold text-[#28734d]">
-                Building
+                Live · expanding
               </p>
             </div>
           </div>
