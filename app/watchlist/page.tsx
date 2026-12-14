@@ -55,12 +55,20 @@ export default function WatchlistPage() {
       setUserId(user.id);
 
       const [ipoResult, watchlistResult] = await Promise.all([
-        supabase
-          .from('ipos')
-          .select(
-            'id, company_name, market, price_band, status, open_date, close_date'
-          )
-          .order('company_name', { ascending: true }),
+        (async () => {
+          const allIPOs: IPO[] = [];
+          for (let from = 0; ; from += 1000) {
+            const { data, error } = await supabase
+              .from('ipos')
+              .select('id, company_name, market, price_band, status, open_date, close_date')
+              .order('company_name', { ascending: true })
+              .range(from, from + 999);
+            if (error) return { data: null, error };
+            allIPOs.push(...((data || []) as IPO[]));
+            if (!data || data.length < 1000) break;
+          }
+          return { data: allIPOs, error: null };
+        })(),
 
         supabase
           .from('watchlist')
