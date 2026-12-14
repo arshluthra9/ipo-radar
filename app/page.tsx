@@ -224,6 +224,7 @@ export default function Home() {
           <span>Research. Understand. Track.</span>
           <span>Market information is not investment advice.</span>
           <span>Designed &amp; Developed by Arshpreet Singh Luthra</span>
+          <span>IPO master data: <a href="https://ipos.markets/data" target="_blank" rel="noopener noreferrer" className="underline hover:text-[#28734d]">ipos.markets</a> (secondary source)</span>
         </div>
       </footer>
     </main>
