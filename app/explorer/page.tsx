@@ -16,6 +16,8 @@ type IPO = {
   open_date: string | null;
   price_band: string | null;
   issue_size: number | null;
+  price_band: string | null;
+  data_status: string | null;
 };
 
 export default function ExplorerPage() {
@@ -39,7 +41,7 @@ export default function ExplorerPage() {
         const { data, error } = await supabase
           .from('ipos')
           .select(
-            'id, company_name, slug, symbol, market, ipo_type, status, open_date, price_band, issue_size, created_at'
+            'id, company_name, slug, symbol, market, ipo_type, status, open_date, price_band, issue_size, data_status, created_at'
           )
           .eq('market', 'India')
           .order('created_at', { ascending: false })
@@ -196,11 +198,13 @@ export default function ExplorerPage() {
           </div>
 
           <div className="mt-7 overflow-x-auto border-y border-[#d8d8cc]">
-            <div className="grid min-w-[700px] grid-cols-4 gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.3px] text-[#77796f]">
+            <div className="grid min-w-[1000px] grid-cols-6 gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.3px] text-[#77796f]">
               <span>Company</span>
               <span>Market</span>
               <span>IPO type</span>
-              <span>Stage</span>
+              <span>Price band</span>
+              <span>Issue size</span>
+              <span>Stage / source</span>
             </div>
 
             {loading ? (
@@ -241,7 +245,7 @@ export default function ExplorerPage() {
                 <Link
                   key={ipo.id}
                   href={`/ipo/${encodeURIComponent(ipo.slug || ipo.id)}`}
-                  className="grid min-w-[700px] grid-cols-4 gap-4 border-t border-[#d8d8cc] py-5 transition hover:bg-[#eeeee6]"
+                  className="grid min-w-[1000px] grid-cols-6 gap-4 border-t border-[#d8d8cc] py-5 transition hover:bg-[#eeeee6]"
                 >
                   <div>
                     <p className="font-semibold">{ipo.company_name}</p>
@@ -260,8 +264,12 @@ export default function ExplorerPage() {
                     {ipo.ipo_type || 'Not specified'}
                   </span>
 
-                  <span className="text-sm capitalize">
+                  <span className="text-sm">{ipo.price_band || '—'}</span>
+                  <span className="text-sm">{ipo.issue_size != null ? `₹${Number(ipo.issue_size).toLocaleString('en-IN')} Cr` : '—'}</span>
+
+                  <span className="text-sm">
                     {ipo.status === 'listed' ? 'Listed' : ipo.status === 'open' || ipo.status === 'ongoing' ? 'Ongoing' : ipo.open_date && ipo.open_date > new Date().toISOString().slice(0, 10) ? 'Upcoming' : ipo.status === 'closed' ? 'Closed' : 'Status unavailable'}
+                    {ipo.data_status === 'unverified' && <span className="mt-1 block text-[9px] font-semibold uppercase tracking-wide text-[#a16b36]">Unverified source</span>}
                   </span>
                 </Link>
               ))
