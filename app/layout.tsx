@@ -7,7 +7,7 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'IPO RADAR | IPO Research & Market Intelligence',
   description:
-    'Explore IPOs, track market activity, research companies and understand investment risks across Indian and global markets.',
+    'Explore Indian IPOs, track primary-market activity, research companies and understand investment risks with clearly labelled source data.',
   applicationName: 'IPO RADAR',
   keywords: ['IPO', 'IPO Calendar', 'IPO GMP', 'IPO Research', 'Stock Market'],
 };
