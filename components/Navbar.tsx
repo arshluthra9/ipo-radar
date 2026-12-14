@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { supabase } from '@/lib/supabase';
 
 const primaryLinks = [
   { name: 'Home', href: '/' },
@@ -37,6 +39,36 @@ const workspaceLinks = [
 
 export default function Navbar() {
   const pathname = usePathname();
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    async function checkAdmin(userId: string | null) {
+      if (!userId) {
+        if (active) setIsAdmin(false);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from('admin_users')
+        .select('user_id')
+        .eq('user_id', userId)
+        .maybeSingle();
+
+      if (active) setIsAdmin(!error && Boolean(data));
+    }
+
+    supabase.auth.getUser().then(({ data }) => checkAdmin(data.user?.id ?? null));
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+      void checkAdmin(session?.user?.id ?? null);
+    });
+
+    return () => {
+      active = false;
+      authListener.subscription.unsubscribe();
+    };
+  }, []);
 
   const isActive = (href: string) =>
     pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
@@ -94,6 +126,11 @@ export default function Navbar() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-4">
+          {isAdmin && (
+            <Link href="/admin" className={linkClass('/admin')}>
+              Admin
+            </Link>
+          )}
           <details className="group relative">
             <summary
               className={`flex cursor-pointer list-none items-center gap-1 border-b-2 pb-1 text-sm font-semibold transition marker:hidden ${
