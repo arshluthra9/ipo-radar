@@ -15,6 +15,7 @@ type IPO = {
   exchange: string | null;
   ipo_type: string | null;
   status: string | null;
+  source_stage: string | null;
   price_band: string | null;
   issue_size: number | null;
   lot_size: number | null;
@@ -72,6 +73,19 @@ function formatLabel(value: string) {
   return value
     .replace(/_/g, ' ')
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function getStatusLabel(ipo: Pick<IPO, 'status' | 'source_stage'>) {
+  const stageLabels: Record<string, string> = {
+    drhp_filed: 'DRHP filed',
+    announced: 'Announced',
+    sebi_observations: 'SEBI observations',
+    rhp_filed: 'RHP filed',
+  };
+  if (ipo.status === 'unknown' && ipo.source_stage) {
+    return stageLabels[ipo.source_stage] || formatLabel(ipo.source_stage);
+  }
+  return ipo.status ? formatLabel(ipo.status) : 'Status unavailable';
 }
 
 export default function IPOPage() {
@@ -194,7 +208,7 @@ export default function IPOPage() {
     const { data, error: searchError } = await supabase
       .from('ipos')
       .select(
-        'id, company_name, slug, symbol, market, exchange, ipo_type, status, price_band, issue_size, lot_size, open_date, close_date, allotment_date, listing_date, description'
+        'id, company_name, slug, symbol, market, exchange, ipo_type, status, source_stage, price_band, issue_size, lot_size, open_date, close_date, allotment_date, listing_date, description'
       )
       .eq('market', 'India')
       .or(`company_name.ilike.%${term.replace(/[,%()]/g, ' ')}%,symbol.ilike.%${term.replace(/[,%()]/g, ' ')}%`)
@@ -265,7 +279,7 @@ export default function IPOPage() {
                 {ipo.market || 'Market not specified'}
               </span>
               <span className="bg-[#e8eee7] px-3 py-2 font-semibold capitalize text-[#28734d]">
-                {ipo.status || 'Status unavailable'}
+                {getStatusLabel(ipo)}
               </span>
               <button type="button" onClick={() => void copyProfileLink()} className="border border-[#deded4] px-3 py-2 font-semibold text-[#28734d] hover:border-[#28734d]">
                 Copy profile link
