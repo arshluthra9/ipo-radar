@@ -19,7 +19,6 @@ type IPO = {
 
 export default function ExplorerPage() {
   const [ipos, setIpos] = useState<IPO[]>([]);
-  const [market, setMarket] = useState('All Markets');
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All IPOs');
   const [loading, setLoading] = useState(true);
@@ -35,6 +34,7 @@ export default function ExplorerPage() {
         .select(
           'id, company_name, slug, symbol, market, ipo_type, status, price_band, issue_size, created_at'
         )
+        .eq('market', 'India')
         .eq('market', 'India')
         .order('created_at', { ascending: false });
 
@@ -60,13 +60,6 @@ export default function ExplorerPage() {
         ipo.company_name.toLowerCase().includes(term) ||
         (ipo.symbol || '').toLowerCase().includes(term) ||
         (ipo.ipo_type || '').toLowerCase().includes(term);
-
-      const ipoMarket = (ipo.market || 'India').toLowerCase();
-
-      const matchesMarket =
-        market === 'All Markets' ||
-        (market === 'India' && ipoMarket === 'india') ||
-        (market === 'Global' && ipoMarket !== 'india');
 
       const status = (ipo.status || '').toLowerCase();
 
@@ -216,7 +209,6 @@ export default function ExplorerPage() {
                   type="button"
                   onClick={() => {
                     setSearch('');
-                    setMarket('All Markets');
                     setCategory('All IPOs');
                   }}
                   className="mt-5 text-xs font-bold text-[#28734d] hover:underline"
