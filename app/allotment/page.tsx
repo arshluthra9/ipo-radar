@@ -74,7 +74,7 @@ export default function AllotmentPage() {
               </h3>
 
               <p className="mt-2 text-sm leading-6 text-[#77796f]">
-                Open the IPO's RHP or prospectus and look for the registrar to the issue under General Information. Use the exchange or regulator portals below to locate official offer documents.
+                Open the IPO&apos;s RHP or prospectus and look for the registrar to the issue under General Information. Use the exchange or regulator portals below to locate official offer documents.
               </p>
 
               <div className="mt-5 space-y-3 border-t border-[#d4d4c9] pt-4 text-sm">
