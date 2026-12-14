@@ -45,7 +45,7 @@ export default function GMPPage() {
         }
         return;
       }
-      const ids = [...new Set((data || []).map((row) => row.ipo_id).filter((id): id is string => !!id))];
+      const ids = Array.from(new Set((data || []).map((row) => row.ipo_id).filter((id): id is string => !!id)));
       let companies: { id: string; company_name: string; slug: string | null; price_band: string | null }[] = [];
       if (ids.length) {
         const { data: ipoRows, error: ipoError } = await supabase
