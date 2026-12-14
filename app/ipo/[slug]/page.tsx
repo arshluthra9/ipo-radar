@@ -513,7 +513,7 @@ export default function IPOPage() {
                                 </td>
                                 <td className="py-4 pr-4">
                                   {formatDate((record.source_as_of || record.recorded_at) as string | null)}
-                                  {record.basis && <span className="mt-1 block text-xs text-[#77796f]">{formatLabel(String(record.basis))}</span>}
+                                  {record.basis != null && String(record.basis).length > 0 ? <span className="mt-1 block text-xs text-[#77796f]">{formatLabel(String(record.basis))}</span> : null}
                                 </td>
                                 <td className="py-4 text-xs font-semibold">
                                   {formatLabel(String(record.data_status || 'unknown'))}
