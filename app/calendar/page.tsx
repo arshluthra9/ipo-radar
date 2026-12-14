@@ -88,7 +88,7 @@ export default function CalendarPage() {
     } else if (status === 'Closed') {
       query = query.eq('status', 'closed');
     } else {
-      query = query.or(`open_date.gte.${currentYearStart()},close_date.gte.${currentYearStart()},listing_date.gte.${currentYearStart()},status.in.(upcoming,open,ongoing,closed)`);
+      query = query.or(`and(status.eq.listed,listing_date.gte.${currentYearStart()}),status.in.(upcoming,open,ongoing,closed)`);
     }
 
     const term = search.trim().replace(/[,%()]/g, ' ');
@@ -143,7 +143,7 @@ export default function CalendarPage() {
         } else if (status === 'Listed') {
           query = query.eq('status', 'listed').gte('listing_date', currentYearStart());
         } else {
-          query = query.or(`open_date.gte.${currentYearStart()},close_date.gte.${currentYearStart()},listing_date.gte.${currentYearStart()},status.in.(upcoming,open,ongoing,closed)`);
+          query = query.or(`and(status.eq.listed,listing_date.gte.${currentYearStart()}),status.in.(upcoming,open,ongoing,closed)`);
         }
         const term = search.trim().replace(/[,%()]/g, ' ');
         if (term) query = query.or(`company_name.ilike.%${term}%,symbol.ilike.%${term}%`);
@@ -247,7 +247,7 @@ export default function CalendarPage() {
             ) : error ? (
               <div className="min-h-48 border-t border-[#d8d8cc] px-5 py-10 text-center"><h3 className="text-lg font-semibold">Could not load IPO calendar.</h3><p className="mt-2 text-sm text-red-700">{error}</p></div>
             ) : ipos.length === 0 ? (
-              <div className="min-h-48 border-t border-[#d8d8cc] px-5 py-10 text-center"><h3 className="text-lg font-semibold">No matching IPOs found.</h3><p className="mt-2 text-sm text-[#77796f]">Try another status or search term.</p></div>
+              <div className="min-h-48 border-t border-[#d8d8cc] px-5 py-10 text-center"><h3 className="text-lg font-semibold">No matching IPOs found.</h3><p className="mt-2 text-sm text-[#77796f]">Try another status or search term.</p><p className="mt-2 text-sm text-[#77796f]">Looking for an older IPO? Broader historical coverage is planned for a future website update.</p></div>
             ) : ipos.map(ipo => (
               <Link key={ipo.id} href={`/ipo/${encodeURIComponent(ipo.slug || ipo.id)}`} className="grid min-w-[850px] grid-cols-5 gap-4 border-t border-[#d8d8cc] py-5 transition hover:bg-[#eeeee6]">
                 <div><p className="font-semibold">{ipo.company_name}</p>{ipo.symbol && <p className="mt-1 text-xs text-[#77796f]">{ipo.symbol}</p>}</div>

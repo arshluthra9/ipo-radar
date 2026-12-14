@@ -70,7 +70,7 @@ export default function ExplorerPage() {
             'id, company_name, slug, symbol, market, ipo_type, status, source_stage, open_date, price_band, issue_size, data_status, created_at'
           )
           .eq('market', 'India')
-          .or(`open_date.gte.${currentYearStart()},close_date.gte.${currentYearStart()},listing_date.gte.${currentYearStart()},status.in.(upcoming,open,ongoing,closed)`)
+          .or(`and(status.eq.listed,listing_date.gte.${currentYearStart()}),status.in.(upcoming,open,ongoing,closed)`)
           .order('created_at', { ascending: false })
           .range(offset, offset + pageSize - 1);
 
@@ -265,6 +265,9 @@ export default function ExplorerPage() {
                 </h3>
                 <p className="mt-3 text-sm text-[#77796f]">
                   Try changing your search or filters.
+                </p>
+                <p className="mt-2 max-w-xl text-sm text-[#77796f]">
+                  Looking for an older IPO? Broader historical coverage is planned for a future website update.
                 </p>
                 <button
                   type="button"
