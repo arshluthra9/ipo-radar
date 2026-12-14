@@ -12,7 +12,8 @@ type IPO = {
   symbol: string | null;
   market: string | null;
   ipo_type: string | null;
-  status: string;
+  status: string | null;
+  open_date: string | null;
   price_band: string | null;
   issue_size: number | null;
 };
@@ -38,7 +39,7 @@ export default function ExplorerPage() {
         const { data, error } = await supabase
           .from('ipos')
           .select(
-            'id, company_name, slug, symbol, market, ipo_type, status, price_band, issue_size, created_at'
+            'id, company_name, slug, symbol, market, ipo_type, status, open_date, price_band, issue_size, created_at'
           )
           .eq('market', 'India')
           .order('created_at', { ascending: false })
@@ -79,12 +80,14 @@ export default function ExplorerPage() {
         (ipo.ipo_type || '').toLowerCase().includes(term);
 
       const status = (ipo.status || '').toLowerCase();
+      const today = new Date().toISOString().slice(0, 10);
+      const isUpcoming = !!ipo.open_date && ipo.open_date > today && status !== 'listed';
+      const isOngoing = status === 'open' || status === 'ongoing';
 
       const matchesCategory =
         category === 'All IPOs' ||
-        (category === 'Upcoming' && status === 'upcoming') ||
-        (category === 'Ongoing' &&
-          (status === 'open' || status === 'ongoing')) ||
+        (category === 'Upcoming' && isUpcoming) ||
+        (category === 'Ongoing' && isOngoing) ||
         (category === 'Listed' && status === 'listed');
 
       return matchesSearch && matchesCategory;
@@ -258,7 +261,7 @@ export default function ExplorerPage() {
                   </span>
 
                   <span className="text-sm capitalize">
-                    {ipo.status || 'Not specified'}
+                    {ipo.status === 'listed' ? 'Listed' : ipo.status === 'open' || ipo.status === 'ongoing' ? 'Ongoing' : ipo.open_date && ipo.open_date > new Date().toISOString().slice(0, 10) ? 'Upcoming' : ipo.status === 'closed' ? 'Closed' : 'Status unavailable'}
                   </span>
                 </Link>
               ))
