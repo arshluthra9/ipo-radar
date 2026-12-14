@@ -74,7 +74,7 @@ export default function NewsPage() {
 
           <p className="mt-3 max-w-2xl text-[#686b62]">
             Follow primary market developments, company announcements, listing
-            updates and research across India and global markets.
+            updates and research across the Indian primary market.
           </p>
         </div>
 
@@ -96,10 +96,7 @@ export default function NewsPage() {
             <span className="border border-[#deded4] px-3 py-2 text-xs font-semibold">
               INDIA
             </span>
-            <span className="border border-[#deded4] px-3 py-2 text-xs font-semibold">
-              GLOBAL
-            </span>
-            <span className="border border-[#deded4] px-3 py-2 text-xs font-semibold">
+<span className="border border-[#deded4] px-3 py-2 text-xs font-semibold">
               RESEARCH
             </span>
           </div>
