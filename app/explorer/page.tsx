@@ -5,6 +5,17 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 
+function indiaToday() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
 type IPO = {
   id: string;
   company_name: string;
@@ -71,6 +82,7 @@ export default function ExplorerPage() {
   }, []);
 
   const filteredIPOs = useMemo(() => {
+    const today = indiaToday();
     return ipos.filter((ipo) => {
       const term = search.toLowerCase().trim();
 
@@ -81,7 +93,6 @@ export default function ExplorerPage() {
         (ipo.ipo_type || '').toLowerCase().includes(term);
 
       const status = (ipo.status || '').toLowerCase();
-      const today = new Date().toISOString().slice(0, 10);
       const isUpcoming = !!ipo.open_date && ipo.open_date > today && status !== 'listed';
       const isOngoing = status === 'open' || status === 'ongoing';
 
@@ -89,6 +100,7 @@ export default function ExplorerPage() {
         category === 'All IPOs' ||
         (category === 'Upcoming' && isUpcoming) ||
         (category === 'Ongoing' && isOngoing) ||
+        (category === 'Closed' && status === 'closed') ||
         (category === 'Listed' && status === 'listed');
 
       return matchesSearch && matchesCategory;
@@ -158,7 +170,7 @@ export default function ExplorerPage() {
                 Listing stage
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
-                {['All IPOs', 'Upcoming', 'Ongoing', 'Listed'].map((item) => (
+                {['All IPOs', 'Upcoming', 'Ongoing', 'Closed', 'Listed'].map((item) => (
                   <button
                     key={item}
                     type="button"
@@ -267,7 +279,7 @@ export default function ExplorerPage() {
                   <span className="text-sm">{ipo.issue_size != null ? `₹${Number(ipo.issue_size).toLocaleString('en-IN')} Cr` : '—'}</span>
 
                   <span className="text-sm">
-                    {ipo.status === 'listed' ? 'Listed' : ipo.status === 'open' || ipo.status === 'ongoing' ? 'Ongoing' : ipo.open_date && ipo.open_date > new Date().toISOString().slice(0, 10) ? 'Upcoming' : ipo.status === 'closed' ? 'Closed' : 'Status unavailable'}
+                    {ipo.status === 'listed' ? 'Listed' : ipo.status === 'open' || ipo.status === 'ongoing' ? 'Ongoing' : ipo.open_date && ipo.open_date > indiaToday() ? 'Upcoming' : ipo.status === 'closed' ? 'Closed' : 'Status unavailable'}
                     {ipo.data_status === 'unverified' && <span className="mt-1 block text-[9px] font-semibold uppercase tracking-wide text-[#a16b36]">Unverified source</span>}
                   </span>
                 </Link>
