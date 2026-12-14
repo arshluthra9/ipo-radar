@@ -47,6 +47,29 @@ export default function Navbar() {
   }, [pathname]);
 
   useEffect(() => {
+    if (!openMenu) return;
+
+    const closeOnOutsideInteraction = (event: PointerEvent) => {
+      const target = event.target;
+      if (target instanceof Element && !target.closest('[data-nav-menu]')) {
+        setOpenMenu(null);
+      }
+    };
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpenMenu(null);
+    };
+
+    document.addEventListener('pointerdown', closeOnOutsideInteraction);
+    document.addEventListener('keydown', closeOnEscape);
+
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideInteraction);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [openMenu]);
+
+  useEffect(() => {
     let active = true;
 
     async function checkAdmin(userId: string | null) {
@@ -103,7 +126,7 @@ export default function Navbar() {
         <nav aria-label="Main navigation" className="flex flex-1 flex-wrap items-center justify-center gap-x-5 gap-y-3">
           {primaryLinks.map((link) =>
             link.items ? (
-              <div key={link.name} className="relative">
+              <div key={link.name} className="relative" data-nav-menu>
                 <button
                   type="button"
                   aria-expanded={openMenu === link.name}
@@ -142,7 +165,7 @@ export default function Navbar() {
               Admin
             </Link>
           )}
-          <div className="relative">
+          <div className="relative" data-nav-menu>
             <button
               type="button"
               aria-expanded={openMenu === 'workspace'}
