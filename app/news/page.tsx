@@ -18,7 +18,18 @@ type IPO = {
   data_status: string | null;
 };
 
-const categories = ['All IPOs', 'Upcoming', 'Ongoing', 'Listed'];
+const categories = ['All IPOs', 'Upcoming', 'Ongoing', 'Closed', 'Listed'];
+
+function indiaToday() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
 
 function dateLabel(value: string | null) {
   if (!value) return 'Dates not available';
@@ -28,7 +39,7 @@ function dateLabel(value: string | null) {
 }
 
 function stage(ipo: IPO) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = indiaToday();
   if (ipo.status === 'listed') return 'Listed';
   if (ipo.status === 'open' || ipo.status === 'ongoing') return 'Ongoing';
   if (ipo.open_date && ipo.open_date > today) return 'Upcoming';
