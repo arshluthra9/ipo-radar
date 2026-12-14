@@ -622,6 +622,12 @@ export default function AdminPage() {
             >
               Data Quality Review →
             </Link>
+            <Link
+              href="/admin/field-review"
+              className={buttonClass}
+            >
+              Field Completeness →
+            </Link>
             <button onClick={loadData} className={secondaryButton}>
               Refresh data
             </button>
