@@ -90,6 +90,7 @@ export default function IPOPage() {
   const [company, setCompany] = useState('');
   const [searchResults, setSearchResults] = useState<IPO[]>([]);
   const [searching, setSearching] = useState(false);
+  const [copyMessage, setCopyMessage] = useState('');
 
   useEffect(() => {
     if (!slug) return;
@@ -174,6 +175,15 @@ export default function IPOPage() {
     loadIPO();
   }, [slug]);
 
+  async function copyProfileLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopyMessage('Profile link copied.');
+    } catch {
+      setCopyMessage('Could not copy the link in this browser.');
+    }
+  }
+
   async function handleSearch() {
     const term = company.trim();
 
@@ -245,7 +255,7 @@ export default function IPOPage() {
           </p>
 
           {ipo && (
-            <div className="mt-5 flex flex-wrap gap-3 text-xs">
+            <div className="mt-5 flex flex-wrap items-center gap-3 text-xs">
               {ipo.symbol && (
                 <span className="border border-[#deded4] px-3 py-2">
                   {ipo.symbol}
@@ -257,6 +267,10 @@ export default function IPOPage() {
               <span className="bg-[#e8eee7] px-3 py-2 font-semibold capitalize text-[#28734d]">
                 {ipo.status || 'Status unavailable'}
               </span>
+              <button type="button" onClick={() => void copyProfileLink()} className="border border-[#deded4] px-3 py-2 font-semibold text-[#28734d] hover:border-[#28734d]">
+                Copy profile link
+              </button>
+              {copyMessage && <span role="status" className="text-xs text-[#77796f]">{copyMessage}</span>}
             </div>
           )}
         </div>
