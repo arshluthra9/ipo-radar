@@ -100,6 +100,22 @@ function localDateTime(value?: string | null) {
   return new Date(date.getTime() - offset).toISOString().slice(0, 16);
 }
 
+async function fetchAllRows(table: string, orderColumn: string): Promise<{ data: any[] | null; error: any }> {
+  const client = supabase as any;
+  const rows: any[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await client
+      .from(table)
+      .select('*')
+      .order(orderColumn, { ascending: false })
+      .range(from, from + 999);
+    if (error) return { data: null, error };
+    rows.push(...(data || []));
+    if (!data || data.length < 1000) break;
+  }
+  return { data: rows, error: null };
+}
+
 function formatDate(value?: string | null) {
   if (!value) return '—';
   const date = new Date(value);
@@ -150,10 +166,10 @@ export default function AdminPage() {
     setError('');
 
     const [ipoResult, gmpResult, subscriptionResult, financialResult] = await Promise.all([
-      supabase.from('ipos').select('*').order('created_at', { ascending: false }),
-      supabase.from('ipo_gmp').select('*').order('recorded_at', { ascending: false }),
-      supabase.from('ipo_subscriptions').select('*').order('recorded_at', { ascending: false }),
-      supabase.from('ipo_financials').select('*').order('financial_year', { ascending: false }),
+      fetchAllRows('ipos', 'created_at'),
+      fetchAllRows('ipo_gmp', 'recorded_at'),
+      fetchAllRows('ipo_subscriptions', 'recorded_at'),
+      fetchAllRows('ipo_financials', 'financial_year'),
     ]);
 
     if (ipoResult.error) {
