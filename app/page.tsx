@@ -24,7 +24,7 @@ export default function Home() {
           </h1>
 
           <p className="mt-8 max-w-xl text-lg leading-8 text-[#686b62]">
-            Research IPOs across India and global markets. Understand the
+            Research Indian IPOs. Understand the
             numbers, track the activity and make more informed decisions.
           </p>
 
@@ -44,7 +44,7 @@ export default function Home() {
           </div>
 
           <div className="mt-14 flex flex-wrap gap-x-8 gap-y-3 border-t border-[#deded4] pt-6 text-xs font-medium uppercase tracking-[1.5px] text-[#77796f]">
-            <span>India + Global markets</span>
+            <span>Indian IPO market</span>
             <span>Research first</span>
             <span>Built for every investor</span>
           </div>
@@ -76,7 +76,7 @@ export default function Home() {
           <div className="grid grid-cols-2 border-t border-[#d8d8cc] pt-5">
             <div>
               <p className="text-xs text-[#77796f]">Market coverage</p>
-              <p className="mt-2 text-lg font-semibold">India + Global</p>
+              <p className="mt-2 text-lg font-semibold">India</p>
             </div>
             <div>
               <p className="text-xs text-[#77796f]">Platform status</p>
@@ -159,7 +159,7 @@ export default function Home() {
             [
               '01',
               'Discover',
-              'Find IPO opportunities across Indian and global markets.',
+              'Find IPO opportunities across India's primary market.',
             ],
             [
               '02',
