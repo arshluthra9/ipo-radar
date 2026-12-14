@@ -32,6 +32,7 @@ function formatDate(value: string | null) {
 export default function SubscriptionPage() {
   const [records, setRecords] = useState<SubscriptionRow[]>([]);
   const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('All');
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -93,12 +94,15 @@ export default function SubscriptionPage() {
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
     if (!term) return records;
-    return records.filter((row) =>
-      (row.company_name || '').toLowerCase().includes(term) ||
-      (row.symbol || '').toLowerCase().includes(term) ||
-      row.category.toLowerCase().includes(term)
-    );
-  }, [records, search]);
+    return records.filter((row) => {
+      const matchesCategory = categoryFilter === 'All' || row.category === categoryFilter;
+      const matchesSearch = !term ||
+        (row.company_name || '').toLowerCase().includes(term) ||
+        (row.symbol || '').toLowerCase().includes(term) ||
+        row.category.toLowerCase().includes(term);
+      return matchesCategory && matchesSearch;
+    });
+  }, [records, search, categoryFilter]);
 
   const latestSourceAsOf = useMemo(() => records.reduce<string | null>((latest, row) => {
     const candidate = row.source_as_of || row.recorded_at;
@@ -145,10 +149,18 @@ export default function SubscriptionPage() {
         </section>
 
         <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <label className="w-full sm:max-w-md">
-            <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-[#77796f]">Search IPO or category</span>
-            <input type="search" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} placeholder="Company, symbol or category…" className="w-full border border-[#deded4] bg-white px-4 py-3 text-sm outline-none focus:border-[#28734d]" />
-          </label>
+          <div className="flex w-full flex-col gap-4 sm:max-w-2xl sm:flex-row">
+            <label className="min-w-0 flex-1">
+              <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-[#77796f]">Search IPO or category</span>
+              <input type="search" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} placeholder="Company, symbol or category…" className="w-full border border-[#deded4] bg-white px-4 py-3 text-sm outline-none focus:border-[#28734d]" />
+            </label>
+            <label className="sm:w-48">
+              <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-[#77796f]">Investor category</span>
+              <select value={categoryFilter} onChange={(e) => { setCategoryFilter(e.target.value); setPage(0); }} className="w-full border border-[#deded4] bg-white px-4 py-3 text-sm outline-none focus:border-[#28734d]">
+                {['All', 'QIB', 'NII', 'RII', 'EMP', 'SH', 'PH', 'Total'].map((category) => <option key={category} value={category}>{category === 'All' ? 'All categories' : category}</option>)}
+              </select>
+            </label>
+          </div>
           <p className="text-xs text-[#77796f]">{loading ? 'Loading subscription records…' : `${filtered.length.toLocaleString('en-IN')} matching records`}</p>
         </div>
 
