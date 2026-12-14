@@ -159,7 +159,7 @@ export default function Home() {
             [
               '01',
               'Discover',
-              'Find IPO opportunities across India's primary market.',
+              'Find IPO opportunities in the Indian primary market.',
             ],
             [
               '02',
