@@ -27,7 +27,7 @@ type CronJob = {
   last_message: string | null;
 };
 
-type QualitySnapshot = { missingSymbol: number; missingOpenDate: number; missingCloseDate: number; unknownStatus: number; unusualPriceBand: number; chronologyIssues: number; };
+type QualitySnapshot = { missingSymbol: number; missingOpenDate: number; missingCloseDate: number; preIpoStages: number; missingPriceBand: number; missingIssueSize: number; unusualPriceBand: number; chronologyIssues: number; };
 
 type Snapshot = {
   quality: QualitySnapshot;
@@ -46,7 +46,7 @@ type Snapshot = {
 };
 
 const initial: Snapshot = {
-  quality: { missingSymbol: 0, missingOpenDate: 0, missingCloseDate: 0, unknownStatus: 0, unusualPriceBand: 0, chronologyIssues: 0 },
+  quality: { missingSymbol: 0, missingOpenDate: 0, missingCloseDate: 0, preIpoStages: 0, missingPriceBand: 0, missingIssueSize: 0, unusualPriceBand: 0, chronologyIssues: 0 },
   ipoTotal: 0, ipoVerified: 0, ipoUpdatedAt: null, subscriptionTotal: 0, subscriptionVerified: 0,
   subscriptionAsOf: null, financialTotal: 0, financialVerified: 0,
   financialUpdatedAt: null, gmpTotal: 0, gmpVerified: 0, documents: [],
@@ -103,14 +103,16 @@ export default function AdminControlCentrePage() {
       return;
     }
 
-    const [ipoTotal, ipoVerified, missingSymbol, missingOpenDate, missingCloseDate, unknownStatus, unusualPriceBand, chronologyIssues, subscriptionTotal, subscriptionVerified, latestSubscription,
+    const [ipoTotal, ipoVerified, missingSymbol, missingOpenDate, missingCloseDate, preIpoStages, missingPriceBand, missingIssueSize, unusualPriceBand, chronologyIssues, subscriptionTotal, subscriptionVerified, latestSubscription,
       financialTotal, financialVerified, latestFinancial, latestIpo, gmpTotal, gmpVerified, documentResult, cronHealth] = await Promise.all([
       supabase.from('ipos').select('id', { count: 'exact', head: true }).eq('market', 'India'),
       supabase.from('ipos').select('id', { count: 'exact', head: true }).eq('market', 'India').eq('data_status', 'verified'),
       supabase.from('ipos').select('id', { count: 'exact', head: true }).eq('market', 'India').contains('data_quality_flags', ['missing_symbol']),
       supabase.from('ipos').select('id', { count: 'exact', head: true }).eq('market', 'India').is('open_date', null),
       supabase.from('ipos').select('id', { count: 'exact', head: true }).eq('market', 'India').is('close_date', null),
-      supabase.from('ipos').select('id', { count: 'exact', head: true }).eq('market', 'India').contains('data_quality_flags', ['unknown_status']),
+      supabase.from('ipos').select('id', { count: 'exact', head: true }).eq('market', 'India').in('source_stage', ['drhp_filed', 'announced', 'sebi_observations', 'rhp_filed']),
+      supabase.from('ipos').select('id', { count: 'exact', head: true }).eq('market', 'India').is('price_band', null),
+      supabase.from('ipos').select('id', { count: 'exact', head: true }).eq('market', 'India').is('issue_size', null),
       supabase.from('ipos').select('id', { count: 'exact', head: true }).eq('market', 'India').contains('data_quality_flags', ['nonstandard_price_band_format']),
       supabase.from('ipos').select('id', { count: 'exact', head: true }).eq('market', 'India').contains('data_quality_flags', ['listing_date_before_close_date']),
       supabase.from('ipo_subscriptions').select('id', { count: 'exact', head: true }),
@@ -128,13 +130,13 @@ export default function AdminControlCentrePage() {
       supabase.rpc('admin_cron_health'),
     ]);
 
-    const failed = [ipoTotal, ipoVerified, missingSymbol, missingOpenDate, missingCloseDate, unknownStatus, unusualPriceBand, chronologyIssues, subscriptionTotal, subscriptionVerified, latestSubscription,
+    const failed = [ipoTotal, ipoVerified, missingSymbol, missingOpenDate, missingCloseDate, preIpoStages, missingPriceBand, missingIssueSize, unusualPriceBand, chronologyIssues, subscriptionTotal, subscriptionVerified, latestSubscription,
       financialTotal, financialVerified, latestFinancial, latestIpo, gmpTotal, gmpVerified, documentResult, cronHealth].some((item: any) => item.error);
     if (failed) {
       setError('Some admin metrics could not be loaded. Check your admin access and database connection, then refresh.');
     } else {
       setSnapshot({
-        quality: { missingSymbol: missingSymbol.count || 0, missingOpenDate: missingOpenDate.count || 0, missingCloseDate: missingCloseDate.count || 0, unknownStatus: unknownStatus.count || 0, unusualPriceBand: unusualPriceBand.count || 0, chronologyIssues: chronologyIssues.count || 0 },
+        quality: { missingSymbol: missingSymbol.count || 0, missingOpenDate: missingOpenDate.count || 0, missingCloseDate: missingCloseDate.count || 0, preIpoStages: preIpoStages.count || 0, missingPriceBand: missingPriceBand.count || 0, missingIssueSize: missingIssueSize.count || 0, unusualPriceBand: unusualPriceBand.count || 0, chronologyIssues: chronologyIssues.count || 0 },
         ipoTotal: ipoTotal.count || 0, ipoVerified: ipoVerified.count || 0,
         ipoUpdatedAt: latestIpo.data?.updated_at || null,
         subscriptionTotal: subscriptionTotal.count || 0, subscriptionVerified: subscriptionVerified.count || 0,
@@ -202,9 +204,11 @@ export default function AdminControlCentrePage() {
             <Metric title="Missing symbols" value={loading ? '—' : snapshot.quality.missingSymbol.toLocaleString('en-IN')} detail="Imported IPO records with a missing-symbol quality flag." tone={snapshot.quality.missingSymbol ? 'warn' : 'good'} />
             <Metric title="Missing opening dates" value={loading ? '—' : snapshot.quality.missingOpenDate.toLocaleString('en-IN')} detail="IPO records without an opening date." tone={snapshot.quality.missingOpenDate ? 'warn' : 'good'} />
             <Metric title="Missing closing dates" value={loading ? '—' : snapshot.quality.missingCloseDate.toLocaleString('en-IN')} detail="IPO records without a closing date." tone={snapshot.quality.missingCloseDate ? 'warn' : 'good'} />
-            <Metric title="Unknown status" value={loading ? '—' : snapshot.quality.unknownStatus.toLocaleString('en-IN')} detail="Records whose source status could not be mapped confidently." tone={snapshot.quality.unknownStatus ? 'warn' : 'good'} />
+            <Metric title="Pre-IPO filing stages" value={loading ? '—' : snapshot.quality.preIpoStages.toLocaleString('en-IN')} detail="DRHP filed, announced, SEBI observations or RHP filed; issue dates may not yet be confirmed." tone={snapshot.quality.preIpoStages ? 'neutral' : 'good'} />
+            <Metric title="Missing issue size" value={loading ? '—' : snapshot.quality.missingIssueSize.toLocaleString('en-IN')} detail="Records where the source feed did not provide an issue size." tone={snapshot.quality.missingIssueSize ? 'warn' : 'good'} />
+            <Metric title="Missing price band" value={loading ? '—' : snapshot.quality.missingPriceBand.toLocaleString('en-IN')} detail="Records where the source feed did not provide a price band." tone={snapshot.quality.missingPriceBand ? 'warn' : 'good'} />
             <Metric title="Non-standard price bands" value={loading ? '—' : snapshot.quality.unusualPriceBand.toLocaleString('en-IN')} detail="Price-band text needs normalization or manual interpretation." tone={snapshot.quality.unusualPriceBand ? 'warn' : 'good'} />
-            <Metric title="Date-order conflicts" value={loading ? '—' : snapshot.quality.chronologyIssues.toLocaleString('en-IN')} detail="Listing date precedes the recorded issue closing date; verify against filings." tone={snapshot.quality.chronologyIssues ? 'bad' : 'good'} />
+            <Metric title="Possible FPO / date conflicts" value={loading ? '—' : snapshot.quality.chronologyIssues.toLocaleString('en-IN')} detail="The source listing date predates the issue window. This may be a follow-on offer or a date mismatch; review before treating it as an IPO listing event." tone={snapshot.quality.chronologyIssues ? 'warn' : 'good'} />
           </div>
           <p className="mt-3 text-xs leading-5 text-[#77796f]">These are review flags, not confirmed errors. Historical IPO records can legitimately have incomplete exchange symbols or non-standard price descriptions. No source values are automatically corrected or deleted.</p>
         </section>
