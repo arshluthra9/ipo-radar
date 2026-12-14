@@ -49,7 +49,7 @@ type IPO = {
 export default function ExplorerPage() {
   const [ipos, setIpos] = useState<IPO[]>([]);
   const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('All IPOs');
+  const [category, setCategory] = useState('Current & upcoming');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -114,7 +114,7 @@ export default function ExplorerPage() {
       const isOngoing = status === 'open' || status === 'ongoing';
 
       const matchesCategory =
-        category === 'All IPOs' ||
+        category === 'Current & upcoming' ||
         (category === 'Upcoming' && isUpcoming) ||
         (category === 'Ongoing' && isOngoing) ||
         (category === 'Closed' && status === 'closed') ||
@@ -191,7 +191,7 @@ export default function ExplorerPage() {
                 Listing stage
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
-                {['All IPOs', 'Upcoming', 'Ongoing', 'Closed', 'Listed'].map((item) => (
+                {['Current & upcoming', 'Upcoming', 'Ongoing', 'Closed', 'Listed'].map((item) => (
                   <button
                     key={item}
                     type="button"
@@ -206,8 +206,8 @@ export default function ExplorerPage() {
                     {item}
                   </button>
                 ))}
-                {(search || category !== 'All IPOs') && (
-                  <button type="button" onClick={() => { setSearch(''); setCategory('All IPOs'); }} className="px-4 py-3 text-xs font-bold text-[#28734d] underline">
+                {(search || category !== 'Current & upcoming') && (
+                  <button type="button" onClick={() => { setSearch(''); setCategory('Current & upcoming'); }} className="px-4 py-3 text-xs font-bold text-[#28734d] underline">
                     Reset filters
                   </button>
                 )}
@@ -270,7 +270,7 @@ export default function ExplorerPage() {
                   type="button"
                   onClick={() => {
                     setSearch('');
-                    setCategory('All IPOs');
+                    setCategory('Current & upcoming');
                   }}
                   className="mt-5 text-xs font-bold text-[#28734d] hover:underline"
                 >
