@@ -1,223 +1,161 @@
-
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { supabase } from '@/lib/supabase';
 
-const categories = [
-  'All News',
-  'India IPOs',
-  'Market Updates',
-  'Analysis',
-];
+type IPO = {
+  id: string;
+  company_name: string;
+  slug: string | null;
+  symbol: string | null;
+  status: string | null;
+  open_date: string | null;
+  close_date: string | null;
+  listing_date: string | null;
+  price_band: string | null;
+  issue_size: number | null;
+  data_status: string | null;
+};
 
-const newsSections = [
-  {
-    category: 'India IPOs',
-    title: 'Upcoming Indian IPOs',
-    description:
-      'Follow companies preparing to enter the Indian primary market.',
-  },
-  {
-    category: 'Market Updates',
-    title: 'Subscription & Listing Updates',
-    description:
-      'Keep track of important subscription and listing developments.',
-  },
-  {
-    category: 'Analysis',
-    title: 'IPO Research & Insights',
-    description:
-      'Understand valuation, business models, risks and market sentiment.',
-  },
-];
+const categories = ['All IPOs', 'Upcoming', 'Ongoing', 'Listed'];
+
+function dateLabel(value: string | null) {
+  if (!value) return 'Dates not available';
+  return new Date(value + 'T00:00:00').toLocaleDateString('en-IN', {
+    day: 'numeric', month: 'short', year: 'numeric',
+  });
+}
+
+function stage(ipo: IPO) {
+  const today = new Date().toISOString().slice(0, 10);
+  if (ipo.status === 'listed') return 'Listed';
+  if (ipo.status === 'open' || ipo.status === 'ongoing') return 'Ongoing';
+  if (ipo.open_date && ipo.open_date > today) return 'Upcoming';
+  if (ipo.status === 'closed') return 'Closed';
+  return 'Status unavailable';
+}
 
 export default function NewsPage() {
-  const [activeCategory, setActiveCategory] = useState('All News');
+  const [category, setCategory] = useState('All IPOs');
   const [search, setSearch] = useState('');
+  const [ipos, setIpos] = useState<IPO[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  const filteredSections = newsSections.filter((item) => {
-    const matchesCategory =
-      activeCategory === 'All News' || item.category === activeCategory;
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      setLoading(true);
+      setError('');
+      const { data, error: queryError } = await supabase
+        .from('ipos')
+        .select('id, company_name, slug, symbol, status, open_date, close_date, listing_date, price_band, issue_size, data_status')
+        .eq('market', 'India')
+        .order('open_date', { ascending: false, nullsFirst: false })
+        .limit(100);
+      if (cancelled) return;
+      if (queryError) {
+        setError('IPO activity could not be loaded right now.');
+        setIpos([]);
+      } else {
+        setIpos((data || []) as IPO[]);
+      }
+      setLoading(false);
+    }
+    load();
+    return () => { cancelled = true; };
+  }, []);
 
-    const query = search.trim().toLowerCase();
-
-    const matchesSearch =
-      item.title.toLowerCase().includes(query) ||
-      item.description.toLowerCase().includes(query) ||
-      item.category.toLowerCase().includes(query);
-
+  const filtered = useMemo(() => ipos.filter((ipo) => {
+    const currentStage = stage(ipo);
+    const matchesCategory = category === 'All IPOs' || currentStage === category;
+    const term = search.trim().toLowerCase();
+    const matchesSearch = !term || ipo.company_name.toLowerCase().includes(term) || (ipo.symbol || '').toLowerCase().includes(term);
     return matchesCategory && matchesSearch;
-  });
-
-  function resetFilters() {
-    setActiveCategory('All News');
-    setSearch('');
-  }
+  }), [ipos, category, search]);
 
   return (
     <main className="min-h-screen bg-[#f7f6f1] px-6 py-12 text-[#20251f]">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-10 border-b border-[#deded4] pb-8">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[3px] text-[#28734d]">
-            Market intelligence
-          </p>
-
-          <h1 className="text-4xl font-black tracking-tight md:text-5xl">
-            IPO News & Insights
-          </h1>
-
+        <header className="mb-10 border-b border-[#deded4] pb-8">
+          <p className="mb-3 text-xs font-bold uppercase tracking-[3px] text-[#28734d]">Indian primary market</p>
+          <h1 className="text-4xl font-black tracking-tight md:text-5xl">IPO Activity & Insights</h1>
           <p className="mt-3 max-w-2xl text-[#686b62]">
-            Follow primary market developments, company announcements, listing
-            updates and research across the Indian primary market.
+            Explore Indian IPO records from our database. This page shows IPO activity, not a live newswire.
           </p>
-        </div>
+        </header>
 
-        <section className="mb-10 border border-[#deded4] bg-white p-6">
-          <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
-            News desk
+        <section className="mb-9 border border-[#deded4] bg-white p-6 sm:p-8">
+          <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">Editorial standard</p>
+          <h2 className="mt-3 text-2xl font-bold">Facts first. Sources clearly labelled.</h2>
+          <p className="mt-3 max-w-3xl text-sm leading-7 text-[#686b62]">
+            IPO dates, issue details and financial information can be incomplete or unverified.
+            We show source status where available and do not invent headlines, GMP figures or listing predictions.
           </p>
-
-          <h2 className="mt-3 text-3xl font-bold">
-            Understand what moves the IPO market.
-          </h2>
-
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-[#686b62]">
-            IPO RADAR will bring together verified market developments and
-            useful research so investors can look beyond headlines.
-          </p>
-
-          <div className="mt-6 flex flex-wrap gap-3">
-            <span className="border border-[#deded4] px-3 py-2 text-xs font-semibold">
-              INDIA
-            </span>
-<span className="border border-[#deded4] px-3 py-2 text-xs font-semibold">
-              RESEARCH
-            </span>
-          </div>
         </section>
 
         <div className="mb-6 flex flex-col justify-between gap-5 md:flex-row md:items-center">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
-              Explore coverage
-            </p>
-            <h2 className="mt-2 text-2xl font-bold">Latest coverage</h2>
+            <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">Database coverage</p>
+            <h2 className="mt-2 text-2xl font-bold">Indian IPO activity</h2>
           </div>
-
-          <div className="relative w-full md:max-w-xs">
-            <label htmlFor="news-search" className="sr-only">
-              Search news topics
-            </label>
-
-            <input
-              id="news-search"
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search news topics..."
-              className="w-full border border-[#deded4] bg-white px-4 py-3 pr-16 text-sm outline-none focus:border-[#28734d]"
-            />
-
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#28734d] hover:underline"
-                aria-label="Clear search"
-              >
-                Clear
-              </button>
-            )}
-          </div>
+          <label className="w-full md:max-w-xs">
+            <span className="sr-only">Search IPOs</span>
+            <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search company or symbol…" className="w-full border border-[#deded4] bg-white px-4 py-3 text-sm outline-none focus:border-[#28734d]" />
+          </label>
         </div>
 
-        <div className="mb-8 flex flex-wrap gap-2" aria-label="News categories">
-          {categories.map((category) => (
-            <button
-              key={category}
-              type="button"
-              onClick={() => setActiveCategory(category)}
-              aria-pressed={activeCategory === category}
-              className={`border px-4 py-2 text-sm font-semibold transition ${
-                activeCategory === category
-                  ? 'border-[#28734d] bg-[#28734d] text-white'
-                  : 'border-[#deded4] bg-white text-[#686b62] hover:border-[#28734d] hover:text-[#28734d]'
-              }`}
-            >
-              {category}
+        <div className="mb-7 flex flex-wrap gap-2" aria-label="IPO stage filters">
+          {categories.map((item) => (
+            <button key={item} type="button" onClick={() => setCategory(item)} aria-pressed={category === item} className={`border px-4 py-2 text-sm font-semibold transition ${category === item ? 'border-[#28734d] bg-[#28734d] text-white' : 'border-[#deded4] bg-white text-[#686b62] hover:border-[#28734d]'}`}>
+              {item}
             </button>
           ))}
         </div>
 
         <p className="mb-4 text-xs text-[#77796f]" aria-live="polite">
-          Showing {filteredSections.length} of {newsSections.length} coverage
-          categories
+          {loading ? 'Loading IPO records…' : error || `Showing ${filtered.length} of ${ipos.length} loaded records`}
         </p>
 
-        <div className="grid gap-4 md:grid-cols-2">
-          {filteredSections.map((item) => (
-            <article
-              key={item.category}
-              className="border border-[#deded4] bg-white p-7 transition hover:border-[#28734d]"
-            >
-              <div className="mb-5 flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
-                  {item.category}
-                </span>
-                <span aria-hidden="true" className="text-xl text-[#28734d]">
-                  ↗
-                </span>
-              </div>
-
-              <h3 className="text-2xl font-bold">{item.title}</h3>
-
-              <p className="mt-3 text-sm leading-7 text-[#686b62]">
-                {item.description}
-              </p>
-
-              <div className="mt-7 border-t border-[#eeeDE5] pt-4">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#999a91]">
-                  News feed coming soon
-                </span>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        {filteredSections.length === 0 && (
+        {loading ? (
+          <div className="border-y border-[#deded4] py-16 text-center text-sm text-[#77796f]">Loading Indian IPO records…</div>
+        ) : error ? (
+          <div className="border border-[#deded4] bg-white p-10 text-center text-sm text-red-700">{error}</div>
+        ) : filtered.length ? (
+          <div className="grid gap-4 md:grid-cols-2">
+            {filtered.map((ipo) => (
+              <Link key={ipo.id} href={`/ipo/${encodeURIComponent(ipo.slug || ipo.id)}`} className="border border-[#deded4] bg-white p-6 transition hover:border-[#28734d]">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <h3 className="text-lg font-bold">{ipo.company_name}</h3>
+                    {ipo.symbol && <p className="mt-1 text-xs text-[#77796f]">{ipo.symbol}</p>}
+                  </div>
+                  <span className="shrink-0 border border-[#deded4] px-2 py-1 text-[10px] font-bold uppercase tracking-wide">{stage(ipo)}</span>
+                </div>
+                <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[#eeeDE5] pt-4 text-sm">
+                  <div><p className="text-[10px] font-bold uppercase tracking-wider text-[#999a91]">Issue period</p><p className="mt-1">{dateLabel(ipo.open_date)}{ipo.close_date ? ` – ${dateLabel(ipo.close_date)}` : ''}</p></div>
+                  <div><p className="text-[10px] font-bold uppercase tracking-wider text-[#999a91]">Price band</p><p className="mt-1">{ipo.price_band || 'Not available'}</p></div>
+                </div>
+                {ipo.data_status === 'unverified' && <p className="mt-4 text-[10px] font-bold uppercase tracking-wide text-[#a16b36]">Source data unverified</p>}
+                <p className="mt-5 text-xs font-semibold text-[#28734d]">View IPO details ↗</p>
+              </Link>
+            ))}
+          </div>
+        ) : (
           <div className="border border-dashed border-[#c9c9bd] bg-white p-12 text-center">
-            <p className="font-bold">No matching topics found.</p>
-
-            <p className="mt-2 text-sm text-[#686b62]">
-              Try another search or category.
-            </p>
-
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="mt-5 bg-[#28734d] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#205d3e]"
-            >
-              Reset filters
-            </button>
+            <p className="font-bold">No matching IPO records found.</p>
+            <p className="mt-2 text-sm text-[#686b62]">Try another stage or search term.</p>
           </div>
         )}
 
         <section className="mt-12 border-t border-[#deded4] pt-8">
-          <h2 className="text-xl font-bold">Our editorial standard</h2>
-
+          <h2 className="text-xl font-bold">About the data</h2>
           <p className="mt-3 max-w-3xl text-sm leading-7 text-[#686b62]">
-            News and market information will be attributed to identifiable
-            sources. Rumours, unofficial GMP figures and confirmed exchange
-            announcements will be clearly distinguished. No fabricated
-            headlines or market figures.
+            This page is a database-backed IPO activity view, not a real-time news service.
+            Dates and figures should be checked against exchange and regulator filings before making decisions.
           </p>
         </section>
-
-        <p className="mt-8 text-xs leading-6 text-[#77796f]">
-          News feeds and verified source integrations have not been connected
-          yet. This page currently displays the planned coverage categories,
-          not live news.
-        </p>
       </div>
     </main>
   );
