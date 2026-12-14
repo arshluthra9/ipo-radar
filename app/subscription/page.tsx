@@ -60,7 +60,7 @@ export default function SubscriptionPage() {
         if (!data || data.length < 1000) break;
       }
 
-      const ids = [...new Set(allRows.map((row) => row.ipo_id).filter((id): id is string => !!id))];
+      const ids = Array.from(new Set(allRows.map((row) => row.ipo_id).filter((id): id is string => !!id)));
       const companies: { id: string; company_name: string; slug: string | null; symbol: string | null }[] = [];
       for (let start = 0; start < ids.length; start += 400) {
         const { data, error: ipoError } = await supabase
