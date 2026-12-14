@@ -58,6 +58,12 @@ export default function Footer() {
             through official sources before investing.
           </p>
 
+          <p className="mt-4 text-xs leading-5 text-[#77796f]">
+            IPO master data includes secondary-source records from{' '}
+            <a href="https://ipos.markets/data" target="_blank" rel="noopener noreferrer" className="underline hover:text-[#28734d]">ipos.markets</a>.
+            Some records and figures remain unverified; check the source labels and official filings.
+          </p>
+
           <div className="mt-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <p className="text-xs text-[#77796f]">
               © {new Date().getFullYear()} IPO RADAR. All rights reserved.
