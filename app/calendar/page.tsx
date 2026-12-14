@@ -80,6 +80,8 @@ export default function CalendarPage() {
       query = query.in('status', ['open', 'ongoing']);
     } else if (status === 'Listed') {
       query = query.eq('status', 'listed');
+    } else if (status === 'Closed') {
+      query = query.eq('status', 'closed');
     }
 
     const term = search.trim().replace(/[,%()]/g, ' ');
@@ -132,7 +134,7 @@ export default function CalendarPage() {
           <div>
             <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">IPO status</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                {['All', 'Upcoming', 'Ongoing', 'Listed'].map(item => (
+                {['All', 'Upcoming', 'Ongoing', 'Closed', 'Listed'].map(item => (
                   <button key={item} onClick={() => changeFilter(() => setStatus(item))} className={`border px-4 py-3 text-xs font-semibold ${status === item ? 'border-[#20251f] bg-[#20251f] text-white' : 'border-[#d2d2c7] text-[#686b62] hover:border-[#20251f]'}`}>{item}</button>
                 ))}
               </div>
