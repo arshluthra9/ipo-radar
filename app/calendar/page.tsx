@@ -40,7 +40,6 @@ function displayStatus(ipo: IPO) {
 }
 
 export default function CalendarPage() {
-  const [market, setMarket] = useState('India');
   const [status, setStatus] = useState('All');
   const [search, setSearch] = useState('');
   const [ipos, setIpos] = useState<IPO[]>([]);
@@ -62,8 +61,7 @@ export default function CalendarPage() {
       .order('open_date', { ascending: false, nullsFirst: false })
       .range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
 
-    if (market === 'India') query = query.eq('market', 'India');
-    if (market === 'Global') query = query.neq('market', 'India');
+    query = query.eq('market', 'India');
 
     if (status === 'Upcoming') {
       query = query.gt('open_date', new Date().toISOString().slice(0, 10)).neq('status', 'listed');
@@ -86,7 +84,7 @@ export default function CalendarPage() {
       setTotal(count || 0);
     }
     setLoading(false);
-  }, [market, status, search, page]);
+  }, [status, search, page]);
 
   useEffect(() => {
     loadIPOs();
@@ -120,24 +118,13 @@ export default function CalendarPage() {
         </div>
 
         <div className="mt-12 border-y border-[#deded4] py-7">
-          <div className="grid gap-7 md:grid-cols-2">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">Market</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {['India', 'Global'].map(item => (
-                  <button key={item} onClick={() => changeFilter(() => setMarket(item))} className={`border px-5 py-3 text-sm font-semibold ${market === item ? 'border-[#28734d] bg-[#28734d] text-white' : 'border-[#d2d2c7] hover:border-[#28734d]'}`}>{item}</button>
-                ))}
-              </div>
-              {market === 'Global' && <p className="mt-2 text-xs text-[#77796f]">Global results depend on records tagged outside India in the current database.</p>}
-            </div>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">IPO status</p>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">IPO status</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {['All', 'Upcoming', 'Ongoing', 'Listed'].map(item => (
                   <button key={item} onClick={() => changeFilter(() => setStatus(item))} className={`border px-4 py-3 text-xs font-semibold ${status === item ? 'border-[#20251f] bg-[#20251f] text-white' : 'border-[#d2d2c7] text-[#686b62] hover:border-[#20251f]'}`}>{item}</button>
                 ))}
               </div>
-            </div>
           </div>
           <div className="mt-7">
             <label htmlFor="calendar-search" className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">Search companies</label>
@@ -148,7 +135,7 @@ export default function CalendarPage() {
         <div className="mt-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#28734d]">{market} market</p>
+              <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#28734d]">Indian market</p>
               <h2 className="mt-2 text-2xl font-semibold">{status === 'All' ? 'All IPO activity' : status + ' IPOs'}</h2>
             </div>
             <span className="text-xs text-[#77796f]">{loading ? 'Loading records…' : `Showing ${ipos.length ? page * PAGE_SIZE + 1 : 0}–${page * PAGE_SIZE + ipos.length} of ${total.toLocaleString('en-IN')}`}</span>
