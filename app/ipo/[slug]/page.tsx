@@ -186,7 +186,8 @@ export default function IPOPage() {
       .select(
         'id, company_name, slug, symbol, market, exchange, ipo_type, status, price_band, issue_size, lot_size, open_date, close_date, allotment_date, listing_date, description'
       )
-      .ilike('company_name', `%${term}%`)
+      .eq('market', 'India')
+      .or(`company_name.ilike.%${term.replace(/[,%()]/g, ' ')}%,symbol.ilike.%${term.replace(/[,%()]/g, ' ')}%`)
       .limit(10);
 
     if (searchError) {
@@ -285,7 +286,7 @@ export default function IPOPage() {
               onKeyDown={(e) => {
                 if (e.key === 'Enter') handleSearch();
               }}
-              placeholder="Enter company or IPO name..."
+              placeholder="Enter company name or symbol..."
               className="min-w-0 flex-1 border border-[#deded4] bg-[#f7f6f1] px-4 py-3 outline-none focus:border-[#28734d]"
             />
 
