@@ -185,6 +185,11 @@ export default function ExplorerPage() {
                     {item}
                   </button>
                 ))}
+                {(search || category !== 'All IPOs') && (
+                  <button type="button" onClick={() => { setSearch(''); setCategory('All IPOs'); }} className="px-4 py-3 text-xs font-bold text-[#28734d] underline">
+                    Reset filters
+                  </button>
+                )}
               </div>
             </div>
           </div>
