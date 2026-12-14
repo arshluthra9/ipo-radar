@@ -169,6 +169,7 @@ export default function AdminControlCentrePage() {
               ['IPO master refresh', 'Daily · 08:10 IST', 'Refreshes the India IPO master source.'],
               ['Subscription refresh', 'Every 2 min · 08:30–15:28 IST', 'Runs during the configured daytime window.'],
               ['Financial PDF worker', 'Every 2 min · 24 hours', 'Resumes saved document-scan checkpoints.'],
+              ['Financial parser retry', 'Every 15 min · 24 hours', 'Retries parser work when candidate text is ready.'],
             ].map(([name, schedule, detail]) => (
               <article key={name} className="border border-[#deded4] bg-white p-5">
                 <p className="text-sm font-bold">{name}</p>
