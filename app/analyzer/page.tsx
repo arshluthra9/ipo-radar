@@ -41,8 +41,10 @@ export default function AnalyzerPage() {
 
   function selectIPORecord(ipo: (typeof matches)[number]) {
     setCompany(ipo.company_name);
-    if (ipo.issue_price != null) setIssuePrice(String(ipo.issue_price));
-    if (ipo.lot_size != null) setLotSize(String(ipo.lot_size));
+    setIssuePrice(ipo.issue_price != null ? String(ipo.issue_price) : '');
+    setLotSize(ipo.lot_size != null ? String(ipo.lot_size) : '');
+    setFaceValue('');
+    setGmp('');
     setLookupMessage(
       ipo.issue_price == null || ipo.lot_size == null
         ? 'IPO selected. Some issue details are missing in the database; fill those fields manually.'
