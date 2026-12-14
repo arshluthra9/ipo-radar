@@ -1,10 +1,51 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { supabase } from '@/lib/supabase';
+
+type HomeIPO = { id: string; company_name: string; slug: string | null; symbol: string | null; status: string | null; open_date: string | null; close_date: string | null; price_band: string | null; issue_size: number | null; data_status: string | null };
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState('Upcoming');
+  const [ipos, setIpos] = useState<HomeIPO[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [feedError, setFeedError] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadIPOs() {
+      setLoading(true);
+      setFeedError('');
+      let query = supabase
+        .from('ipos')
+        .select('id, company_name, slug, symbol, status, open_date, close_date, price_band, issue_size, data_status', { count: 'exact' })
+        .eq('market', 'India')
+        .order('open_date', { ascending: false, nullsFirst: false })
+        .limit(4);
+
+      const today = new Date().toISOString().slice(0, 10);
+      if (activeTab === 'Upcoming') query = query.gt('open_date', today).neq('status', 'listed');
+      else if (activeTab === 'Ongoing') query = query.in('status', ['open', 'ongoing']);
+      else query = query.eq('status', 'listed');
+
+      const { data, error, count } = await query;
+      if (!cancelled) {
+        if (error) {
+          setFeedError('IPO records could not be loaded right now.');
+          setIpos([]);
+          setTotal(0);
+        } else {
+          setIpos((data || []) as HomeIPO[]);
+          setTotal(count || 0);
+        }
+        setLoading(false);
+      }
+    }
+    loadIPOs();
+    return () => { cancelled = true; };
+  }, [activeTab]);
 
   return (
     <main className="min-h-screen bg-[#f7f6f1] text-[#20251f]">
@@ -95,53 +136,45 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-6 py-16">
           <div className="flex flex-wrap items-end justify-between gap-5">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
-                Market watch
-              </p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-                IPO activity
-              </h2>
-              <p className="mt-3 text-sm text-[#77796f]">
-                A research workspace for upcoming and recently listed IPOs.
-              </p>
+              <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">Market watch</p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">IPO activity</h2>
+              <p className="mt-3 text-sm text-[#77796f]">Records from the India IPO database. Source data may require verification.</p>
             </div>
-
             <div className="flex gap-2">
               {['Upcoming', 'Ongoing', 'Listed'].map((tab) => (
-                <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
-                  className={`border px-4 py-2 text-xs font-semibold transition ${
-                    activeTab === tab
-                      ? 'border-[#28734d] bg-[#28734d] text-white'
-                      : 'border-[#d0d0c5] text-[#686b62] hover:border-[#28734d]'
-                  }`}
-                >
-                  {tab}
-                </button>
+                <button key={tab} onClick={() => setActiveTab(tab)} className={`border px-4 py-2 text-xs font-semibold transition ${
+                  activeTab === tab ? 'border-[#28734d] bg-[#28734d] text-white' : 'border-[#d0d0c5] text-[#686b62] hover:border-[#28734d]'
+                }`}>{tab}</button>
               ))}
             </div>
           </div>
-
           <div className="mt-9 border-y border-[#d4d4c9]">
             <div className="grid grid-cols-3 gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.5px] text-[#77796f] sm:grid-cols-4">
-              <span>Company</span>
-              <span>Market</span>
-              <span className="hidden sm:block">Issue details</span>
-              <span>Status</span>
+              <span>Company</span><span>Issue dates</span><span className="hidden sm:block">Price band</span><span>Status</span>
             </div>
-            <div className="border-t border-[#d4d4c9] py-12 text-center">
-              <p className="text-lg font-semibold">
-                Your IPO feed starts here.
-              </p>
-              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#77796f]">
-                IPO data will appear here once verified data sources are
-                connected. No invented listings or market figures.
-              </p>
-              <span className="mt-5 inline-block border border-[#d4d4c9] px-4 py-2 text-[10px] font-bold uppercase tracking-[1.5px] text-[#77796f]">
-                {activeTab} · Awaiting data connection
-              </span>
-            </div>
+            {loading ? (
+              <div className="border-t border-[#d4d4c9] py-12 text-center text-sm text-[#77796f]">Loading IPO records…</div>
+            ) : feedError ? (
+              <div className="border-t border-[#d4d4c9] py-12 text-center text-sm text-[#9b3d32]">{feedError}</div>
+            ) : ipos.length ? (
+              ipos.map((ipo) => (
+                <a key={ipo.id} href={`/ipo/${encodeURIComponent(ipo.slug || ipo.id)}`} className="grid grid-cols-3 gap-4 border-t border-[#d4d4c9] py-5 transition hover:bg-[#e8e7df] sm:grid-cols-4">
+                  <div><p className="text-sm font-semibold">{ipo.company_name}</p>{ipo.symbol && <p className="mt-1 text-xs text-[#77796f]">{ipo.symbol}</p>}</div>
+                  <span className="text-xs text-[#686b62]">{ipo.open_date || '—'} – {ipo.close_date || '—'}</span>
+                  <span className="hidden text-sm text-[#686b62] sm:block">{ipo.price_band || '—'}</span>
+                  <span className="text-xs font-medium">{activeTab}{ipo.data_status === 'unverified' && <span className="mt-1 block text-[9px] uppercase tracking-wide text-[#a16b36]">Unverified source</span>}</span>
+                </a>
+              ))
+            ) : (
+              <div className="border-t border-[#d4d4c9] py-12 text-center">
+                <p className="text-lg font-semibold">No {activeTab.toLowerCase()} IPO records found.</p>
+                <p className="mt-2 text-sm text-[#77796f]">Try the full IPO calendar to explore the database.</p>
+              </div>
+            )}
+          </div>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+            <p className="text-xs text-[#77796f]">{loading ? 'Loading…' : `${total.toLocaleString('en-IN')} ${activeTab.toLowerCase()} records in the database`}</p>
+            <a href="/calendar" className="text-xs font-semibold text-[#28734d] hover:underline">View full IPO calendar ↗</a>
           </div>
         </div>
       </section>
