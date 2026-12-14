@@ -100,6 +100,15 @@ export default function SubscriptionPage() {
     );
   }, [records, search]);
 
+  const latestSourceAsOf = useMemo(() => records.reduce<string | null>((latest, row) => {
+    const candidate = row.source_as_of || row.recorded_at;
+    if (!candidate) return latest;
+    if (!latest || new Date(candidate).getTime() > new Date(latest).getTime()) return candidate;
+    return latest;
+  }, null), [records]);
+  const latestTimestamp = latestSourceAsOf ? new Date(latestSourceAsOf).getTime() : NaN;
+  const sourceIsStale = Number.isFinite(latestTimestamp) && Date.now() - latestTimestamp > 48 * 60 * 60 * 1000;
+
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const visible = filtered.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
 
@@ -124,6 +133,9 @@ export default function SubscriptionPage() {
             <div className="text-right">
               <p className="text-2xl font-bold">{loading ? '—' : records.length.toLocaleString('en-IN')}</p>
               <p className="text-xs text-[#77796f]">Stored category snapshots</p>
+              <p className="mt-3 text-[10px] font-bold uppercase tracking-wide text-[#77796f]">Latest source update</p>
+              <p className="mt-1 text-xs font-semibold">{loading ? 'Checking…' : latestSourceAsOf ? formatDate(latestSourceAsOf) : 'Not recorded'}</p>
+              {!loading && sourceIsStale && <p className="mt-1 text-[10px] font-bold uppercase tracking-wide text-[#a16b36]">Older than 48 hours · may be stale</p>}
             </div>
           </div>
           <div className="mt-5 border-l-2 border-[#a16b36] bg-[#fbf7ed] p-4">
