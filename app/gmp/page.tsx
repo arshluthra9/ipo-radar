@@ -1,11 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
-
 export default function GMPPage() {
-  const [market, setMarket] = useState('India');
-
   return (
     <main className="min-h-screen bg-[#f7f6f1] text-[#20251f]">
       <section className="mx-auto max-w-7xl px-6 py-14 sm:py-20">
