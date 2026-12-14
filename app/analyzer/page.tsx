@@ -61,15 +61,13 @@ export default function AnalyzerPage() {
   const valid =
     company.trim() !== '' &&
     issuePrice !== '' &&
-    faceValue !== '' &&
     lotSize !== '' &&
     gmp !== '' &&
     Number.isFinite(price) &&
-    Number.isFinite(face) &&
     Number.isFinite(lot) &&
     Number.isFinite(premium) &&
+    (faceValue === '' || (Number.isFinite(face) && face > 0)) &&
     price > 0 &&
-    face > 0 &&
     lot > 0;
 
   const estimatedListing = price + premium;
