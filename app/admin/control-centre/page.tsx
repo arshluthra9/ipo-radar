@@ -18,20 +18,22 @@ type DocumentRow = {
 type Snapshot = {
   ipoTotal: number;
   ipoVerified: number;
+  ipoUpdatedAt: string | null;
   subscriptionTotal: number;
   subscriptionVerified: number;
   subscriptionAsOf: string | null;
   financialTotal: number;
   financialVerified: number;
+  financialUpdatedAt: string | null;
   gmpTotal: number;
   gmpVerified: number;
   documents: DocumentRow[];
 };
 
 const initial: Snapshot = {
-  ipoTotal: 0, ipoVerified: 0, subscriptionTotal: 0, subscriptionVerified: 0,
+  ipoTotal: 0, ipoVerified: 0, ipoUpdatedAt: null, subscriptionTotal: 0, subscriptionVerified: 0,
   subscriptionAsOf: null, financialTotal: 0, financialVerified: 0,
-  gmpTotal: 0, gmpVerified: 0, documents: [],
+  financialUpdatedAt: null, gmpTotal: 0, gmpVerified: 0, documents: [],
 };
 
 function formatDate(value: string | null) {
@@ -85,7 +87,7 @@ export default function AdminControlCentrePage() {
     }
 
     const [ipoTotal, ipoVerified, subscriptionTotal, subscriptionVerified, latestSubscription,
-      financialTotal, financialVerified, gmpTotal, gmpVerified, documentResult] = await Promise.all([
+      financialTotal, financialVerified, latestFinancial, latestIpo, gmpTotal, gmpVerified, documentResult] = await Promise.all([
       supabase.from('ipos').select('id', { count: 'exact', head: true }).eq('market', 'India'),
       supabase.from('ipos').select('id', { count: 'exact', head: true }).eq('market', 'India').eq('data_status', 'verified'),
       supabase.from('ipo_subscriptions').select('id', { count: 'exact', head: true }),
@@ -93,6 +95,8 @@ export default function AdminControlCentrePage() {
       supabase.from('ipo_subscriptions').select('source_as_of').not('source_as_of', 'is', null).order('source_as_of', { ascending: false }).limit(1).maybeSingle(),
       supabase.from('ipo_financials').select('id', { count: 'exact', head: true }),
       supabase.from('ipo_financials').select('id', { count: 'exact', head: true }).eq('data_status', 'verified'),
+      supabase.from('ipo_financials').select('created_at').order('created_at', { ascending: false }).limit(1).maybeSingle(),
+      supabase.from('ipos').select('updated_at').eq('market', 'India').order('updated_at', { ascending: false }).limit(1).maybeSingle(),
       supabase.from('ipo_gmp').select('id', { count: 'exact', head: true }),
       supabase.from('ipo_gmp').select('id', { count: 'exact', head: true }).eq('data_status', 'verified'),
       supabase.from('ipo_financial_documents')
@@ -101,15 +105,17 @@ export default function AdminControlCentrePage() {
     ]);
 
     const failed = [ipoTotal, ipoVerified, subscriptionTotal, subscriptionVerified, latestSubscription,
-      financialTotal, financialVerified, gmpTotal, gmpVerified, documentResult].some((item: any) => item.error);
+      financialTotal, financialVerified, latestFinancial, latestIpo, gmpTotal, gmpVerified, documentResult].some((item: any) => item.error);
     if (failed) {
       setError('Some admin metrics could not be loaded. Check your admin access and database connection, then refresh.');
     } else {
       setSnapshot({
         ipoTotal: ipoTotal.count || 0, ipoVerified: ipoVerified.count || 0,
+        ipoUpdatedAt: latestIpo.data?.updated_at || null,
         subscriptionTotal: subscriptionTotal.count || 0, subscriptionVerified: subscriptionVerified.count || 0,
         subscriptionAsOf: latestSubscription.data?.source_as_of || null,
         financialTotal: financialTotal.count || 0, financialVerified: financialVerified.count || 0,
+        financialUpdatedAt: latestFinancial.data?.created_at || null,
         gmpTotal: gmpTotal.count || 0, gmpVerified: gmpVerified.count || 0,
         documents: (documentResult.data || []) as DocumentRow[],
       });
@@ -154,9 +160,9 @@ export default function AdminControlCentrePage() {
             <StatusPill label={loading ? 'Checking' : error ? 'Needs attention' : 'Database reachable'} tone={loading ? 'neutral' : error ? 'bad' : 'good'} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Metric title="Indian IPO records" value={loading ? '—' : snapshot.ipoTotal.toLocaleString('en-IN')} detail={snapshot.ipoVerified.toLocaleString('en-IN') + ' marked verified. Others remain unverified.'} />
+            <Metric title="Indian IPO records" value={loading ? '—' : snapshot.ipoTotal.toLocaleString('en-IN')} detail={snapshot.ipoVerified.toLocaleString('en-IN') + ' marked verified. Latest record update: ' + formatDate(snapshot.ipoUpdatedAt)} />
             <Metric title="Subscription rows" value={loading ? '—' : snapshot.subscriptionTotal.toLocaleString('en-IN')} detail={snapshot.subscriptionVerified.toLocaleString('en-IN') + ' marked verified. Latest source: ' + formatDate(snapshot.subscriptionAsOf)} tone={subscriptionTone} />
-            <Metric title="Financial records" value={loading ? '—' : snapshot.financialTotal.toLocaleString('en-IN')} detail={snapshot.financialVerified.toLocaleString('en-IN') + ' marked verified. Extracted candidates still need review.'} tone={snapshot.financialVerified < snapshot.financialTotal ? 'warn' : 'good'} />
+            <Metric title="Financial records" value={loading ? '—' : snapshot.financialTotal.toLocaleString('en-IN')} detail={snapshot.financialVerified.toLocaleString('en-IN') + ' marked verified. Latest record added: ' + formatDate(snapshot.financialUpdatedAt)} tone={snapshot.financialVerified < snapshot.financialTotal ? 'warn' : 'good'} />
             <Metric title="GMP records" value={loading ? '—' : snapshot.gmpTotal.toLocaleString('en-IN')} detail={snapshot.gmpTotal === 0 ? 'No source-backed GMP rows are currently stored.' : snapshot.gmpVerified.toLocaleString('en-IN') + ' marked verified. GMP remains unofficial.'} tone={snapshot.gmpTotal === 0 ? 'warn' : 'neutral'} />
           </div>
         </section>
