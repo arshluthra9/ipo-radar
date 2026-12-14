@@ -216,17 +216,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="border-t border-[#deded4]">
-        <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-4 px-6 py-7 text-xs text-[#77796f]">
-          <span className="font-bold tracking-wide text-[#20251f]">
-            IPO<span className="text-[#28734d]">RADAR</span>
-          </span>
-          <span>Research. Understand. Track.</span>
-          <span>Market information is not investment advice.</span>
-          <span>Designed &amp; Developed by Arshpreet Singh Luthra</span>
-          <span>IPO master data: <a href="https://ipos.markets/data" target="_blank" rel="noopener noreferrer" className="underline hover:text-[#28734d]">ipos.markets</a> (secondary source)</span>
-        </div>
-      </footer>
+
     </main>
   );
 }
