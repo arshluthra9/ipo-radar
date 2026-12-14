@@ -36,6 +36,13 @@ function currentYearStart() {
   return `${indiaToday().slice(0, 4)}-01-01`;
 }
 
+function recentClosedStart() {
+  const [year, month, day] = indiaToday().split('-').map(Number);
+  const cutoff = new Date(Date.UTC(year, month - 1, day));
+  cutoff.setUTCDate(cutoff.getUTCDate() - 30);
+  return cutoff.toISOString().slice(0, 10);
+}
+
 function displayDate(value: string | null) {
   if (!value) return '—';
   return new Date(value + 'T00:00:00').toLocaleDateString('en-IN', {
@@ -86,9 +93,9 @@ export default function CalendarPage() {
     } else if (status === 'Listed') {
       query = query.eq('status', 'listed').gte('listing_date', currentYearStart());
     } else if (status === 'Closed') {
-      query = query.eq('status', 'closed');
+      query = query.eq('status', 'closed').gte('close_date', recentClosedStart());
     } else {
-      query = query.or(`and(status.eq.listed,listing_date.gte.${currentYearStart()}),status.in.(upcoming,open,ongoing,closed)`);
+      query = query.or(`and(status.eq.listed,listing_date.gte.${currentYearStart()}),and(status.eq.closed,close_date.gte.${recentClosedStart()}),status.in.(upcoming,open,ongoing),and(status.eq.unknown,open_date.gte.${indiaToday()})`);
     }
 
     const term = search.trim().replace(/[,%()]/g, ' ');
