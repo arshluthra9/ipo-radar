@@ -86,6 +86,27 @@ export default function ComparePage() {
     setSelected((current) => [...current, ipo]);
   }
 
+  function exportComparison() {
+    const csvCell = (value: unknown) => {
+      const raw = String(value ?? '');
+      const safe = /^[=+@-]/.test(raw) ? `'${raw}` : raw;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+    const headers = ['Metric', ...selected.map((ipo) => ipo.company_name)];
+    const rows = fields.map((field) => [field.label, ...selected.map((ipo) => field.value(ipo))]);
+    rows.push(['Recorded source', ...selected.map((ipo) => ipo.source_name || ipo.source_url || 'Not recorded')]);
+    rows.push(['Source URL', ...selected.map((ipo) => ipo.source_url || 'Not recorded')]);
+    const csv = '\uFEFF' + [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `ipo-radar-comparison-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <main className="min-h-screen bg-[#f7f6f1] px-6 py-14 text-[#20251f] sm:py-20">
       <div className="mx-auto max-w-7xl">
@@ -133,7 +154,10 @@ export default function ComparePage() {
                 <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#28734d]">Side-by-side view</p>
                 <h2 className="mt-2 text-2xl font-semibold">Comparison table</h2>
               </div>
-              <button type="button" onClick={() => setSelected([])} className="text-xs font-bold text-[#77796f] underline hover:text-[#20251f]">Clear comparison</button>
+              <div className="flex flex-wrap gap-4">
+                <button type="button" onClick={exportComparison} className="text-xs font-bold text-[#28734d] underline hover:text-[#20251f]">Export comparison</button>
+                <button type="button" onClick={() => setSelected([])} className="text-xs font-bold text-[#77796f] underline hover:text-[#20251f]">Clear comparison</button>
+              </div>
             </div>
             <div className="mt-6 overflow-x-auto border-y border-[#d8d8cc]">
               <table className="w-full min-w-[720px] table-fixed text-left text-sm">
