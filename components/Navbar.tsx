@@ -18,7 +18,14 @@ const primaryLinks = [
       { name: 'Allotment', href: '/allotment' },
     ],
   },
-  { name: 'Analysis', href: '/analyzer', items: [\n      { name: 'IPO Analyzer', href: '/analyzer' },\n      { name: 'Compare IPOs', href: '/compare' },\n    ] },
+  {
+    name: 'Analysis',
+    href: '/analyzer',
+    items: [
+      { name: 'IPO Analyzer', href: '/analyzer' },
+      { name: 'Compare IPOs', href: '/compare' },
+    ],
+  },
   {
     name: 'Learn',
     href: '/learn',
