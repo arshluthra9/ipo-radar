@@ -80,7 +80,7 @@ export default function CalendarPage() {
     query = query.eq('market', 'India').eq('is_duplicate', false);
 
     if (status === 'Upcoming') {
-      query = query.gt('open_date', indiaToday()).neq('status', 'listed');
+      query = query.gte('open_date', indiaToday()).in('status', ['upcoming', 'unknown']);
     } else if (status === 'Ongoing') {
       query = query.in('status', ['open', 'ongoing']);
     } else if (status === 'Listed') {
@@ -136,7 +136,7 @@ export default function CalendarPage() {
           .order('open_date', { ascending: false, nullsFirst: false })
           .range(from, from + 999);
         if (status === 'Upcoming') {
-          query = query.gt('open_date', indiaToday()).neq('status', 'listed');
+          query = query.gte('open_date', indiaToday()).in('status', ['upcoming', 'unknown']);
         } else if (status === 'Ongoing') {
           query = query.in('status', ['open', 'ongoing']);
         } else if (status === 'Closed') {

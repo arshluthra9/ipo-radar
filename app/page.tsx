@@ -37,7 +37,7 @@ export default function Home() {
         .limit(4);
 
       const today = indiaToday();
-      if (activeTab === 'Upcoming') query = query.gt('open_date', today).neq('status', 'listed');
+      if (activeTab === 'Upcoming') query = query.gte('open_date', today).in('status', ['upcoming', 'unknown']);
       else if (activeTab === 'Ongoing') query = query.in('status', ['open', 'ongoing']);
       else query = query.eq('status', 'listed').gte('listing_date', currentYearStart());
 
