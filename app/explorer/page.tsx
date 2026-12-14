@@ -31,6 +31,13 @@ function currentYearStart() {
   return `${indiaToday().slice(0, 4)}-01-01`;
 }
 
+function recentClosedStart() {
+  const [year, month, day] = indiaToday().split('-').map(Number);
+  const cutoff = new Date(Date.UTC(year, month - 1, day));
+  cutoff.setUTCDate(cutoff.getUTCDate() - 30);
+  return cutoff.toISOString().slice(0, 10);
+}
+
 type IPO = {
   id: string;
   company_name: string;
@@ -41,6 +48,7 @@ type IPO = {
   status: string | null;
   source_stage: string | null;
   open_date: string | null;
+  close_date: string | null;
   price_band: string | null;
   issue_size: number | null;
   data_status: string | null;
@@ -67,11 +75,11 @@ export default function ExplorerPage() {
         const { data, error } = await supabase
           .from('ipos')
           .select(
-            'id, company_name, slug, symbol, market, ipo_type, status, source_stage, open_date, price_band, issue_size, data_status, created_at'
+            'id, company_name, slug, symbol, market, ipo_type, status, source_stage, open_date, close_date, price_band, issue_size, data_status, created_at'
           )
           .eq('market', 'India')
           .eq('is_duplicate', false)
-          .or(`and(status.eq.listed,listing_date.gte.${currentYearStart()}),status.in.(upcoming,open,ongoing,closed)`)
+          .or(`and(status.eq.listed,listing_date.gte.${currentYearStart()}),and(status.eq.closed,close_date.gte.${recentClosedStart()}),status.in.(upcoming,open,ongoing),and(status.eq.unknown,open_date.gte.${indiaToday()})`)
           .order('created_at', { ascending: false })
           .range(offset, offset + pageSize - 1);
 
