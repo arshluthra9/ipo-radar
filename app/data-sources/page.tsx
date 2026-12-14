@@ -74,6 +74,12 @@ const sources = [
     url: 'https://theipolist.in/ipo-data',
   },
   {
+    name: 'IPO Ji',
+    type: 'Secondary subscription-data reference',
+    detail: 'Used for selected time-stamped category-wise subscription snapshots when the primary mirror had not yet published a current snapshot. These values are labelled unverified and retain the source timestamp; they are not presented as exchange-verified records.',
+    url: 'https://www.ipoji.com/ipo-subscription-status-live-bidding-data-bse-nse',
+  },
+  {
     name: 'IPODeck',
     type: 'Secondary historical dataset',
     detail: 'Used for selected historical listing-day opening returns and cross-checks. IPODeck states that listing prices come from NSE/BSE daily bhavcopies and permits reuse with attribution. Imported values remain unverified in IPO RADAR.',
