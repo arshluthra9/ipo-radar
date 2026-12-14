@@ -32,30 +32,6 @@ export default function GMPPage() {
           </div>
         </div>
 
-        <div className="mt-12 border-y border-[#deded4] py-7">
-          <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">
-            Select market
-          </p>
-
-          <div className="mt-3 flex flex-wrap gap-2">
-            {['India', 'Global'].map((item) => (
-              <button
-                key={item}
-                type="button"
-                aria-pressed={market === item}
-                onClick={() => setMarket(item)}
-                className={`border px-5 py-3 text-sm font-semibold transition ${
-                  market === item
-                    ? 'border-[#28734d] bg-[#28734d] text-white'
-                    : 'border-[#d2d2c7] hover:border-[#28734d]'
-                }`}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-        </div>
-
         <section className="mt-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -63,7 +39,7 @@ export default function GMPPage() {
                 Market intelligence
               </p>
               <h2 className="mt-2 text-2xl font-semibold">
-                {market === 'India' ? 'Indian IPO GMP' : 'Global IPO sentiment'}
+                Indian IPO GMP
               </h2>
             </div>
 
@@ -85,15 +61,11 @@ export default function GMPPage() {
               <div className="text-3xl text-[#28734d]">↗</div>
 
               <h3 className="mt-4 text-xl font-semibold">
-                {market === 'India'
-                  ? 'Your GMP watchlist is ready.'
-                  : 'Global GMP data is not standardized.'}
+                Your GMP watchlist is ready.
               </h3>
 
               <p className="mt-3 max-w-md text-sm leading-6 text-[#77796f]">
-                {market === 'India'
-                  ? 'Verified and timestamped grey market indications will appear here once a reliable data source is connected.'
-                  : 'Grey market premium tracking varies across countries. We will only display comparable data when a reliable source is available.'}
+                Verified and timestamped grey market indications for Indian IPOs will appear here once a reliable data source is connected.
               </p>
 
               <p className="mt-5 text-[10px] font-bold uppercase tracking-[1.5px] text-[#a16b36]">
