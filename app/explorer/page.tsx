@@ -27,6 +27,10 @@ function indiaToday() {
   return `${values.year}-${values.month}-${values.day}`;
 }
 
+function currentYearStart() {
+  return `${indiaToday().slice(0, 4)}-01-01`;
+}
+
 type IPO = {
   id: string;
   company_name: string;
@@ -66,6 +70,7 @@ export default function ExplorerPage() {
             'id, company_name, slug, symbol, market, ipo_type, status, source_stage, open_date, price_band, issue_size, data_status, created_at'
           )
           .eq('market', 'India')
+          .or(`open_date.gte.${currentYearStart()},close_date.gte.${currentYearStart()},listing_date.gte.${currentYearStart()},status.in.(upcoming,open,ongoing,closed)`)
           .order('created_at', { ascending: false })
           .range(offset, offset + pageSize - 1);
 
@@ -139,15 +144,19 @@ export default function ExplorerPage() {
 
           <div className="border-l-2 border-[#28734d] pl-5">
             <p className="text-xs uppercase tracking-[1.5px] text-[#77796f]">
-              Database coverage
+              Current market coverage
             </p>
             <p className="mt-2 text-2xl font-semibold">
-              {loading ? 'Loading...' : `${ipos.length} IPO records`}
+              {loading ? 'Loading...' : `${ipos.length} current-scope records`}
             </p>
           </div>
         </div>
 
-        <div className="mt-14 border-y border-[#deded4] py-8">
+        <div className="mt-10 border border-[#d8d8cc] bg-[#eeede6] px-5 py-4 text-sm leading-6 text-[#686b62]">
+          IPO RADAR currently focuses on upcoming, active and current-year IPOs. Broader historical coverage will be added in a future website update.
+        </div>
+
+        <div className="mt-8 border-y border-[#deded4] py-8">
           <label
             htmlFor="company-search"
             className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]"

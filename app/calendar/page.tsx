@@ -32,6 +32,10 @@ function indiaToday() {
   return `${values.year}-${values.month}-${values.day}`;
 }
 
+function currentYearStart() {
+  return `${indiaToday().slice(0, 4)}-01-01`;
+}
+
 function displayDate(value: string | null) {
   if (!value) return '—';
   return new Date(value + 'T00:00:00').toLocaleDateString('en-IN', {
@@ -51,7 +55,7 @@ function displayStatus(ipo: IPO) {
 }
 
 export default function CalendarPage() {
-  const [status, setStatus] = useState('All');
+  const [status, setStatus] = useState('Current & upcoming');
   const [search, setSearch] = useState('');
   const [ipos, setIpos] = useState<IPO[]>([]);
   const [total, setTotal] = useState(0);
@@ -80,9 +84,11 @@ export default function CalendarPage() {
     } else if (status === 'Ongoing') {
       query = query.in('status', ['open', 'ongoing']);
     } else if (status === 'Listed') {
-      query = query.eq('status', 'listed');
+      query = query.eq('status', 'listed').gte('listing_date', currentYearStart());
     } else if (status === 'Closed') {
       query = query.eq('status', 'closed');
+    } else {
+      query = query.or(`open_date.gte.${currentYearStart()},close_date.gte.${currentYearStart()},listing_date.gte.${currentYearStart()},status.in.(upcoming,open,ongoing,closed)`);
     }
 
     const term = search.trim().replace(/[,%()]/g, ' ');
@@ -135,7 +141,9 @@ export default function CalendarPage() {
         } else if (status === 'Closed') {
           query = query.eq('status', 'closed');
         } else if (status === 'Listed') {
-          query = query.eq('status', 'listed');
+          query = query.eq('status', 'listed').gte('listing_date', currentYearStart());
+        } else {
+          query = query.or(`open_date.gte.${currentYearStart()},close_date.gte.${currentYearStart()},listing_date.gte.${currentYearStart()},status.in.(upcoming,open,ongoing,closed)`);
         }
         const term = search.trim().replace(/[,%()]/g, ' ');
         if (term) query = query.or(`company_name.ilike.%${term}%,symbol.ilike.%${term}%`);
@@ -197,12 +205,16 @@ export default function CalendarPage() {
           </div>
         </div>
 
-        <div className="mt-12 border-y border-[#deded4] py-7">
+        <div className="mt-10 border border-[#d8d8cc] bg-[#eeede6] px-5 py-4 text-sm leading-6 text-[#686b62]">
+          This calendar focuses on upcoming, active and current-year IPOs. Broader historical IPO coverage is planned for a future website update.
+        </div>
+
+        <div className="mt-8 border-y border-[#deded4] py-7">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">IPO status</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                {['All', 'Upcoming', 'Ongoing', 'Closed', 'Listed'].map(item => (
+                {['Current & upcoming', 'Upcoming', 'Ongoing', 'Closed', 'Listed'].map(item => (
                   <button key={item} onClick={() => changeFilter(() => setStatus(item))} className={`border px-4 py-3 text-xs font-semibold ${status === item ? 'border-[#20251f] bg-[#20251f] text-white' : 'border-[#d2d2c7] text-[#686b62] hover:border-[#20251f]'}`}>{item}</button>
                 ))}
               </div>
@@ -221,7 +233,7 @@ export default function CalendarPage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#28734d]">Indian market</p>
-              <h2 className="mt-2 text-2xl font-semibold">{status === 'All' ? 'All IPO activity' : status + ' IPOs'}</h2>
+              <h2 className="mt-2 text-2xl font-semibold">{status === 'Current & upcoming' ? 'Current & upcoming IPO activity' : status + ' IPOs'}</h2>
             </div>
             <span className="text-xs text-[#77796f]">{loading ? 'Loading records…' : `Showing ${ipos.length ? page * PAGE_SIZE + 1 : 0}–${page * PAGE_SIZE + ipos.length} of ${total.toLocaleString('en-IN')}`}</span>
           </div>

@@ -4,6 +4,16 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
+function indiaToday() {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+function currentYearStart() {
+  return `${indiaToday().slice(0, 4)}-01-01`;
+}
+
 type HomeIPO = { id: string; company_name: string; slug: string | null; symbol: string | null; status: string | null; open_date: string | null; close_date: string | null; price_band: string | null; issue_size: number | null; data_status: string | null };
 
 export default function Home() {
@@ -25,10 +35,10 @@ export default function Home() {
         .order('open_date', { ascending: false, nullsFirst: false })
         .limit(4);
 
-      const today = new Date().toISOString().slice(0, 10);
+      const today = indiaToday();
       if (activeTab === 'Upcoming') query = query.gt('open_date', today).neq('status', 'listed');
       else if (activeTab === 'Ongoing') query = query.in('status', ['open', 'ongoing']);
-      else query = query.eq('status', 'listed');
+      else query = query.eq('status', 'listed').gte('listing_date', currentYearStart());
 
       const { data, error, count } = await query;
       if (!cancelled) {
@@ -138,7 +148,7 @@ export default function Home() {
             <div>
               <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">Market watch</p>
               <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">IPO activity</h2>
-              <p className="mt-3 text-sm text-[#77796f]">Records from the India IPO database. Source data may require verification.</p>
+              <p className="mt-3 text-sm text-[#77796f]">Upcoming, active and current-year listings. Source data may require verification.</p>
             </div>
             <div className="flex gap-2">
               {['Upcoming', 'Ongoing', 'Listed'].map((tab) => (
@@ -173,8 +183,8 @@ export default function Home() {
             )}
           </div>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-            <p className="text-xs text-[#77796f]">{loading ? 'Loading…' : `${total.toLocaleString('en-IN')} ${activeTab.toLowerCase()} records in the database`}</p>
-            <a href="/calendar" className="text-xs font-semibold text-[#28734d] hover:underline">View full IPO calendar ↗</a>
+            <p className="text-xs text-[#77796f]">{loading ? 'Loading…' : `${total.toLocaleString('en-IN')} ${activeTab.toLowerCase()} records in the current scope`}</p>
+            <a href="/calendar" className="text-xs font-semibold text-[#28734d] hover:underline">View current IPO calendar ↗</a>
           </div>
         </div>
       </section>
