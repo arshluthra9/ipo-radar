@@ -34,6 +34,7 @@ const primaryLinks = [
       { name: 'News', href: '/news' },
       { name: 'About', href: '/about' },
       { name: 'How It Works', href: '/how-it-works' },
+      { name: 'Data & Sources', href: '/data-sources' },
     ],
   },
 ];
