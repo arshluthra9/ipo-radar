@@ -39,7 +39,7 @@ export default function AnalyzerPage() {
     }
   }
 
-  function useIPORecord(ipo: (typeof matches)[number]) {
+  function selectIPORecord(ipo: (typeof matches)[number]) {
     setCompany(ipo.company_name);
     if (ipo.issue_price != null) setIssuePrice(String(ipo.issue_price));
     if (ipo.lot_size != null) setLotSize(String(ipo.lot_size));
@@ -126,7 +126,7 @@ export default function AnalyzerPage() {
                           <p className="text-sm font-semibold">{ipo.company_name}</p>
                           <p className="mt-1 text-xs text-[#77796f]">{[ipo.symbol, ipo.status, ipo.issue_price != null ? `Issue price ₹${ipo.issue_price}` : 'Price unavailable', ipo.lot_size != null ? `Lot ${ipo.lot_size}` : 'Lot unavailable'].filter(Boolean).join(' · ')}</p>
                         </div>
-                        <button type="button" onClick={() => useIPORecord(ipo)} className="border border-[#28734d] px-4 py-2 text-xs font-bold text-[#28734d]">Use IPO details</button>
+                        <button type="button" onClick={() => selectIPORecord(ipo)} className="border border-[#28734d] px-4 py-2 text-xs font-bold text-[#28734d]">Use IPO details</button>
                       </div>
                     ))}
                   </div>
