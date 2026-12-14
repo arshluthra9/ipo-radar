@@ -616,6 +616,12 @@ export default function AdminPage() {
             >
               Control Centre →
             </Link>
+            <Link
+              href="/admin/data-review"
+              className={buttonClass}
+            >
+              Data Quality Review →
+            </Link>
             <button onClick={loadData} className={secondaryButton}>
               Refresh data
             </button>
