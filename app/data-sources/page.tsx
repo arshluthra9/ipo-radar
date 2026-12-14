@@ -67,6 +67,12 @@ const sources = [
     detail: 'Used as a convenience feed for historical IPO and subscription records. It is not a regulator or exchange and its data is not treated as independently verified.',
     url: 'https://ipos.markets/data',
   },
+  {
+    name: 'IPODeck',
+    type: 'Secondary historical dataset',
+    detail: 'Used for selected historical listing-day opening returns and cross-checks. IPODeck states that listing prices come from NSE/BSE daily bhavcopies and permits reuse with attribution. Imported values remain unverified in IPO RADAR.',
+    url: 'https://ipodeck.com/download/',
+  },
 ];
 
 function dateLabel(value: string | null) {
