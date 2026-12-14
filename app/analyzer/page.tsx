@@ -4,7 +4,6 @@
 import { useState } from 'react';
 
 export default function AnalyzerPage() {
-  const [market, setMarket] = useState('India');
   const [company, setCompany] = useState('');
   const [issuePrice, setIssuePrice] = useState('');
   const [faceValue, setFaceValue] = useState('');
@@ -57,7 +56,9 @@ export default function AnalyzerPage() {
             <p className="mt-5 max-w-xl text-base leading-7 text-[#686b62]">
               Explore issue pricing, estimated listing scenarios and potential
               gains using your own inputs.
-            </p>            <div className="mt-10 border-y border-[#deded4] py-8">
+            </p>
+
+            <div className="mt-10 border-y border-[#deded4] py-8">
               <div className="grid gap-6 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <label
