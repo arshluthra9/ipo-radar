@@ -38,15 +38,27 @@ const sources = [
     url: 'https://www.sebi.gov.in/filings/public-issues.html',
   },
   {
-    name: 'NSE – Offer Documents',
+    name: 'SEBI – Exchange Data Directory',
+    type: 'Official regulator',
+    detail: 'SEBI-maintained directory linking to NSE and BSE sources for current and upcoming equity issues, issue details, performance trackers and SME IPOs.',
+    url: 'https://www.sebi.gov.in/Curation_Links_for_Securities_Market_Data.html',
+  },
+  {
+    name: 'NSE – IPO & Bid Details',
     type: 'Official exchange',
-    detail: 'Issuer offer documents and exchange-published information.',
-    url: 'https://www.nseindia.com/static/products-services/public-offer-documents',
+    detail: 'NSE public-issues page publishes issue periods and NSE or consolidated bid and subscription details.',
+    url: 'https://www.nseindia.in/market-data/all-upcoming-issues-ipo',
+  },
+  {
+    name: 'NSE – Historical Primary Market Data',
+    type: 'Official exchange data portal',
+    detail: 'Historical primary-market tables and issue-wise analysis. NSE states this portal is updated monthly for the previous month.',
+    url: 'https://data.nseindia.com/primary-market',
   },
   {
     name: 'BSE – Public Issues',
     type: 'Official exchange',
-    detail: 'Public issue information published by BSE.',
+    detail: 'Current and historical public-issue information published by BSE.',
     url: 'https://www.bseindia.com/markets/PublicIssues/IPOIssues_new.aspx?id=1&Type=p',
   },
   {
