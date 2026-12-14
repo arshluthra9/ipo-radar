@@ -65,19 +65,23 @@ export default function AllotmentPage() {
             </p>
 
             <div className="mt-8 border border-[#d4d4c9] bg-[#eeede6] p-5 sm:p-6">
-              <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#a16b36]">
-                Integration pending
+              <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#28734d]">
+                Official document portals
               </p>
 
               <h3 className="mt-3 text-lg font-semibold">
-                Registrar directory is being prepared.
+                Find the registrar in the offer document.
               </h3>
 
               <p className="mt-2 text-sm leading-6 text-[#77796f]">
-                Verified registrar names and their official allotment links
-                will be added when reliable sources are connected. We will not
-                display unverified links or invented results.
+                Open the IPO's RHP or prospectus and look for the registrar to the issue under General Information. Use the exchange or regulator portals below to locate official offer documents.
               </p>
+
+              <div className="mt-5 space-y-3 border-t border-[#d4d4c9] pt-4 text-sm">
+                <a href="https://www.sebi.gov.in/filings/public-issues.html" target="_blank" rel="noopener noreferrer" className="block font-semibold text-[#28734d] underline">SEBI — Public Issue Filings ↗</a>
+                <a href="https://www.nse.in/static/investor-relations/offer-documents" target="_blank" rel="noopener noreferrer" className="block font-semibold text-[#28734d] underline">NSE — Offer Documents ↗</a>
+                <a href="https://www.bseindia.com/markets/PublicIssues/IPOIssues_new.aspx?id=1&Type=p" target="_blank" rel="noopener noreferrer" className="block font-semibold text-[#28734d] underline">BSE — Public Issues ↗</a>
+              </div>
             </div>
 
             <div className="mt-7 border-t border-[#deded4] pt-6">
