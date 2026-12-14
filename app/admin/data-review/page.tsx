@@ -82,7 +82,7 @@ export default function AdminDataReviewPage() {
       .map(([key, group]) => ({
         key,
         rows: group.sort((a, b) => (a.open_date || '').localeCompare(b.open_date || '')),
-        sameWindow: group.every((item) => item.open_date === group[0].open_date && item.close_date === group[0].close_date),
+        sameWindow: Boolean(group[0].open_date && group[0].close_date) && group.every((item) => item.open_date === group[0].open_date && item.close_date === group[0].close_date),
       }))
       .sort((a, b) => Number(b.sameWindow) - Number(a.sameWindow) || b.rows.length - a.rows.length);
   }, [rows]);
