@@ -15,6 +15,18 @@ type DocumentRow = {
   updated_at: string | null;
 };
 
+type CronJob = {
+  job_name: string;
+  schedule: string;
+  active: boolean;
+  last_status: string | null;
+  last_started_at: string | null;
+  last_finished_at: string | null;
+  successes_24h: number;
+  failures_24h: number;
+  last_message: string | null;
+};
+
 type Snapshot = {
   ipoTotal: number;
   ipoVerified: number;
@@ -70,6 +82,7 @@ export default function AdminControlCentrePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [lastChecked, setLastChecked] = useState<string | null>(null);
+  const [cronJobs, setCronJobs] = useState<CronJob[]>([]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -87,7 +100,7 @@ export default function AdminControlCentrePage() {
     }
 
     const [ipoTotal, ipoVerified, subscriptionTotal, subscriptionVerified, latestSubscription,
-      financialTotal, financialVerified, latestFinancial, latestIpo, gmpTotal, gmpVerified, documentResult] = await Promise.all([
+      financialTotal, financialVerified, latestFinancial, latestIpo, gmpTotal, gmpVerified, documentResult, cronHealth] = await Promise.all([
       supabase.from('ipos').select('id', { count: 'exact', head: true }).eq('market', 'India'),
       supabase.from('ipos').select('id', { count: 'exact', head: true }).eq('market', 'India').eq('data_status', 'verified'),
       supabase.from('ipo_subscriptions').select('id', { count: 'exact', head: true }),
@@ -102,10 +115,11 @@ export default function AdminControlCentrePage() {
       supabase.from('ipo_financial_documents')
         .select('id,issuer_name,document_status,extraction_status,pdf_page_count,extraction_payload,extraction_error,updated_at')
         .order('updated_at', { ascending: false }).limit(100),
+      supabase.rpc('admin_cron_health'),
     ]);
 
     const failed = [ipoTotal, ipoVerified, subscriptionTotal, subscriptionVerified, latestSubscription,
-      financialTotal, financialVerified, latestFinancial, latestIpo, gmpTotal, gmpVerified, documentResult].some((item: any) => item.error);
+      financialTotal, financialVerified, latestFinancial, latestIpo, gmpTotal, gmpVerified, documentResult, cronHealth].some((item: any) => item.error);
     if (failed) {
       setError('Some admin metrics could not be loaded. Check your admin access and database connection, then refresh.');
     } else {
@@ -119,6 +133,7 @@ export default function AdminControlCentrePage() {
         gmpTotal: gmpTotal.count || 0, gmpVerified: gmpVerified.count || 0,
         documents: (documentResult.data || []) as DocumentRow[],
       });
+      setCronJobs((Array.isArray(cronHealth.data) ? cronHealth.data : []) as CronJob[]);
       setLastChecked(new Date().toISOString());
     }
     setLoading(false);
@@ -164,6 +179,33 @@ export default function AdminControlCentrePage() {
             <Metric title="Subscription rows" value={loading ? '—' : snapshot.subscriptionTotal.toLocaleString('en-IN')} detail={snapshot.subscriptionVerified.toLocaleString('en-IN') + ' marked verified. Latest source: ' + formatDate(snapshot.subscriptionAsOf)} tone={subscriptionTone} />
             <Metric title="Financial records" value={loading ? '—' : snapshot.financialTotal.toLocaleString('en-IN')} detail={snapshot.financialVerified.toLocaleString('en-IN') + ' marked verified. Latest record added: ' + formatDate(snapshot.financialUpdatedAt)} tone={snapshot.financialVerified < snapshot.financialTotal ? 'warn' : 'good'} />
             <Metric title="GMP records" value={loading ? '—' : snapshot.gmpTotal.toLocaleString('en-IN')} detail={snapshot.gmpTotal === 0 ? 'No source-backed GMP rows are currently stored.' : snapshot.gmpVerified.toLocaleString('en-IN') + ' marked verified. GMP remains unofficial.'} tone={snapshot.gmpTotal === 0 ? 'warn' : 'neutral'} />
+          </div>
+        </section>
+
+        <section className="mt-10">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-black">Actual automation run health · last 24 hours</h2>
+            <span className="text-xs text-[#77796f]">Read directly from Supabase Cron history</span>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {cronJobs.map((job) => {
+              const tone = !job.active || job.failures_24h > 0 || job.last_status === 'failed' ? 'bad' : job.last_status === 'succeeded' ? 'good' : 'warn';
+              const label = !job.active ? 'Disabled' : job.last_status || 'No runs yet';
+              return <article key={job.job_name} className="border border-[#deded4] bg-white p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm font-bold">{job.job_name.replaceAll('-', ' ')}</p>
+                  <StatusPill label={label} tone={tone} />
+                </div>
+                <p className="mt-2 text-xs text-[#77796f]">{job.schedule} · {job.active ? 'Active' : 'Inactive'}</p>
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  <div><p className="text-[10px] uppercase tracking-wide text-[#77796f]">Successful runs</p><p className="mt-1 text-xl font-black tabular-nums">{Number(job.successes_24h || 0).toLocaleString('en-IN')}</p></div>
+                  <div><p className="text-[10px] uppercase tracking-wide text-[#77796f]">Failed runs</p><p className={'mt-1 text-xl font-black tabular-nums ' + (job.failures_24h > 0 ? 'text-[#963f31]' : '')}>{Number(job.failures_24h || 0).toLocaleString('en-IN')}</p></div>
+                </div>
+                <p className="mt-3 text-[11px] text-[#686b62]">Last finished: {formatDate(job.last_finished_at)}</p>
+                {job.failures_24h > 0 && job.last_message && <p className="mt-2 break-words text-xs text-[#963f31]">Latest result: {job.last_message}</p>}
+              </article>;
+            })}
+            {!loading && cronJobs.length === 0 && <p className="border border-[#e5d4ae] bg-[#fbf7ed] p-4 text-sm text-[#765b20]">Cron run history could not be loaded. Refresh the Control Centre or check admin permissions.</p>}
           </div>
         </section>
 
