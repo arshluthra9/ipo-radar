@@ -168,8 +168,8 @@ export default function SubscriptionPage() {
           <div role="alert" className="border border-[#d9b6a7] bg-[#f6ebe5] p-5 text-sm text-[#8b4935]">{error}</div>
         ) : (
           <div className="overflow-x-auto border-y border-[#d8d8cc]">
-            <div className="grid min-w-[950px] grid-cols-[2fr_1fr_1fr_1.3fr_1fr_1fr] gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.2px] text-[#77796f]">
-              <span>IPO</span><span>Category</span><span>Subscribed</span><span>Source as of</span><span>Basis</span><span>Data status</span>
+            <div className="grid min-w-[1100px] grid-cols-[2fr_0.9fr_0.9fr_1.2fr_1fr_0.9fr_0.9fr] gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.2px] text-[#77796f]">
+              <span>IPO</span><span>Category</span><span>Subscribed</span><span>Source as of</span><span>Basis</span><span>Snapshot</span><span>Data status</span>
             </div>
             {loading ? (
               <div className="flex min-h-56 min-w-[950px] items-center justify-center border-t border-[#d8d8cc] text-sm text-[#77796f]">Loading subscription snapshots…</div>
@@ -184,6 +184,7 @@ export default function SubscriptionPage() {
                 <span className="font-semibold">{row.subscription_times == null ? 'Not available' : `${Number(row.subscription_times).toFixed(2)}×`}</span>
                 <span className="text-xs text-[#686b62]">{formatDate(row.source_as_of || row.recorded_at)}</span>
                 <span className="text-xs">{row.basis ? row.basis.replace(/_/g, ' ') : 'Not specified'}</span>
+                <span className="text-xs font-semibold">{row.is_final === true ? 'Final' : row.is_final === false ? 'Interim' : 'Unknown'}</span>
                 <span className="text-xs font-semibold text-[#a16b36]">{row.data_status || 'unknown'}</span>
               </div>
             )) : (
