@@ -223,6 +223,7 @@ export default function Home() {
           </span>
           <span>Research. Understand. Track.</span>
           <span>Market information is not investment advice.</span>
+          <span>Designed &amp; Developed by Arshpreet Singh Luthra</span>
         </div>
       </footer>
     </main>
