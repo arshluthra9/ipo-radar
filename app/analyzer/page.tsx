@@ -2,6 +2,7 @@
 'use client';
 
 import { useState } from 'react';
+import { supabase } from '@/lib/supabase';
 
 export default function AnalyzerPage() {
   const [company, setCompany] = useState('');
@@ -9,6 +10,46 @@ export default function AnalyzerPage() {
   const [faceValue, setFaceValue] = useState('');
   const [lotSize, setLotSize] = useState('');
   const [gmp, setGmp] = useState('');
+  const [lookup, setLookup] = useState('');
+  const [matches, setMatches] = useState<{ id: string; company_name: string; symbol: string | null; status: string | null; issue_price: number | null; lot_size: number | null }[]>([]);
+  const [lookupLoading, setLookupLoading] = useState(false);
+  const [lookupMessage, setLookupMessage] = useState('');
+
+  async function searchIPORecords() {
+    const term = lookup.trim();
+    if (!term) return;
+    setLookupLoading(true);
+    setLookupMessage('');
+    try {
+      const { data, error } = await supabase
+        .from('ipos')
+        .select('id, company_name, symbol, status, issue_price, lot_size')
+        .eq('market', 'India')
+        .ilike('company_name', `%${term}%`)
+        .order('company_name', { ascending: true })
+        .limit(8);
+      if (error) throw error;
+      setMatches(data || []);
+      if (!data?.length) setLookupMessage('No matching Indian IPO found. You can still enter the details manually.');
+    } catch {
+      setMatches([]);
+      setLookupMessage('IPO lookup is temporarily unavailable. You can still enter the details manually.');
+    } finally {
+      setLookupLoading(false);
+    }
+  }
+
+  function useIPORecord(ipo: (typeof matches)[number]) {
+    setCompany(ipo.company_name);
+    if (ipo.issue_price != null) setIssuePrice(String(ipo.issue_price));
+    if (ipo.lot_size != null) setLotSize(String(ipo.lot_size));
+    setLookupMessage(
+      ipo.issue_price == null || ipo.lot_size == null
+        ? 'IPO selected. Some issue details are missing in the database; fill those fields manually.'
+        : 'Issue price and lot size filled from the IPO database. Verify them against the offer document.'
+    );
+    setMatches([]);
+  }
 
   const price = Number(issuePrice);
   const face = Number(faceValue);
@@ -59,6 +100,38 @@ export default function AnalyzerPage() {
             </p>
 
             <div className="mt-10 border-y border-[#deded4] py-8">
+              <div className="mb-8 border-b border-[#deded4] pb-7">
+                <label htmlFor="ipo-lookup" className="text-xs font-bold uppercase tracking-wider text-[#686b62]">
+                  Find an IPO in the database
+                </label>
+                <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                  <input
+                    id="ipo-lookup"
+                    value={lookup}
+                    onChange={(e) => setLookup(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') void searchIPORecords(); }}
+                    placeholder="Search Indian IPO by company name"
+                    className="min-w-0 flex-1 border border-[#d0d0c5] bg-transparent px-4 py-3 text-sm outline-none focus:border-[#28734d]"
+                  />
+                  <button type="button" onClick={() => void searchIPORecords()} disabled={!lookup.trim() || lookupLoading} className="bg-[#28734d] px-5 py-3 text-xs font-bold text-white disabled:opacity-50">
+                    {lookupLoading ? 'Searching…' : 'Find IPO'}
+                  </button>
+                </div>
+                {lookupMessage && <p className="mt-3 text-xs leading-5 text-[#77796f]">{lookupMessage}</p>}
+                {matches.length > 0 && (
+                  <div className="mt-3 divide-y divide-[#deded4] border-y border-[#deded4]">
+                    {matches.map((ipo) => (
+                      <div key={ipo.id} className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center">
+                        <div>
+                          <p className="text-sm font-semibold">{ipo.company_name}</p>
+                          <p className="mt-1 text-xs text-[#77796f]">{[ipo.symbol, ipo.status, ipo.issue_price != null ? `Issue price ₹${ipo.issue_price}` : 'Price unavailable', ipo.lot_size != null ? `Lot ${ipo.lot_size}` : 'Lot unavailable'].filter(Boolean).join(' · ')}</p>
+                        </div>
+                        <button type="button" onClick={() => useIPORecord(ipo)} className="border border-[#28734d] px-4 py-2 text-xs font-bold text-[#28734d]">Use IPO details</button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
               <div className="grid gap-6 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <label
