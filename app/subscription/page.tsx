@@ -113,6 +113,36 @@ export default function SubscriptionPage() {
   const latestTimestamp = latestSourceAsOf ? new Date(latestSourceAsOf).getTime() : NaN;
   const sourceIsStale = Number.isFinite(latestTimestamp) && Date.now() - latestTimestamp > 48 * 60 * 60 * 1000;
 
+  function exportFilteredSubscriptions() {
+    const csvCell = (value: unknown) => {
+      const raw = String(value ?? '');
+      const safe = /^[=+@-]/.test(raw) ? `'${raw}` : raw;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+    const headers = ['IPO', 'Symbol', 'Category', 'Subscribed (x)', 'Source as of', 'Basis', 'Snapshot', 'Data status', 'Source', 'Source URL'];
+    const lines = filtered.map((row) => [
+      row.company_name || 'Unmatched IPO',
+      row.symbol,
+      row.category,
+      row.subscription_times,
+      row.source_as_of || row.recorded_at,
+      row.basis,
+      row.is_final === true ? 'Final' : row.is_final === false ? 'Interim' : 'Unknown',
+      row.data_status,
+      row.source_name,
+      row.source_url,
+    ].map(csvCell).join(','));
+    const csv = '\uFEFF' + [headers.map(csvCell).join(','), ...lines].join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `ipo-radar-subscriptions-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }
+
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const visible = filtered.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
 
@@ -161,7 +191,10 @@ export default function SubscriptionPage() {
               </select>
             </label>
           </div>
-          <p className="text-xs text-[#77796f]">{loading ? 'Loading subscription records…' : `${filtered.length.toLocaleString('en-IN')} matching records`}</p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-[#77796f]">{loading ? 'Loading subscription records…' : `${filtered.length.toLocaleString('en-IN')} matching records`}</p>
+            <button type="button" onClick={exportFilteredSubscriptions} disabled={loading || filtered.length === 0} className="border border-[#28734d] px-4 py-2 text-xs font-bold text-[#28734d] hover:bg-[#e8eee7] disabled:opacity-50">Export filtered rows</button>
+          </div>
         </div>
 
         {error ? (
