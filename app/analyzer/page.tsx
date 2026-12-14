@@ -25,6 +25,7 @@ export default function AnalyzerPage() {
         .from('ipos')
         .select('id, company_name, symbol, status, issue_price, lot_size')
         .eq('market', 'India')
+        .eq('is_duplicate', false)
         .or(`company_name.ilike.%${term.replace(/[,%()]/g, ' ')}%,symbol.ilike.%${term.replace(/[,%()]/g, ' ')}%`)
         .order('company_name', { ascending: true })
         .limit(8);

@@ -70,6 +70,7 @@ export default function ExplorerPage() {
             'id, company_name, slug, symbol, market, ipo_type, status, source_stage, open_date, price_band, issue_size, data_status, created_at'
           )
           .eq('market', 'India')
+          .eq('is_duplicate', false)
           .or(`and(status.eq.listed,listing_date.gte.${currentYearStart()}),status.in.(upcoming,open,ongoing,closed)`)
           .order('created_at', { ascending: false })
           .range(offset, offset + pageSize - 1);

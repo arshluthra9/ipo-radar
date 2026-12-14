@@ -67,6 +67,7 @@ export default function ComparePage() {
         .from('ipos')
         .select('id, company_name, slug, symbol, exchange, ipo_type, sector, status, price_band, issue_price, issue_size, lot_size, open_date, close_date, listing_date, listing_gain_percent, data_status, source_name, source_url')
         .eq('market', 'India')
+        .eq('is_duplicate', false)
         .or(`company_name.ilike.%${term}%,symbol.ilike.%${term}%`)
         .order('company_name', { ascending: true })
         .limit(10);

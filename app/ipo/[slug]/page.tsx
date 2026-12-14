@@ -30,6 +30,8 @@ type IPO = {
   issue_price: number | null;
   listing_gain_percent: number | null;
   sector: string | null;
+  is_duplicate: boolean;
+  duplicate_of: string | null;
 };
 
 type DataRow = Record<string, unknown>;
@@ -129,6 +131,21 @@ export default function IPOPage() {
 
       ipoData = slugData as IPO | null;
 
+      // Resolve legacy duplicate slugs to the retained canonical IPO record.
+      if (ipoData?.duplicate_of) {
+        const { data: canonicalData, error: canonicalError } = await supabase
+          .from('ipos')
+          .select('*')
+          .eq('id', ipoData.duplicate_of)
+          .maybeSingle();
+        if (canonicalError) {
+          setError(canonicalError.message);
+          setLoading(false);
+          return;
+        }
+        if (canonicalData) ipoData = canonicalData as IPO;
+      }
+
       // Also support detail URLs using the IPO UUID.
       if (
         !ipoData &&
@@ -149,6 +166,19 @@ export default function IPOPage() {
         }
 
         ipoData = data as IPO | null;
+        if (ipoData?.duplicate_of) {
+          const { data: canonicalData, error: canonicalError } = await supabase
+            .from('ipos')
+            .select('*')
+            .eq('id', ipoData.duplicate_of)
+            .maybeSingle();
+          if (canonicalError) {
+            setError(canonicalError.message);
+            setLoading(false);
+            return;
+          }
+          if (canonicalData) ipoData = canonicalData as IPO;
+        }
       }
 
       if (!ipoData) {
@@ -211,6 +241,7 @@ export default function IPOPage() {
         'id, company_name, slug, symbol, market, exchange, ipo_type, status, source_stage, price_band, issue_size, lot_size, open_date, close_date, allotment_date, listing_date, description'
       )
       .eq('market', 'India')
+      .eq('is_duplicate', false)
       .or(`company_name.ilike.%${term.replace(/[,%()]/g, ' ')}%,symbol.ilike.%${term.replace(/[,%()]/g, ' ')}%`)
       .limit(10);
 

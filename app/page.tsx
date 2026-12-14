@@ -32,6 +32,7 @@ export default function Home() {
         .from('ipos')
         .select('id, company_name, slug, symbol, status, open_date, close_date, price_band, issue_size, data_status', { count: 'exact' })
         .eq('market', 'India')
+        .eq('is_duplicate', false)
         .order('open_date', { ascending: false, nullsFirst: false })
         .limit(4);
 

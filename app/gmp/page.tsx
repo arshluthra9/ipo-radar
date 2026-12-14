@@ -51,7 +51,8 @@ export default function GMPPage() {
         const { data: ipoRows, error: ipoError } = await supabase
           .from('ipos')
           .select('id, company_name, slug, price_band')
-          .in('id', ids);
+          .in('id', ids)
+          .eq('is_duplicate', false);
         if (ipoError) {
           if (!cancelled) {
             setError('GMP quotes loaded, but their IPO names could not be matched.');

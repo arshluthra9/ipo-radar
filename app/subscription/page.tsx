@@ -68,7 +68,8 @@ export default function SubscriptionPage() {
         const { data, error: ipoError } = await supabase
           .from('ipos')
           .select('id, company_name, slug, symbol')
-          .in('id', ids.slice(start, start + 400));
+          .in('id', ids.slice(start, start + 400))
+          .eq('is_duplicate', false);
         if (ipoError) {
           if (!cancelled) {
             setError('Subscription data loaded, but IPO names could not be matched.');

@@ -77,7 +77,7 @@ export default function CalendarPage() {
       .order('open_date', { ascending: false, nullsFirst: false })
       .range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
 
-    query = query.eq('market', 'India');
+    query = query.eq('market', 'India').eq('is_duplicate', false);
 
     if (status === 'Upcoming') {
       query = query.gt('open_date', indiaToday()).neq('status', 'listed');
@@ -132,6 +132,7 @@ export default function CalendarPage() {
           .from('ipos')
           .select('company_name, symbol, status, price_band, issue_size, open_date, close_date, listing_date, data_status, source_name, source_url')
           .eq('market', 'India')
+          .eq('is_duplicate', false)
           .order('open_date', { ascending: false, nullsFirst: false })
           .range(from, from + 999);
         if (status === 'Upcoming') {
