@@ -1,156 +1,186 @@
-
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { supabase } from '@/lib/supabase';
+
+type IPO = {
+  id: string;
+  company_name: string;
+  slug: string | null;
+  symbol: string | null;
+  market: string | null;
+  status: string | null;
+  price_band: string | null;
+  issue_size: number | null;
+  open_date: string | null;
+  close_date: string | null;
+  listing_date: string | null;
+  data_status: string | null;
+};
+
+const PAGE_SIZE = 25;
+
+function displayDate(value: string | null) {
+  if (!value) return '—';
+  return new Date(value + 'T00:00:00').toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+function displayStatus(ipo: IPO) {
+  const today = new Date().toISOString().slice(0, 10);
+  if (ipo.status === 'listed') return 'Listed';
+  if (ipo.status === 'open' || ipo.status === 'ongoing') return 'Ongoing';
+  if (ipo.open_date && ipo.open_date > today) return 'Upcoming';
+  if (ipo.status === 'closed') return 'Closed';
+  return 'Status unavailable';
+}
 
 export default function CalendarPage() {
   const [market, setMarket] = useState('India');
   const [status, setStatus] = useState('All');
+  const [search, setSearch] = useState('');
+  const [ipos, setIpos] = useState<IPO[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const loadIPOs = useCallback(async () => {
+    setLoading(true);
+    setError('');
+
+    let query = supabase
+      .from('ipos')
+      .select(
+        'id, company_name, slug, symbol, market, status, price_band, issue_size, open_date, close_date, listing_date, data_status',
+        { count: 'exact' }
+      )
+      .order('open_date', { ascending: false, nullsFirst: false })
+      .range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
+
+    if (market === 'India') query = query.eq('market', 'India');
+    if (market === 'Global') query = query.neq('market', 'India');
+
+    if (status === 'Upcoming') {
+      query = query.gt('open_date', new Date().toISOString().slice(0, 10)).neq('status', 'listed');
+    } else if (status === 'Ongoing') {
+      query = query.in('status', ['open', 'ongoing']);
+    } else if (status === 'Listed') {
+      query = query.eq('status', 'listed');
+    }
+
+    const term = search.trim().replace(/[,%()]/g, ' ');
+    if (term) query = query.or(`company_name.ilike.%${term}%,symbol.ilike.%${term}%`);
+
+    const { data, error: queryError, count } = await query;
+    if (queryError) {
+      setError(queryError.message);
+      setIpos([]);
+      setTotal(0);
+    } else {
+      setIpos((data || []) as IPO[]);
+      setTotal(count || 0);
+    }
+    setLoading(false);
+  }, [market, status, search, page]);
+
+  useEffect(() => {
+    loadIPOs();
+  }, [loadIPOs]);
+
+  function changeFilter(fn: () => void) {
+    fn();
+    setPage(0);
+  }
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
     <main className="min-h-screen bg-[#f7f6f1] text-[#20251f]">
       <section className="mx-auto max-w-7xl px-6 py-14 sm:py-20">
         <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
-          <span>IPO RADAR</span>
-          <span className="text-[#aaa99e]">/</span>
-          <span>Market calendar</span>
+          <span>IPO RADAR</span><span className="text-[#aaa99e]">/</span><span>Market calendar</span>
         </div>
 
         <div className="mt-7 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <div>
-            <h1 className="text-5xl font-semibold tracking-[-2px] sm:text-6xl">
-              IPO Calendar<span className="text-[#28734d]">.</span>
-            </h1>
+            <h1 className="text-5xl font-semibold tracking-[-2px] sm:text-6xl">IPO Calendar<span className="text-[#28734d]">.</span></h1>
             <p className="mt-5 max-w-xl text-base leading-7 text-[#686b62]">
-              Stay ahead of the public markets. Explore upcoming offerings,
-              ongoing subscriptions and recently listed companies.
+              Browse IPOs from the connected company database. Dates and issue details are shown only where available in the source record.
             </p>
           </div>
-
           <div className="border-l-2 border-[#28734d] pl-5">
-            <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">
-              Calendar coverage
-            </p>
-            <p className="mt-2 text-2xl font-semibold">India + Global</p>
+            <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">Database results</p>
+            <p className="mt-2 text-2xl font-semibold">{loading ? 'Loading…' : total.toLocaleString('en-IN') + ' IPOs'}</p>
           </div>
         </div>
 
-        <div className="mt-14 border-y border-[#deded4] py-7">
-          <div className="flex flex-wrap items-center justify-between gap-5">
+        <div className="mt-12 border-y border-[#deded4] py-7">
+          <div className="grid gap-7 md:grid-cols-2">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">
-                Select market
-              </p>
-              <div className="mt-3 flex gap-2">
-                {['India', 'Global'].map((item) => (
-                  <button
-                    key={item}
-                    onClick={() => setMarket(item)}
-                    className={`border px-5 py-3 text-sm font-semibold transition ${
-                      market === item
-                        ? 'border-[#28734d] bg-[#28734d] text-white'
-                        : 'border-[#d2d2c7] hover:border-[#28734d]'
-                    }`}
-                  >
-                    {item}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">
-                IPO status
-              </p>
+              <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">Market</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                {['All', 'Upcoming', 'Ongoing', 'Listed'].map((item) => (
-                  <button
-                    key={item}
-                    onClick={() => setStatus(item)}
-                    className={`border px-4 py-3 text-xs font-semibold transition ${
-                      status === item
-                        ? 'border-[#20251f] bg-[#20251f] text-white'
-                        : 'border-[#d2d2c7] text-[#686b62] hover:border-[#20251f]'
-                    }`}
-                  >
-                    {item}
-                  </button>
+                {['India', 'Global'].map(item => (
+                  <button key={item} onClick={() => changeFilter(() => setMarket(item))} className={`border px-5 py-3 text-sm font-semibold ${market === item ? 'border-[#28734d] bg-[#28734d] text-white' : 'border-[#d2d2c7] hover:border-[#28734d]'}`}>{item}</button>
+                ))}
+              </div>
+              {market === 'Global' && <p className="mt-2 text-xs text-[#77796f]">Global results depend on records tagged outside India in the current database.</p>}
+            </div>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">IPO status</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {['All', 'Upcoming', 'Ongoing', 'Listed'].map(item => (
+                  <button key={item} onClick={() => changeFilter(() => setStatus(item))} className={`border px-4 py-3 text-xs font-semibold ${status === item ? 'border-[#20251f] bg-[#20251f] text-white' : 'border-[#d2d2c7] text-[#686b62] hover:border-[#20251f]'}`}>{item}</button>
                 ))}
               </div>
             </div>
+          </div>
+          <div className="mt-7">
+            <label htmlFor="calendar-search" className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">Search companies</label>
+            <input id="calendar-search" type="search" value={search} onChange={e => changeFilter(() => setSearch(e.target.value))} placeholder="Company name or symbol…" className="mt-3 w-full border border-[#d5d5ca] bg-transparent px-5 py-4 text-sm outline-none focus:border-[#28734d]" />
           </div>
         </div>
 
         <div className="mt-10">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#28734d]">
-                {market} market
-              </p>
-              <h2 className="mt-2 text-2xl font-semibold">
-                {status === 'All' ? 'All IPO activity' : `${status} IPOs`}
-              </h2>
+              <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#28734d]">{market} market</p>
+              <h2 className="mt-2 text-2xl font-semibold">{status === 'All' ? 'All IPO activity' : status + ' IPOs'}</h2>
             </div>
-            <span className="border border-[#deded4] px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[#77796f]">
-              Data feed pending
-            </span>
+            <span className="text-xs text-[#77796f]">{loading ? 'Loading records…' : `Showing ${ipos.length ? page * PAGE_SIZE + 1 : 0}–${page * PAGE_SIZE + ipos.length} of ${total.toLocaleString('en-IN')}`}</span>
           </div>
 
           <div className="mt-7 overflow-x-auto border-y border-[#d8d8cc]">
-            <div className="grid min-w-[650px] grid-cols-5 gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.3px] text-[#77796f]">
-              <span>Company</span>
-              <span>Issue period</span>
-              <span>Price band</span>
-              <span>Issue size</span>
-              <span>Status</span>
+            <div className="grid min-w-[850px] grid-cols-5 gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.3px] text-[#77796f]">
+              <span>Company</span><span>Issue period</span><span>Price band</span><span>Issue size</span><span>Status</span>
             </div>
+            {loading ? (
+              <div className="flex min-h-48 items-center justify-center border-t border-[#d8d8cc] text-sm text-[#77796f]">Loading IPO records…</div>
+            ) : error ? (
+              <div className="min-h-48 border-t border-[#d8d8cc] px-5 py-10 text-center"><h3 className="text-lg font-semibold">Could not load IPO calendar.</h3><p className="mt-2 text-sm text-red-700">{error}</p></div>
+            ) : ipos.length === 0 ? (
+              <div className="min-h-48 border-t border-[#d8d8cc] px-5 py-10 text-center"><h3 className="text-lg font-semibold">No matching IPOs found.</h3><p className="mt-2 text-sm text-[#77796f]">Try another market, status or search term.</p></div>
+            ) : ipos.map(ipo => (
+              <Link key={ipo.id} href={`/ipo/${encodeURIComponent(ipo.slug || ipo.id)}`} className="grid min-w-[850px] grid-cols-5 gap-4 border-t border-[#d8d8cc] py-5 transition hover:bg-[#eeeee6]">
+                <div><p className="font-semibold">{ipo.company_name}</p>{ipo.symbol && <p className="mt-1 text-xs text-[#77796f]">{ipo.symbol}</p>}</div>
+                <span className="text-sm">{displayDate(ipo.open_date)} – {displayDate(ipo.close_date)}</span>
+                <span className="text-sm">{ipo.price_band || '—'}</span>
+                <span className="text-sm">{ipo.issue_size != null ? Number(ipo.issue_size).toLocaleString('en-IN') : '—'}</span>
+                <span className="text-sm">{displayStatus(ipo)}{ipo.data_status === 'unverified' && <span className="mt-1 block text-[10px] uppercase tracking-wide text-[#a16b36]">Unverified source data</span>}</span>
+              </Link>
+            ))}
+          </div>
 
-            <div className="flex min-h-64 min-w-[650px] flex-col items-center justify-center border-t border-[#d8d8cc] px-5 text-center">
-              <div className="text-3xl text-[#28734d]">↗</div>
-              <h3 className="mt-4 text-xl font-semibold">
-                Your IPO calendar is ready.
-              </h3>
-              <p className="mt-3 max-w-md text-sm leading-6 text-[#77796f]">
-                Verified {market} IPO listings will appear here when a reliable
-                data source is connected. We won&apos;t invent company names, dates
-                or prices.
-              </p>
-              <p className="mt-5 text-[10px] font-bold uppercase tracking-[1.5px] text-[#a16b36]">
-                Awaiting verified market data
-              </p>
+          <div className="mt-6 flex items-center justify-between gap-4">
+            <p className="text-xs text-[#77796f]">Page {page + 1} of {totalPages} · 25 records per page</p>
+            <div className="flex gap-2">
+              <button disabled={page === 0 || loading} onClick={() => setPage(p => Math.max(0, p - 1))} className="border border-[#d2d2c7] px-4 py-2 text-sm disabled:opacity-40">Previous</button>
+              <button disabled={page + 1 >= totalPages || loading} onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))} className="border border-[#d2d2c7] px-4 py-2 text-sm disabled:opacity-40">Next</button>
             </div>
-          </div>
-        </div>
-
-        <div className="mt-12 grid gap-6 border-t border-[#deded4] pt-8 sm:grid-cols-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">
-              01 — Discover
-            </p>
-            <h3 className="mt-3 text-lg font-semibold">Upcoming IPOs</h3>
-            <p className="mt-2 text-sm leading-6 text-[#77796f]">
-              Find companies preparing to enter the public market.
-            </p>
-          </div>
-
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">
-              02 — Follow
-            </p>
-            <h3 className="mt-3 text-lg font-semibold">Live subscriptions</h3>
-            <p className="mt-2 text-sm leading-6 text-[#77796f]">
-              Follow subscription activity as verified updates become available.
-            </p>
-          </div>
-
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">
-              03 — Review
-            </p>
-            <h3 className="mt-3 text-lg font-semibold">Recently listed</h3>
-            <p className="mt-2 text-sm leading-6 text-[#77796f]">
-              Review IPOs that have completed their market debut.
-            </p>
           </div>
         </div>
       </section>
