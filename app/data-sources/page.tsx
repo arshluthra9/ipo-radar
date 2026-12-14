@@ -68,6 +68,12 @@ const sources = [
     url: 'https://ipos.markets/data',
   },
   {
+    name: 'The IPO List',
+    type: 'Secondary curated dataset',
+    detail: 'Complementary dataset used for missing-field enrichment, including lot size, dates, price bands and listing gains. Its methodology says issue facts originate from prospectuses and exchange announcements; calculated and estimated figures are distinguished. Imported values remain unverified in IPO RADAR.',
+    url: 'https://theipolist.in/ipo-data',
+  },
+  {
     name: 'IPODeck',
     type: 'Secondary historical dataset',
     detail: 'Used for selected historical listing-day opening returns and cross-checks. IPODeck states that listing prices come from NSE/BSE daily bhavcopies and permits reuse with attribution. Imported values remain unverified in IPO RADAR.',
