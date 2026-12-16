@@ -229,7 +229,7 @@ export default function AdminGMPSourcesPage() {
         <div className="mt-3 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">GMP Source Directory<span className="text-[#28734d]">.</span></h1>
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-[#686b62]">Maintain the websites IPO RADAR uses as reference sources. Adding a website here records it in the directory; it does not automatically scrape or import its GMP values.</p>
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-[#686b62]">Maintain the websites IPO RADAR checks for GMP updates. Enabled sources with supported HTML table layouts are scanned automatically every four hours; new websites may need parser support before their values can be collected.</p>
           </div>
           <button onClick={startAdd} className="rounded-lg bg-[#28734d] px-5 py-3 text-sm font-semibold text-white hover:bg-[#205c3d]">+ Add source</button>
         </div>
@@ -276,13 +276,13 @@ export default function AdminGMPSourcesPage() {
           </div>
           <div className="border border-[#deded4] bg-white p-4">
             <p className="text-[10px] font-bold uppercase tracking-wide text-[#77796f]">Auto-collection ready</p>
-            <p className="mt-2 text-xl font-semibold">{sources.filter((source) => source.enabled && ['html', 'api'].includes(source.collection_method)).length} sources</p>
-            <p className="mt-1 text-xs text-[#77796f]">Enabled sources with an active website or JSON API collector.</p>
+            <p className="mt-2 text-xl font-semibold">{sources.filter((source) => source.enabled && source.collection_method === 'html').length} sources</p>
+            <p className="mt-1 text-xs text-[#77796f]">Enabled HTML sources included in the scheduled table scan.</p>
           </div>
           <div className="border border-[#deded4] bg-white p-4">
             <p className="text-[10px] font-bold uppercase tracking-wide text-[#77796f]">Manual / pending parser</p>
-            <p className="mt-2 text-xl font-semibold">{sources.filter((source) => source.enabled && !['html', 'api'].includes(source.collection_method)).length} sources</p>
-            <p className="mt-1 text-xs text-[#77796f]">These remain in the directory but are not auto-imported yet.</p>
+            <p className="mt-2 text-xl font-semibold">{sources.filter((source) => source.enabled && source.collection_method !== 'html').length} sources</p>
+            <p className="mt-1 text-xs text-[#77796f]">These remain in the directory until a compatible automatic parser is available.</p>
           </div>
         </section>
 
