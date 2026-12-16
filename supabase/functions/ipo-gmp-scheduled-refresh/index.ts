@@ -28,7 +28,7 @@ function cleanText(value: string): string {
 }
 
 function normalize(value: string): string {
-  return value.toLowerCase().replace(/\bipo\b/g, " ").replace(/[^a-z0-9]/g, "");
+  return value.toLowerCase().replace(/\bipo\b/g, " ").replace(/\b(limited|ltd|private|pvt|incorporated|corporation|company|co)\b/g, " ").replace(/[^a-z0-9]/g, "");
 }
 
 function parseGMP(value: string): number | null {
