@@ -59,6 +59,7 @@ export default function GMPPage() {
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [showHistory, setShowHistory] = useState(false);
+  const [ipoView, setIpoView] = useState<'active' | 'listed'>('active');
 
   useEffect(() => {
     let cancelled = false;
@@ -115,7 +116,7 @@ export default function GMPPage() {
 
   const latestRecords = useMemo(() => {
     const groups = new Map<string, GMPRecord[]>();
-    records.filter((record) => record.status?.toLowerCase() !== "listed").forEach((record) => {
+    records.forEach((record) => {
       const key = record.ipo_id || record.id;
       const group = groups.get(key) || [];
       group.push(record);
@@ -158,12 +159,15 @@ export default function GMPPage() {
     );
   }, [records]);
 
-  const filteredLatest = latestRecords.filter((record) =>
+  const activeRecords = latestRecords.filter((record) => record.status?.toLowerCase() !== 'listed');
+  const listedRecords = latestRecords.filter((record) => record.status?.toLowerCase() === 'listed');
+  const selectedRecords = ipoView === 'listed' ? listedRecords : activeRecords;
+  const filteredLatest = selectedRecords.filter((record) =>
     (record.company_name || 'Unlinked IPO').toLowerCase().includes(search.toLowerCase())
   );
 
-  const verifiedCount = latestRecords.filter((record) => record.data_status === 'source_checked').length;
-  const staleCount = latestRecords.filter((record) => freshness(record.recorded_at).stale || record.data_status === 'stale').length;
+  const verifiedCount = activeRecords.filter((record) => record.data_status === 'source_checked').length;
+  const staleCount = activeRecords.filter((record) => freshness(record.recorded_at).stale || record.data_status === 'stale').length;
 
   return (
     <main className="min-h-screen bg-[#f7f6f1] text-[#20251f]">
@@ -178,14 +182,14 @@ export default function GMPPage() {
           </div>
           <div className="border-l-2 border-[#28734d] pl-5">
             <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">Latest IPO quotes</p>
-            <p className="mt-2 text-3xl font-semibold tabular-nums">{loading ? '—' : latestRecords.length}</p>
+            <p className="mt-2 text-3xl font-semibold tabular-nums">{loading ? '—' : activeRecords.length}</p>
           </div>
         </div>
 
         <div className="mt-9 grid gap-3 sm:grid-cols-3">
           <div className="border border-[#deded4] bg-white/70 p-5">
             <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Latest quotes</p>
-            <p className="mt-2 text-2xl font-semibold tabular-nums">{loading ? '—' : latestRecords.length}</p>
+            <p className="mt-2 text-2xl font-semibold tabular-nums">{loading ? '—' : activeRecords.length}</p>
           </div>
           <div className="border border-[#deded4] bg-white/70 p-5">
             <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Source checked</p>
@@ -201,8 +205,8 @@ export default function GMPPage() {
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#28734d]">Market intelligence</p>
-              <h2 className="mt-2 text-2xl font-semibold">Latest IPO GMP quotes</h2>
-              <p className="mt-1 text-sm text-[#77796f]">Latest recorded quote per IPO, with the latest observation from each named source for comparison.</p>
+              <h2 className="mt-2 text-2xl font-semibold">{ipoView === 'listed' ? 'Listed IPO GMP history' : 'Current & upcoming IPO GMP'}</h2>
+              <p className="mt-1 text-sm text-[#77796f]">{ipoView === 'listed' ? 'Historical source observations for IPOs marked as listed in the IPO directory.' : 'Latest recorded quote per current or upcoming IPO, with source-by-source comparison.'}</p>
             </div>
             <label className="block w-full sm:max-w-xs">
               <span className="sr-only">Search IPOs</span>
@@ -215,7 +219,16 @@ export default function GMPPage() {
             </label>
           </div>
 
-          <div className="mt-6 overflow-hidden border-y border-[#d8d8cc]">
+          <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="IPO GMP category">
+            <button type="button" onClick={() => setIpoView('active')} aria-pressed={ipoView === 'active'} className={`border px-4 py-2 text-sm font-semibold transition ${ipoView === 'active' ? 'border-[#28734d] bg-[#28734d] text-white' : 'border-[#d8d8cc] bg-white text-[#55584f] hover:border-[#28734d]'}`}>
+              Current & upcoming ({activeRecords.length})
+            </button>
+            <button type="button" onClick={() => setIpoView('listed')} aria-pressed={ipoView === 'listed'} className={`border px-4 py-2 text-sm font-semibold transition ${ipoView === 'listed' ? 'border-[#28734d] bg-[#28734d] text-white' : 'border-[#d8d8cc] bg-white text-[#55584f] hover:border-[#28734d]'}`}>
+              Listed IPOs ({listedRecords.length})
+            </button>
+          </div>
+
+          <div className="mt-3 overflow-hidden border-y border-[#d8d8cc]">
             <div className="hidden grid-cols-[1.5fr_0.8fr_1fr_1fr] gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.3px] text-[#77796f] md:grid">
               <span>IPO company</span><span>Latest GMP / share</span><span>Source comparison</span><span>Recorded / freshness</span>
             </div>
@@ -264,9 +277,9 @@ export default function GMPPage() {
             }) : (
               <div className="flex min-h-64 flex-col items-center justify-center px-5 text-center">
                 <div className="text-3xl text-[#28734d]">↗</div>
-                <h3 className="mt-4 text-xl font-semibold">{search ? 'No matching IPO found.' : 'No GMP quotes are stored yet.'}</h3>
+                <h3 className="mt-4 text-xl font-semibold">{search ? 'No matching IPO found.' : ipoView === 'listed' ? 'No listed IPO GMP history is stored yet.' : 'No current or upcoming IPO GMP quotes are stored yet.'}</h3>
                 <p className="mt-3 max-w-lg text-sm leading-6 text-[#77796f]">
-                  {search ? 'Try another company name.' : 'The tracker is connected to the database. It will show a quote only after an administrator records its value, source and timestamp. No GMP values are invented.'}
+                  {search ? 'Try another company name.' : ipoView === 'listed' ? 'Listed IPO observations will appear here when source records are available.' : 'Automatic source collection and administrator entries populate this tracker when matching GMP observations are available. No GMP values are invented.'}
                 </p>
                 {!search && <p className="mt-4 text-[10px] font-bold uppercase tracking-[1.5px] text-[#a16b36]">Awaiting sourced entries</p>}
               </div>
