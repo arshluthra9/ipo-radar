@@ -423,6 +423,16 @@ export default function AdminPage() {
       return;
     }
 
+    if (!gmpForm.source.trim()) {
+      setError('Enter the name of the source for this GMP observation.');
+      return;
+    }
+
+    if (!gmpForm.recorded_at || Number.isNaN(new Date(gmpForm.recorded_at).getTime())) {
+      setError('Enter a valid date and time for this GMP observation.');
+      return;
+    }
+
     if (gmpForm.source_url.trim()) {
       try {
         const parsed = new URL(gmpForm.source_url.trim());
@@ -1079,6 +1089,7 @@ export default function AdminPage() {
                         Source Name
                         <input
                           className={`${inputClass} mt-1`}
+                          required
                           value={gmpForm.source}
                           onChange={(e) => setGmpForm((prev) => ({ ...prev, source: e.target.value }))}
                           placeholder="Name of the website / publication"
