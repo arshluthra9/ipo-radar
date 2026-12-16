@@ -618,7 +618,7 @@ export default function AdminPage() {
         const key = (row.source || 'Unspecified source').trim().toLowerCase();
         if (!latestBySource.has(key)) latestBySource.set(key, row);
       });
-      const values = [...latestBySource.values()].filter((row) => row.gmp_value != null).map((row) => Number(row.gmp_value));
+      const values = Array.from(latestBySource.values()).filter((row) => row.gmp_value != null).map((row) => Number(row.gmp_value));
       return { ipoId, sources: latestBySource.size, values, low: values.length ? Math.min(...values) : null, high: values.length ? Math.max(...values) : null };
     })
     .filter((item) => item.sources > 1)
