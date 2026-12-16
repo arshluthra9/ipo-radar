@@ -268,6 +268,24 @@ export default function AdminGMPSourcesPage() {
           </form>
         )}
 
+        <section className="mt-7 grid gap-3 sm:grid-cols-3">
+          <div className="border border-[#deded4] bg-white p-4">
+            <p className="text-[10px] font-bold uppercase tracking-wide text-[#77796f]">Automatic refresh</p>
+            <p className="mt-2 text-xl font-semibold text-[#28734d]">Every 4 hours</p>
+            <p className="mt-1 text-xs text-[#77796f]">Runs automatically through the database scheduler.</p>
+          </div>
+          <div className="border border-[#deded4] bg-white p-4">
+            <p className="text-[10px] font-bold uppercase tracking-wide text-[#77796f]">Auto-collection ready</p>
+            <p className="mt-2 text-xl font-semibold">{sources.filter((source) => source.enabled && source.collection_method === 'html').length} sources</p>
+            <p className="mt-1 text-xs text-[#77796f]">Enabled sources with an active HTML table parser.</p>
+          </div>
+          <div className="border border-[#deded4] bg-white p-4">
+            <p className="text-[10px] font-bold uppercase tracking-wide text-[#77796f]">Manual / pending parser</p>
+            <p className="mt-2 text-xl font-semibold">{sources.filter((source) => source.enabled && source.collection_method !== 'html').length} sources</p>
+            <p className="mt-1 text-xs text-[#77796f]">These remain in the directory but are not auto-imported yet.</p>
+          </div>
+        </section>
+
         <section className="mt-7 border border-[#deded4] bg-white p-5 sm:p-7">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
