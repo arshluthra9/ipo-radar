@@ -15,7 +15,17 @@ type GMPRecord = {
   company_name?: string;
   slug?: string | null;
   price_band?: string | null;
+  issue_price?: string | number | null;
 };
+
+function issuePrice(record: GMPRecord) {
+  const direct = Number(record.issue_price);
+  if (Number.isFinite(direct) && direct > 0) return direct;
+  const matches = (record.price_band || '').match(/\d+(?:,\d{3})*(?:\.\d+)?/g);
+  if (!matches?.length) return null;
+  const parsed = Number(matches[matches.length - 1].replace(/,/g, ''));
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
 
 function formatDate(value: string | null) {
   if (!value) return '—';
@@ -70,11 +80,11 @@ export default function GMPPage() {
       }
 
       const ids = Array.from(new Set((data || []).map((row) => row.ipo_id).filter((id): id is string => !!id)));
-      let companies: { id: string; company_name: string; slug: string | null; price_band: string | null }[] = [];
+      let companies: { id: string; company_name: string; slug: string | null; price_band: string | null; issue_price: string | number | null }[] = [];
       if (ids.length) {
         const { data: ipoRows, error: ipoError } = await supabase
           .from('ipos')
-          .select('id, company_name, slug, price_band')
+          .select('id, company_name, slug, price_band, issue_price')
           .in('id', ids)
           .eq('is_duplicate', false);
         if (ipoError) {
@@ -186,6 +196,9 @@ export default function GMPPage() {
                       <Link href={`/ipo/${encodeURIComponent(record.slug)}`} className="font-semibold hover:text-[#28734d]">{record.company_name || 'IPO record'}</Link>
                     ) : <p className="font-semibold">{record.company_name || 'Unlinked IPO'}</p>}
                     {record.price_band && <p className="mt-1 text-xs text-[#77796f]">Issue price band: {record.price_band}</p>}
+                    {record.gmp_value != null && issuePrice(record) != null && (
+                      <p className="mt-2 text-xs text-[#686b62]">Indicative GMP-implied price: <strong className="text-[#20251f]">₹{(issuePrice(record)! + Number(record.gmp_value)).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</strong> · {((Number(record.gmp_value) / issuePrice(record)!) * 100).toFixed(2)}% vs issue price</p>
+                    )}
                     <p className="mt-2 text-[10px] font-bold uppercase tracking-wide text-[#a16b36]">{statusLabel(record.data_status)}</p>
                   </div>
                   <div>
@@ -255,7 +268,7 @@ export default function GMPPage() {
           <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#a16b36]">Important market note</p>
           <h3 className="mt-3 text-lg font-semibold">GMP is unofficial and may be unreliable.</h3>
           <p className="mt-2 max-w-4xl text-sm leading-7 text-[#686b62]">
-            Grey-market premium figures are informal, unregulated indications that may vary by source and time. They are not exchange-traded prices, verified transactions, guaranteed listing gains or reliable predictions. Values shown here are historical source-attributed observations, not live quotes or investment advice. Always verify information independently and do not make an investment decision based on GMP alone.
+            Grey-market premium figures are informal, unregulated indications that may vary by source and time. They are not exchange-traded prices, verified transactions, guaranteed listing gains or reliable predictions. Any GMP-implied price and percentage are simple arithmetic using the recorded GMP and issue price; they are not forecasts or expected returns. Values shown here are historical source-attributed observations, not live quotes or investment advice. Always verify information independently and do not make an investment decision based on GMP alone.
           </p>
         </div>
       </section>
