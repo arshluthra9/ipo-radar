@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 
 type GMPRecord = {
@@ -19,13 +20,34 @@ type GMPRecord = {
 function formatDate(value: string | null) {
   if (!value) return '—';
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('en-IN');
+  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+function freshness(value: string | null) {
+  if (!value) return { label: 'Time not recorded', stale: true };
+  const time = new Date(value).getTime();
+  if (!Number.isFinite(time)) return { label: 'Invalid timestamp', stale: true };
+  const ageHours = (Date.now() - time) / 3_600_000;
+  if (ageHours < 0) return { label: 'Timestamp is in the future', stale: true };
+  if (ageHours <= 6) return { label: 'Updated within 6 hours', stale: false };
+  if (ageHours <= 24) return { label: 'Updated today', stale: false };
+  if (ageHours <= 72) return { label: 'Older than 24 hours', stale: true };
+  return { label: 'Older than 3 days', stale: true };
+}
+
+function statusLabel(status: string | null) {
+  if (status === 'source_checked') return 'Source checked';
+  if (status === 'stale') return 'Marked stale';
+  if (status === 'disputed') return 'Disputed';
+  return 'Unverified';
 }
 
 export default function GMPPage() {
   const [records, setRecords] = useState<GMPRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
+  const [showHistory, setShowHistory] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -36,15 +58,17 @@ export default function GMPPage() {
         .from('ipo_gmp')
         .select('id, ipo_id, gmp_value, source, source_url, recorded_at, data_status')
         .order('recorded_at', { ascending: false })
-        .limit(200);
+        .limit(500);
+
       if (gmpError) {
         if (!cancelled) {
-          setError('GMP records could not be loaded right now.');
+          setError('GMP records could not be loaded right now. Please try again later.');
           setRecords([]);
           setLoading(false);
         }
         return;
       }
+
       const ids = Array.from(new Set((data || []).map((row) => row.ipo_id).filter((id): id is string => !!id)));
       let companies: { id: string; company_name: string; slug: string | null; price_band: string | null }[] = [];
       if (ids.length) {
@@ -55,7 +79,7 @@ export default function GMPPage() {
           .eq('is_duplicate', false);
         if (ipoError) {
           if (!cancelled) {
-            setError('GMP quotes loaded, but their IPO names could not be matched.');
+            setError('Quotes loaded, but the related IPO names could not be matched.');
             setRecords([]);
             setLoading(false);
           }
@@ -63,6 +87,7 @@ export default function GMPPage() {
         }
         companies = ipoRows || [];
       }
+
       if (!cancelled) {
         const byId = new Map(companies.map((ipo) => [ipo.id, ipo]));
         setRecords((data || []).map((row) => ({
@@ -72,70 +97,165 @@ export default function GMPPage() {
         setLoading(false);
       }
     }
+
     loadGMP();
     return () => { cancelled = true; };
   }, []);
 
+  const latestRecords = useMemo(() => {
+    const seen = new Set<string>();
+    return records.filter((record) => {
+      const key = record.ipo_id || record.id;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, [records]);
+
+  const filteredLatest = latestRecords.filter((record) =>
+    (record.company_name || 'Unlinked IPO').toLowerCase().includes(search.toLowerCase())
+  );
+
+  const verifiedCount = latestRecords.filter((record) => record.data_status === 'source_checked').length;
+  const staleCount = latestRecords.filter((record) => freshness(record.recorded_at).stale || record.data_status === 'stale').length;
+
   return (
     <main className="min-h-screen bg-[#f7f6f1] text-[#20251f]">
-      <section className="mx-auto max-w-7xl px-6 py-14 sm:py-20">
+      <section className="mx-auto max-w-7xl px-5 py-12 sm:px-6 sm:py-16">
         <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">Research desk / Grey market</p>
-        <div className="mt-7 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+        <div className="mt-6 flex flex-col justify-between gap-7 lg:flex-row lg:items-end">
           <div>
             <h1 className="text-5xl font-semibold tracking-[-2px] sm:text-6xl">GMP Tracker<span className="text-[#28734d]">.</span></h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-[#686b62]">
-              Review source-attributed, timestamped grey-market indications for Indian IPOs when available.
+            <p className="mt-4 max-w-2xl text-base leading-7 text-[#686b62]">
+              A source-attributed record of unofficial grey-market premium quotes. See the latest recorded indication for each IPO and inspect earlier observations.
             </p>
           </div>
           <div className="border-l-2 border-[#28734d] pl-5">
-            <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">Stored quote records</p>
-            <p className="mt-2 text-2xl font-semibold">{loading ? 'Loading…' : records.length}</p>
+            <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">Latest IPO quotes</p>
+            <p className="mt-2 text-3xl font-semibold tabular-nums">{loading ? '—' : latestRecords.length}</p>
           </div>
         </div>
 
-        <section className="mt-10">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="mt-9 grid gap-3 sm:grid-cols-3">
+          <div className="border border-[#deded4] bg-white/70 p-5">
+            <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Latest quotes</p>
+            <p className="mt-2 text-2xl font-semibold tabular-nums">{loading ? '—' : latestRecords.length}</p>
+          </div>
+          <div className="border border-[#deded4] bg-white/70 p-5">
+            <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Source checked</p>
+            <p className="mt-2 text-2xl font-semibold tabular-nums">{loading ? '—' : verifiedCount}</p>
+          </div>
+          <div className="border border-[#deded4] bg-white/70 p-5">
+            <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Stale / ageing</p>
+            <p className="mt-2 text-2xl font-semibold tabular-nums">{loading ? '—' : staleCount}</p>
+          </div>
+        </div>
+
+        <section className="mt-12">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#28734d]">Market intelligence</p>
-              <h2 className="mt-2 text-2xl font-semibold">Indian IPO GMP</h2>
+              <h2 className="mt-2 text-2xl font-semibold">Latest IPO GMP quotes</h2>
+              <p className="mt-1 text-sm text-[#77796f]">One latest stored quote per IPO. Quotes are not live exchange prices.</p>
             </div>
-            <span className="border border-[#deded4] px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[#77796f]">Unofficial data only</span>
+            <label className="block w-full sm:max-w-xs">
+              <span className="sr-only">Search IPOs</span>
+              <input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search IPO company…"
+                className="w-full border border-[#d8d8cc] bg-white px-4 py-3 text-sm outline-none focus:border-[#28734d]"
+              />
+            </label>
           </div>
-          <div className="mt-7 overflow-x-auto border-y border-[#d8d8cc]">
-            <div className="grid min-w-[720px] grid-cols-4 gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.3px] text-[#77796f]">
-              <span>Company</span><span>GMP per share</span><span>Source</span><span>Recorded</span>
+
+          <div className="mt-6 overflow-hidden border-y border-[#d8d8cc]">
+            <div className="hidden grid-cols-[1.5fr_0.8fr_1fr_1fr] gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.3px] text-[#77796f] md:grid">
+              <span>IPO company</span><span>GMP / share</span><span>Source</span><span>Recorded / freshness</span>
             </div>
             {loading ? (
-              <div className="flex min-h-56 min-w-[720px] items-center justify-center border-t border-[#d8d8cc] text-sm text-[#77796f]">Loading stored GMP records…</div>
+              <div className="flex min-h-48 items-center justify-center text-sm text-[#77796f]">Loading stored GMP quotes…</div>
             ) : error ? (
-              <div className="min-h-56 min-w-[720px] border-t border-[#d8d8cc] px-5 py-10 text-center text-sm text-red-700">{error}</div>
-            ) : records.length ? records.map((record) => (
-              <div key={record.id} className="grid min-w-[720px] grid-cols-4 gap-4 border-t border-[#d8d8cc] py-5 text-sm">
-                <div>
-                  {record.slug ? <a href={`/ipo/${encodeURIComponent(record.slug)}`} className="font-semibold hover:text-[#28734d]">{record.company_name || 'IPO record'}</a> : <p className="font-semibold">{record.company_name || 'IPO record'}</p>}
-                  {record.price_band && <p className="mt-1 text-xs text-[#77796f]">Price band: {record.price_band}</p>}
-                  <p className="mt-1 text-[10px] uppercase tracking-wide text-[#a16b36]">{record.data_status || 'unofficial'}</p>
-                </div>
-                <span className="font-semibold">{record.gmp_value == null ? 'Not available' : `₹${Number(record.gmp_value).toLocaleString('en-IN')}`}</span>
-                <span>{record.source_url ? <a href={record.source_url} target="_blank" rel="noopener noreferrer" className="text-[#28734d] underline">{record.source || 'Open source'}</a> : record.source || 'Source not recorded'}</span>
-                <span className="text-xs text-[#686b62]">{formatDate(record.recorded_at)}</span>
-              </div>
-            )) : (
-              <div className="flex min-h-64 min-w-[720px] flex-col items-center justify-center border-t border-[#d8d8cc] px-5 text-center">
+              <div className="min-h-48 px-5 py-10 text-center text-sm text-red-700">{error}</div>
+            ) : filteredLatest.length ? filteredLatest.map((record) => {
+              const age = freshness(record.recorded_at);
+              return (
+                <article key={record.id} className="grid gap-3 border-t border-[#d8d8cc] py-5 md:grid-cols-[1.5fr_0.8fr_1fr_1fr] md:items-center md:gap-4">
+                  <div>
+                    {record.slug ? (
+                      <Link href={`/ipo/${encodeURIComponent(record.slug)}`} className="font-semibold hover:text-[#28734d]">{record.company_name || 'IPO record'}</Link>
+                    ) : <p className="font-semibold">{record.company_name || 'Unlinked IPO'}</p>}
+                    {record.price_band && <p className="mt-1 text-xs text-[#77796f]">Issue price band: {record.price_band}</p>}
+                    <p className="mt-2 text-[10px] font-bold uppercase tracking-wide text-[#a16b36]">{statusLabel(record.data_status)}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-wide text-[#77796f] md:hidden">GMP per share</p>
+                    <p className="text-xl font-semibold tabular-nums">{record.gmp_value == null ? 'Not available' : `₹${Number(record.gmp_value).toLocaleString('en-IN')}`}</p>
+                  </div>
+                  <div className="text-sm">
+                    <p className="text-[10px] font-bold uppercase tracking-wide text-[#77796f] md:hidden">Source</p>
+                    {record.source_url ? <a href={record.source_url} target="_blank" rel="noopener noreferrer" className="text-[#28734d] underline underline-offset-2">{record.source || 'View source'}</a> : record.source || 'Source not recorded'}
+                  </div>
+                  <div>
+                    <p className="text-xs text-[#686b62]">{formatDate(record.recorded_at)}</p>
+                    <p className={`mt-1 text-[10px] font-semibold ${age.stale ? 'text-[#a16b36]' : 'text-[#28734d]'}`}>{age.label}</p>
+                  </div>
+                </article>
+              );
+            }) : (
+              <div className="flex min-h-64 flex-col items-center justify-center px-5 text-center">
                 <div className="text-3xl text-[#28734d]">↗</div>
-                <h3 className="mt-4 text-xl font-semibold">No GMP quotes are stored yet.</h3>
-                <p className="mt-3 max-w-md text-sm leading-6 text-[#77796f]">The tracker is connected to the database. It will display quotes only after an administrator adds a source and timestamp. No GMP values are being invented.</p>
-                <p className="mt-5 text-[10px] font-bold uppercase tracking-[1.5px] text-[#a16b36]">Awaiting sourced entries</p>
+                <h3 className="mt-4 text-xl font-semibold">{search ? 'No matching IPO found.' : 'No GMP quotes are stored yet.'}</h3>
+                <p className="mt-3 max-w-lg text-sm leading-6 text-[#77796f]">
+                  {search ? 'Try another company name.' : 'The tracker is connected to the database. It will show a quote only after an administrator records its value, source and timestamp. No GMP values are invented.'}
+                </p>
+                {!search && <p className="mt-4 text-[10px] font-bold uppercase tracking-[1.5px] text-[#a16b36]">Awaiting sourced entries</p>}
               </div>
             )}
           </div>
         </section>
 
+        <section className="mt-10 border border-[#deded4] bg-white/60">
+          <button
+            type="button"
+            onClick={() => setShowHistory((value) => !value)}
+            className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left sm:px-6"
+          >
+            <span>
+              <span className="block text-lg font-semibold">GMP observation history</span>
+              <span className="mt-1 block text-xs text-[#77796f]">{records.length} stored records · newest first</span>
+            </span>
+            <span className="text-sm font-semibold text-[#28734d]">{showHistory ? 'Hide history −' : 'View history +'}</span>
+          </button>
+          {showHistory && (
+            <div className="overflow-x-auto border-t border-[#deded4]">
+              {records.length ? (
+                <table className="w-full min-w-[700px] text-left text-sm">
+                  <thead className="bg-[#f0efe8] text-[10px] uppercase tracking-wider text-[#77796f]">
+                    <tr><th className="px-5 py-3">IPO</th><th className="px-5 py-3">GMP / share</th><th className="px-5 py-3">Source</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Recorded at</th></tr>
+                  </thead>
+                  <tbody>
+                    {records.map((record) => (
+                      <tr key={record.id} className="border-t border-[#e5e4dc]">
+                        <td className="px-5 py-3 font-medium">{record.company_name || 'Unlinked IPO'}</td>
+                        <td className="px-5 py-3 tabular-nums">{record.gmp_value == null ? '—' : `₹${Number(record.gmp_value).toLocaleString('en-IN')}`}</td>
+                        <td className="px-5 py-3">{record.source_url ? <a href={record.source_url} target="_blank" rel="noopener noreferrer" className="text-[#28734d] underline">{record.source || 'Source'}</a> : record.source || '—'}</td>
+                        <td className="px-5 py-3">{statusLabel(record.data_status)}</td>
+                        <td className="px-5 py-3 text-xs text-[#686b62]">{formatDate(record.recorded_at)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : <p className="px-5 py-8 text-sm text-[#77796f]">No historical observations are available yet.</p>}
+            </div>
+          )}
+        </section>
+
         <div className="mt-12 border-l-2 border-[#a16b36] bg-[#efede5] p-6 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#a16b36]">Important market note</p>
-          <h3 className="mt-3 text-lg font-semibold">GMP is unofficial. Treat it carefully.</h3>
-          <p className="mt-2 max-w-3xl text-sm leading-7 text-[#686b62]">
-            Grey-market premiums are based on unofficial transactions and sentiment. They are not exchange-traded prices, guaranteed listing gains or reliable predictions. Actual listing performance can be very different. GMP information must never be treated as investment advice.
+          <h3 className="mt-3 text-lg font-semibold">GMP is unofficial and may be unreliable.</h3>
+          <p className="mt-2 max-w-4xl text-sm leading-7 text-[#686b62]">
+            Grey-market premium figures are informal, unregulated indications that may vary by source and time. They are not exchange-traded prices, verified transactions, guaranteed listing gains or reliable predictions. Values shown here are historical source-attributed observations, not live quotes or investment advice. Always verify information independently and do not make an investment decision based on GMP alone.
           </p>
         </div>
       </section>
