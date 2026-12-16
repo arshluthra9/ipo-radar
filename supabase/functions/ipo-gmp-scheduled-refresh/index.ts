@@ -89,6 +89,7 @@ Deno.serve(async (req: Request) => {
   let query = supabase.from("ipo_gmp_sources")
     .select("id, source_name, source_url, enabled, collection_method")
     .eq("enabled", true)
+    .eq("collection_method", "html")
     .order("source_name", { ascending: true });
   if (body.source_id) query = query.eq("id", body.source_id) as typeof query;
   const { data: sources, error: sourceError } = await query;
@@ -150,20 +151,25 @@ Deno.serve(async (req: Request) => {
       }
 
       let inserted = 0;
+      let unchanged = 0;
       for (const candidate of candidates.values()) {
-        const { data: recent } = await supabase.from("ipo_gmp").select("id")
+        const { data: recent } = await supabase.from("ipo_gmp").select("id, gmp_value")
           .eq("ipo_id", candidate.ipo_id).eq("source", candidate.source)
-          .gte("recorded_at", new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString()).limit(1);
-        if (recent?.length) continue;
+          .gte("recorded_at", new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString())
+          .order("recorded_at", { ascending: false }).limit(1).maybeSingle();
+        if (recent && Number(recent.gmp_value) === candidate.gmp_value) {
+          unchanged++;
+          continue;
+        }
         const { error: insertError } = await supabase.from("ipo_gmp").insert({
-          ipo_id: candidate.ipo_id, gmp_value: candidate.gmp_value, source: candidate.source,
-          source_url: candidate.source_url, recorded_at: checkedAt, data_status: "unofficial", verified_at: null,
+          ipo_id: candidate.ipo_id, gmp_value: candidate.gmp_value, source: source.source_name,
+          source_url: source.source_url, recorded_at: checkedAt, data_status: "unofficial", verified_at: null,
         });
         if (!insertError) inserted++;
       }
       await supabase.from("ipo_gmp_sources").update({
         last_checked_at: checkedAt,
-        last_check_status: `Fetched; ${candidates.size} matches; ${inserted} saved`,
+        last_check_status: `Fetched; ${candidates.size} matches; ${inserted} new; ${unchanged} unchanged`,
         updated_at: checkedAt,
       }).eq("id", source.id);
 
