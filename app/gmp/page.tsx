@@ -113,13 +113,38 @@ export default function GMPPage() {
   }, []);
 
   const latestRecords = useMemo(() => {
-    const seen = new Set<string>();
-    return records.filter((record) => {
+    const groups = new Map<string, GMPRecord[]>();
+    records.forEach((record) => {
       const key = record.ipo_id || record.id;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
+      const group = groups.get(key) || [];
+      group.push(record);
+      groups.set(key, group);
     });
+
+    return Array.from(groups.values()).map((group) => {
+      const sorted = [...group].sort((a, b) =>
+        new Date(b.recorded_at || 0).getTime() - new Date(a.recorded_at || 0).getTime()
+      );
+      const latestBySource = new Map<string, GMPRecord>();
+      sorted.forEach((record) => {
+        const sourceKey = (record.source || 'Source not recorded').trim().toLowerCase();
+        if (!latestBySource.has(sourceKey)) latestBySource.set(sourceKey, record);
+      });
+      const sourceQuotes = Array.from(latestBySource.values());
+      const numericValues = sourceQuotes
+        .map((record) => record.gmp_value)
+        .filter((value): value is number => value !== null && Number.isFinite(Number(value)))
+        .map(Number);
+      return {
+        ...sorted[0],
+        sourceQuotes,
+        sourceCount: sourceQuotes.length,
+        sourceLow: numericValues.length ? Math.min(...numericValues) : null,
+        sourceHigh: numericValues.length ? Math.max(...numericValues) : null,
+      };
+    }).sort((a, b) =>
+      new Date(b.recorded_at || 0).getTime() - new Date(a.recorded_at || 0).getTime()
+    );
   }, [records]);
 
   const filteredLatest = latestRecords.filter((record) =>
@@ -166,7 +191,7 @@ export default function GMPPage() {
             <div>
               <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#28734d]">Market intelligence</p>
               <h2 className="mt-2 text-2xl font-semibold">Latest IPO GMP quotes</h2>
-              <p className="mt-1 text-sm text-[#77796f]">One latest stored quote per IPO. Quotes are not live exchange prices.</p>
+              <p className="mt-1 text-sm text-[#77796f]">Latest recorded quote per IPO, with the latest observation from each named source for comparison.</p>
             </div>
             <label className="block w-full sm:max-w-xs">
               <span className="sr-only">Search IPOs</span>
@@ -181,7 +206,7 @@ export default function GMPPage() {
 
           <div className="mt-6 overflow-hidden border-y border-[#d8d8cc]">
             <div className="hidden grid-cols-[1.5fr_0.8fr_1fr_1fr] gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.3px] text-[#77796f] md:grid">
-              <span>IPO company</span><span>GMP / share</span><span>Source</span><span>Recorded / freshness</span>
+              <span>IPO company</span><span>Latest GMP / share</span><span>Source comparison</span><span>Recorded / freshness</span>
             </div>
             {loading ? (
               <div className="flex min-h-48 items-center justify-center text-sm text-[#77796f]">Loading stored GMP quotes…</div>
@@ -206,8 +231,17 @@ export default function GMPPage() {
                     <p className="text-xl font-semibold tabular-nums">{record.gmp_value == null ? 'Not available' : `₹${Number(record.gmp_value).toLocaleString('en-IN')}`}</p>
                   </div>
                   <div className="text-sm">
-                    <p className="text-[10px] font-bold uppercase tracking-wide text-[#77796f] md:hidden">Source</p>
-                    {record.source_url ? <a href={record.source_url} target="_blank" rel="noopener noreferrer" className="text-[#28734d] underline underline-offset-2">{record.source || 'View source'}</a> : record.source || 'Source not recorded'}
+                    <p className="text-[10px] font-bold uppercase tracking-wide text-[#77796f] md:hidden">Latest source observations</p>
+                    <p className="mb-1 text-[10px] font-semibold text-[#77796f]">{record.sourceCount} distinct source{record.sourceCount === 1 ? '' : 's'}{record.sourceLow != null && record.sourceHigh != null ? ` · ₹${record.sourceLow.toLocaleString('en-IN')}–₹${record.sourceHigh.toLocaleString('en-IN')}` : ''}</p>
+                    <div className="space-y-1">
+                      {record.sourceQuotes.slice(0, 4).map((quote) => (
+                        <p key={quote.id} className="text-xs">
+                          {quote.source_url ? <a href={quote.source_url} target="_blank" rel="noopener noreferrer" className="text-[#28734d] underline underline-offset-2">{quote.source || 'Open source'}</a> : quote.source || 'Source not recorded'}
+                          <span className="ml-2 font-semibold tabular-nums">{quote.gmp_value == null ? '—' : `₹${Number(quote.gmp_value).toLocaleString('en-IN')}`}</span>
+                        </p>
+                      ))}
+                      {record.sourceQuotes.length > 4 && <p className="text-[10px] text-[#77796f]">+{record.sourceQuotes.length - 4} more sources in history</p>}
+                    </div>
                   </div>
                   <div>
                     <p className="text-xs text-[#686b62]">{formatDate(record.recorded_at)}</p>
