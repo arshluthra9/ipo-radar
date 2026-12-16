@@ -29,7 +29,10 @@ type GMP = {
   ipo_id: string | null;
   gmp_value: number | null;
   source: string | null;
+  source_url: string | null;
   recorded_at: string | null;
+  verified_at: string | null;
+  data_status: string;
 };
 
 type Financial = {
@@ -149,7 +152,9 @@ export default function AdminPage() {
     ipo_id: '',
     gmp_value: '',
     source: '',
+    source_url: '',
     recorded_at: localDateTime(),
+    data_status: 'unverified',
   });
 
   const [subscriptionFormOpen, setSubscriptionFormOpen] = useState(false);
@@ -386,7 +391,9 @@ export default function AdminPage() {
       ipo_id: ipos[0]?.id || '',
       gmp_value: '',
       source: '',
+      source_url: '',
       recorded_at: localDateTime(),
+      data_status: 'unverified',
     });
     setGmpFormOpen(true);
     setError('');
@@ -399,7 +406,9 @@ export default function AdminPage() {
       ipo_id: gmp.ipo_id || '',
       gmp_value: gmp.gmp_value?.toString() || '',
       source: gmp.source || '',
+      source_url: gmp.source_url || '',
       recorded_at: localDateTime(gmp.recorded_at),
+      data_status: gmp.data_status || 'unverified',
     });
     setGmpFormOpen(true);
     setError('');
@@ -414,6 +423,16 @@ export default function AdminPage() {
       return;
     }
 
+    if (gmpForm.source_url.trim()) {
+      try {
+        const parsed = new URL(gmpForm.source_url.trim());
+        if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error();
+      } catch {
+        setError('Enter a valid HTTP or HTTPS source URL.');
+        return;
+      }
+    }
+
     setSaving(true);
     setError('');
     setSuccess('');
@@ -422,6 +441,9 @@ export default function AdminPage() {
       ipo_id: gmpForm.ipo_id,
       gmp_value: Number(gmpForm.gmp_value),
       source: gmpForm.source.trim() || null,
+      source_url: gmpForm.source_url.trim() || null,
+      data_status: gmpForm.data_status,
+      verified_at: gmpForm.data_status === 'source_checked' ? new Date().toISOString() : null,
       recorded_at: gmpForm.recorded_at
         ? new Date(gmpForm.recorded_at).toISOString()
         : new Date().toISOString(),
@@ -1054,13 +1076,38 @@ export default function AdminPage() {
                       </label>
 
                       <label className="text-sm font-medium">
-                        Source
+                        Source Name
                         <input
                           className={`${inputClass} mt-1`}
                           value={gmpForm.source}
                           onChange={(e) => setGmpForm((prev) => ({ ...prev, source: e.target.value }))}
-                          placeholder="Source name or URL"
+                          placeholder="Name of the website / publication"
                         />
+                      </label>
+
+                      <label className="text-sm font-medium">
+                        Source URL
+                        <input
+                          className={`${inputClass} mt-1`}
+                          type="url"
+                          value={gmpForm.source_url}
+                          onChange={(e) => setGmpForm((prev) => ({ ...prev, source_url: e.target.value }))}
+                          placeholder="https://..."
+                        />
+                      </label>
+
+                      <label className="text-sm font-medium">
+                        Record Status
+                        <select
+                          className={`${inputClass} mt-1`}
+                          value={gmpForm.data_status}
+                          onChange={(e) => setGmpForm((prev) => ({ ...prev, data_status: e.target.value }))}
+                        >
+                          <option value="unverified">Unverified</option>
+                          <option value="source_checked">Source checked</option>
+                          <option value="stale">Stale</option>
+                          <option value="disputed">Disputed</option>
+                        </select>
                       </label>
 
                       <label className="text-sm font-medium">
@@ -1088,6 +1135,7 @@ export default function AdminPage() {
                         <th className="py-3 pr-4">IPO Company</th>
                         <th className="py-3 pr-4">GMP Value</th>
                         <th className="py-3 pr-4">Source</th>
+                        <th className="py-3 pr-4">Status</th>
                         <th className="py-3 pr-4">Recorded At</th>
                         <th className="py-3 pr-4">Actions</th>
                       </tr>
@@ -1097,7 +1145,8 @@ export default function AdminPage() {
                         <tr key={gmp.id} className="border-b border-[#efeee8]">
                           <td className="py-4 pr-4 font-semibold">{getIPOName(gmp.ipo_id)}</td>
                           <td className="py-4 pr-4">{gmp.gmp_value === null ? '—' : `₹${gmp.gmp_value}`}</td>
-                          <td className="py-4 pr-4">{gmp.source || '—'}</td>
+                          <td className="py-4 pr-4">{gmp.source_url ? <a href={gmp.source_url} target="_blank" rel="noopener noreferrer" className="text-[#28734d] underline">{gmp.source || 'Open source'}</a> : gmp.source || '—'}</td>
+                          <td className="py-4 pr-4">{gmp.data_status || 'unverified'}</td>
                           <td className="py-4 pr-4">{formatDate(gmp.recorded_at)}</td>
                           <td className="py-4 pr-4">
                             <div className="flex gap-2">
