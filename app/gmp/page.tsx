@@ -150,6 +150,8 @@ export default function GMPPage() {
         sourceLow: numericValues.length ? numericValues[0] : null,
         sourceHigh: numericValues.length ? numericValues[numericValues.length - 1] : null,
         sourceMedian,
+        sourceSpread: numericValues.length > 1 ? numericValues[numericValues.length - 1] - numericValues[0] : 0,
+        sourceDisagreement: numericValues.length >= 3 && numericValues[numericValues.length - 1] - numericValues[0] >= Math.max(10, Math.abs(sourceMedian || 0) * 0.2),
       };
     }).sort((a, b) =>
       new Date(b.recorded_at || 0).getTime() - new Date(a.recorded_at || 0).getTime()
@@ -242,6 +244,7 @@ export default function GMPPage() {
                   <div className="text-sm">
                     <p className="text-[10px] font-bold uppercase tracking-wide text-[#77796f] md:hidden">Latest source observations</p>
                     <p className="mb-1 text-[10px] font-semibold text-[#77796f]">{record.sourceCount} distinct source{record.sourceCount === 1 ? '' : 's'}{record.sourceMedian != null ? ` · Median ₹${record.sourceMedian.toLocaleString('en-IN', { maximumFractionDigits: 2 })}` : ''}{record.sourceLow != null && record.sourceHigh != null ? ` · Range ₹${record.sourceLow.toLocaleString('en-IN')}–₹${record.sourceHigh.toLocaleString('en-IN')}` : ''}</p>
+                    {record.sourceDisagreement && <p className="mb-2 inline-flex rounded-sm border border-[#d9a56b] bg-[#fff4e5] px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[#8a541e]">Wide source disagreement · check individual quotes</p>}
                     <div className="space-y-1">
                       {record.sourceQuotes.slice(0, 4).map((quote) => (
                         <p key={quote.id} className="text-xs">
