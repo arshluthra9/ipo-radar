@@ -32,13 +32,14 @@ function normalize(value: string): string {
 }
 
 function parseGMP(value: string): number | null {
-  if (/%/.test(value)) return null;
-  const text = value.replace(/,/g, "").replace(/−/g, "-");
-  const match = text.match(/([+-])?\s*₹?\s*(\d+(?:\.\d+)?)/);
+  const text = value.replace(/,/g, "").replace(/−/g, "-").trim();
+  const rupeeMatch = text.match(/₹\s*([+-])?\s*(\d+(?:\.\d+)?)/);
+  const match = rupeeMatch || (/%/.test(text) ? null : text.match(/([+-])?\s*(\d+(?:\.\d+)?)/));
   if (!match) return null;
-  const amount = Number(match[2]);
+  const sign = rupeeMatch ? rupeeMatch[1] : match[1];
+  const amount = Number(rupeeMatch ? rupeeMatch[2] : match[2]);
   if (!Number.isFinite(amount)) return null;
-  return match[1] === "-" ? -amount : amount;
+  return sign === "-" ? -amount : amount;
 }
 
 function extractRows(html: string) {
