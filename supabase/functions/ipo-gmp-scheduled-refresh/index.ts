@@ -101,7 +101,7 @@ Deno.serve(async (req: Request) => {
 
   const { data: ipos, error: ipoError } = await supabase
     .from("ipos")
-    .select("id, company_name, slug, status")
+    .select("id, company_name, slug, status, listing_date")
     .eq("is_duplicate", false)
     .in("status", ["open", "upcoming", "closed"])
     .limit(1000);
@@ -168,7 +168,8 @@ Deno.serve(async (req: Request) => {
         const match = (ipos || []).find((ipo) => {
           const company = normalize(ipo.company_name || "");
           const slug = normalize(ipo.slug || "");
-          return ipo.status?.toLowerCase() !== "listed" && (company === normalizedName || slug === normalizedName ||
+          const notYetListed = !ipo.listing_date || ipo.listing_date > checkedAt.slice(0, 10);
+          return ipo.status?.toLowerCase() !== "listed" && notYetListed && (company === normalizedName || slug === normalizedName ||
             (company.length > 6 && (normalizedName.includes(company) || company.includes(normalizedName))));
         });
         if (!match) {
