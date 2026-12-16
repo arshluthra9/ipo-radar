@@ -1176,9 +1176,12 @@ export default function AdminPage() {
                     <h2 className="text-xl font-bold">GMP Management</h2>
                     <p className="mt-1 text-sm text-[#73766e]">{gmps.length} GMP observations · internal source review</p>
                   </div>
-                  <button onClick={startNewGMP} disabled={ipos.length === 0} className={buttonClass}>
-                    + Add GMP Record
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <Link href="/admin/gmp-sources" className={secondaryButton}>Manage GMP Sources</Link>
+                    <button onClick={startNewGMP} disabled={ipos.length === 0} className={buttonClass}>
+                      + Add GMP Record
+                    </button>
+                  </div>
                 </div>
 
                 <div className="mb-6 rounded-xl border border-[#deded5] bg-[#fafaf7] p-4">
