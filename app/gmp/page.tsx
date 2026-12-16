@@ -157,7 +157,8 @@ export default function GMPPage() {
       );
       const latestBySource = new Map<string, GMPRecord>();
       sorted.forEach((record) => {
-        const sourceKey = (record.source || 'Source not recorded').trim().toLowerCase();
+        if (!record.source || record.gmp_value == null) return;
+        const sourceKey = record.source.trim().toLowerCase();
         if (!latestBySource.has(sourceKey)) latestBySource.set(sourceKey, record);
       });
       const sourceQuotes = Array.from(latestBySource.values());
@@ -194,6 +195,7 @@ export default function GMPPage() {
     (record.company_name || 'Unlinked IPO').toLowerCase().includes(search.toLowerCase())
   );
 
+  const quotedCount = activeRecords.filter((record) => record.sourceCount > 0).length;
   const verifiedCount = activeRecords.filter((record) => record.data_status === 'source_checked').length;
   const staleCount = activeRecords.filter((record) => freshness(record.recorded_at).stale || record.data_status === 'stale').length;
 
@@ -209,15 +211,19 @@ export default function GMPPage() {
             </p>
           </div>
           <div className="border-l-2 border-[#28734d] pl-5">
-            <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">Latest IPO quotes</p>
+            <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">IPOs tracked</p>
             <p className="mt-2 text-3xl font-semibold tabular-nums">{loading ? '—' : activeRecords.length}</p>
           </div>
         </div>
 
-        <div className="mt-9 grid gap-3 sm:grid-cols-3">
+        <div className="mt-9 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="border border-[#deded4] bg-white/70 p-5">
-            <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Latest quotes</p>
+            <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">IPOs tracked</p>
             <p className="mt-2 text-2xl font-semibold tabular-nums">{loading ? '—' : activeRecords.length}</p>
+          </div>
+          <div className="border border-[#deded4] bg-white/70 p-5">
+            <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Quotes available</p>
+            <p className="mt-2 text-2xl font-semibold tabular-nums">{loading ? '—' : quotedCount}</p>
           </div>
           <div className="border border-[#deded4] bg-white/70 p-5">
             <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Source checked</p>
