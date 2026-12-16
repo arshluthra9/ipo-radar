@@ -603,8 +603,9 @@ export default function IPOPage() {
                         <table className="w-full text-left text-sm">
                           <thead>
                             <tr className="border-b border-[#deded4] text-xs uppercase text-[#77796f]">
-                              <th className="py-3 pr-4">GMP value</th>
-                              <th className="py-3 pr-4">Source</th>
+                              <th className="py-3 pr-4">GMP / share</th>
+                              <th className="py-3 pr-4">Indicative price</th>
+                              <th className="py-3 pr-4">Source / status</th>
                               <th className="py-3">Recorded</th>
                             </tr>
                           </thead>
@@ -620,7 +621,18 @@ export default function IPOPage() {
                                     : `₹${record.gmp_value}`}
                                 </td>
                                 <td className="py-4 pr-4">
-                                  {formatValue(record.source)}
+                                  {record.gmp_value != null && ipo.issue_price != null && Number(ipo.issue_price) > 0 ? (
+                                    <div>
+                                      <p className="font-semibold">₹{(Number(ipo.issue_price) + Number(record.gmp_value)).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</p>
+                                      <p className="mt-1 text-xs text-[#77796f]">{((Number(record.gmp_value) / Number(ipo.issue_price)) * 100).toFixed(2)}% vs issue price</p>
+                                    </div>
+                                  ) : 'Not calculable'}
+                                </td>
+                                <td className="py-4 pr-4">
+                                  {typeof record.source_url === 'string' && record.source_url.startsWith('http') ? (
+                                    <a href={record.source_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#28734d] underline">{formatValue(record.source)}</a>
+                                  ) : formatValue(record.source)}
+                                  <span className="mt-1 block text-xs text-[#77796f]">{formatLabel(String(record.data_status || 'unverified'))}</span>
                                 </td>
                                 <td className="py-4">
                                   {formatDate(
