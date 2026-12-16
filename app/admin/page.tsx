@@ -514,10 +514,11 @@ export default function AdminPage() {
 
   function previewBulkGMP() {
     const rows = parseGMPBulkText(gmpBulkText);
+    const seenInPaste = new Set<string>();
     const preview: BulkGMPPreviewRow[] = rows.map((cells, index) => {
       const [ipoInput = "", valueInput = "", sourceInput = "", urlInput = "", dateInput = ""] = cells;
       const rowNumber = index + 1;
-      if (rowNumber === 1 && /^(ipo|company|company name|slug)$/i.test(ipoInput.trim())) {
+      if (rowNumber === 1 && /^(ipo( name)?|company( name)?|slug)$/i.test(ipoInput.trim())) {
         return { rowNumber, ipo_id: null, ipo_name: ipoInput, gmp_value: null, source: "", source_url: null, recorded_at: null, error: "Header row" };
       }
       const matchedIPO = ipos.find((ipo) =>
@@ -546,6 +547,9 @@ export default function AdminPage() {
           existing.recorded_at && new Date(existing.recorded_at).getTime() === date.getTime()
         );
         if (duplicate) error = "Duplicate source + timestamp already exists";
+        const pasteKey = `${matchedIPO.id}|${sourceInput.trim().toLowerCase()}|${date.getTime()}`;
+        if (!error && seenInPaste.has(pasteKey)) error = "Duplicate row in this paste";
+        if (!error) seenInPaste.add(pasteKey);
       }
       return {
         rowNumber, ipo_id: matchedIPO?.id || null, ipo_name: matchedIPO?.company_name || ipoInput,
