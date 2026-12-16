@@ -606,6 +606,23 @@ export default function AdminPage() {
 
   const upcomingCount = ipos.filter((ipo) => ipo.status === 'upcoming').length;
   const openCount = ipos.filter((ipo) => ipo.status === 'open').length;
+  const gmpSourceGroups = gmps.reduce<Record<string, GMP[]>>((groups, record) => {
+    if (!record.ipo_id) return groups;
+    (groups[record.ipo_id] ||= []).push(record);
+    return groups;
+  }, {});
+  const gmpSourceComparisons = Object.entries(gmpSourceGroups)
+    .map(([ipoId, rows]) => {
+      const latestBySource = new Map<string, GMP>();
+      [...rows].sort((a, b) => new Date(b.recorded_at || 0).getTime() - new Date(a.recorded_at || 0).getTime()).forEach((row) => {
+        const key = (row.source || 'Unspecified source').trim().toLowerCase();
+        if (!latestBySource.has(key)) latestBySource.set(key, row);
+      });
+      const values = [...latestBySource.values()].filter((row) => row.gmp_value != null).map((row) => Number(row.gmp_value));
+      return { ipoId, sources: latestBySource.size, values, low: values.length ? Math.min(...values) : null, high: values.length ? Math.max(...values) : null };
+    })
+    .filter((item) => item.sources > 1)
+    .sort((a, b) => b.sources - a.sources);
 
   return (
     <main className="min-h-screen bg-[#f7f6f1] px-4 py-8 text-[#20251f] sm:px-6 lg:px-10">
@@ -1044,11 +1061,28 @@ export default function AdminPage() {
                 <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div>
                     <h2 className="text-xl font-bold">GMP Management</h2>
-                    <p className="mt-1 text-sm text-[#73766e]">{gmps.length} GMP records</p>
+                    <p className="mt-1 text-sm text-[#73766e]">{gmps.length} GMP observations · internal source review</p>
                   </div>
                   <button onClick={startNewGMP} disabled={ipos.length === 0} className={buttonClass}>
                     + Add GMP Record
                   </button>
+                </div>
+
+                <div className="mb-6 rounded-xl border border-[#deded5] bg-[#fafaf7] p-4">
+                  <h3 className="font-semibold">Source comparison checks</h3>
+                  <p className="mt-1 text-xs leading-5 text-[#73766e]">For each IPO, this compares the latest observation recorded from each named source. It does not verify that a source is accurate.</p>
+                  {gmpSourceComparisons.length ? (
+                    <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                      {gmpSourceComparisons.map((item) => (
+                        <div key={item.ipoId} className="rounded-lg border border-[#e4e3da] bg-white p-3">
+                          <p className="text-sm font-semibold">{getIPOName(item.ipoId)}</p>
+                          <p className="mt-1 text-xs text-[#73766e]">{item.sources} distinct sources · {item.values.length} numeric observations</p>
+                          <p className="mt-2 text-sm tabular-nums">{item.low == null ? 'No numeric values' : `₹${item.low.toLocaleString('en-IN')} – ₹${item.high!.toLocaleString('en-IN')}`}</p>
+                          {item.values.length > 1 && <p className="mt-1 text-[11px] text-[#a16b36]">Range only; values may have different timestamps.</p>}
+                        </div>
+                      ))}
+                    </div>
+                  ) : <p className="mt-3 text-sm text-[#73766e]">No IPO currently has observations from more than one source.</p>}
                 </div>
 
                 {gmpFormOpen && (
