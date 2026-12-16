@@ -154,6 +154,7 @@ Deno.serve(async (req: Request) => {
         }).filter((row: string[]) => row[0] && row[1]);
       }
       const candidates = new Map<string, { ipo_id: string; company_name: string; gmp_value: number; source: string; source_url: string; recorded_at: string; excerpt: string }>();
+      const unmatchedRows: { name: string; gmp_value: number; excerpt: string }[] = [];
       for (const row of tableRows) {
         const name = row[0];
         const value = parseGMP(row[1]);
@@ -166,7 +167,10 @@ Deno.serve(async (req: Request) => {
           return ipo.status?.toLowerCase() !== "listed" && (company === normalizedName || slug === normalizedName ||
             (company.length > 6 && (normalizedName.includes(company) || company.includes(normalizedName))));
         });
-        if (!match) continue;
+        if (!match) {
+          if (unmatchedRows.length < 10) unmatchedRows.push({ name, gmp_value: value, excerpt: row[2].slice(0, 220) });
+          continue;
+        }
         candidates.set(match.id, {
           ipo_id: match.id,
           company_name: match.company_name,
@@ -209,6 +213,8 @@ Deno.serve(async (req: Request) => {
         checked_at: checkedAt,
         rows_detected: tableRows.length,
         candidates: [...candidates.values()],
+        unmatched_count: Math.max(0, tableRows.filter((row) => row[0] && parseGMP(row[1]) !== null).length - candidates.size),
+        unmatched_sample: unmatchedRows,
         inserted,
         note: "Scheduled scan. Only rows from recognized company/GMP table headers are considered; duplicate source observations within three hours are skipped.",
       };
