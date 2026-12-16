@@ -134,13 +134,21 @@ export default function GMPPage() {
       const numericValues = sourceQuotes
         .map((record) => record.gmp_value)
         .filter((value): value is number => value !== null && Number.isFinite(Number(value)))
-        .map(Number);
+        .map(Number)
+        .sort((a, b) => a - b);
+      const middle = Math.floor(numericValues.length / 2);
+      const sourceMedian = numericValues.length
+        ? numericValues.length % 2
+          ? numericValues[middle]
+          : (numericValues[middle - 1] + numericValues[middle]) / 2
+        : null;
       return {
         ...sorted[0],
         sourceQuotes,
         sourceCount: sourceQuotes.length,
-        sourceLow: numericValues.length ? Math.min(...numericValues) : null,
-        sourceHigh: numericValues.length ? Math.max(...numericValues) : null,
+        sourceLow: numericValues.length ? numericValues[0] : null,
+        sourceHigh: numericValues.length ? numericValues[numericValues.length - 1] : null,
+        sourceMedian,
       };
     }).sort((a, b) =>
       new Date(b.recorded_at || 0).getTime() - new Date(a.recorded_at || 0).getTime()
@@ -232,7 +240,7 @@ export default function GMPPage() {
                   </div>
                   <div className="text-sm">
                     <p className="text-[10px] font-bold uppercase tracking-wide text-[#77796f] md:hidden">Latest source observations</p>
-                    <p className="mb-1 text-[10px] font-semibold text-[#77796f]">{record.sourceCount} distinct source{record.sourceCount === 1 ? '' : 's'}{record.sourceLow != null && record.sourceHigh != null ? ` · ₹${record.sourceLow.toLocaleString('en-IN')}–₹${record.sourceHigh.toLocaleString('en-IN')}` : ''}</p>
+                    <p className="mb-1 text-[10px] font-semibold text-[#77796f]">{record.sourceCount} distinct source{record.sourceCount === 1 ? '' : 's'}{record.sourceMedian != null ? ` · Median ₹${record.sourceMedian.toLocaleString('en-IN', { maximumFractionDigits: 2 })}` : ''}{record.sourceLow != null && record.sourceHigh != null ? ` · Range ₹${record.sourceLow.toLocaleString('en-IN')}–₹${record.sourceHigh.toLocaleString('en-IN')}` : ''}</p>
                     <div className="space-y-1">
                       {record.sourceQuotes.slice(0, 4).map((quote) => (
                         <p key={quote.id} className="text-xs">
