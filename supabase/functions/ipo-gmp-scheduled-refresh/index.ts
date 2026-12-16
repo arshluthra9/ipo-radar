@@ -18,6 +18,7 @@ function cleanText(value: string): string {
     .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&#8377;|&#x20b9;/gi, "₹")
     .replace(/&amp;/gi, "&")
     .replace(/&quot;/gi, '"')
     .replace(/&#39;|&apos;/gi, "'")
@@ -147,7 +148,7 @@ Deno.serve(async (req: Request) => {
         const reportRows = Array.isArray(apiData?.reportTableData) ? apiData.reportTableData : [];
         if (!reportRows.length) throw new Error("InvestorGain API returned no report rows");
         tableRows = reportRows.map((row: Record<string, unknown>) => {
-          const name = cleanText(String(row.Name ?? row.name ?? ""));
+          const name = cleanText(String(row["~ipo_name"] ?? row.Name ?? row.name ?? ""));
           const gmp = cleanText(String(row.GMP ?? row.gmp ?? ""));
           return [name, gmp, JSON.stringify(row).slice(0, 300)];
         }).filter((row: string[]) => row[0] && row[1]);
