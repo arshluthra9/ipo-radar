@@ -1,0 +1,209 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-cron-secret",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Content-Type": "application/json",
+};
+
+function respond(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: corsHeaders });
+}
+
+function cleanText(value: string): string {
+  return value
+    .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function normalize(value: string): string {
+  return value.toLowerCase().replace(/\bipo\b/g, " ").replace(/[^a-z0-9]/g, "");
+}
+
+function parseGMP(value: string): number | null {
+  const text = value.replace(/,/g, "").replace(/−/g, "-");
+  const match = text.match(/([+-])?\s*₹?\s*(\d+(?:\.\d+)?)/);
+  if (!match) return null;
+  const amount = Number(match[2]);
+  if (!Number.isFinite(amount)) return null;
+  return match[1] === "-" ? -amount : amount;
+}
+
+function extractRows(html: string) {
+  const output: string[][] = [];
+  const tableMatches = html.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/gi);
+  for (const table of tableMatches) {
+    const rows = [...table[1].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)];
+    let companyIndex = -1;
+    let gmpIndex = -1;
+    for (const row of rows) {
+      const cells = [...row[1].matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((cell) => cleanText(cell[1]));
+      if (!cells.length) continue;
+      if (companyIndex < 0 || gmpIndex < 0) {
+        const headers = cells.map((cell) => cell.toLowerCase());
+        const companyCandidate = headers.findIndex((cell) => /ipo|company|issue name|name/.test(cell));
+        const gmpCandidate = headers.findIndex((cell) => /gmp|grey|gray|premium/.test(cell));
+        if (companyCandidate >= 0 && gmpCandidate >= 0) {
+          companyIndex = companyCandidate;
+          gmpIndex = gmpCandidate;
+          continue;
+        }
+      }
+      if (companyIndex >= 0 && gmpIndex >= 0 && cells.length > Math.max(companyIndex, gmpIndex)) {
+        output.push([cells[companyIndex], cells[gmpIndex], cells.join(" | ")]);
+      }
+    }
+  }
+  return output;
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return respond({ error: "method_not_allowed" }, 405);
+
+  const url = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !serviceKey) return respond({ error: "server_configuration_missing" }, 500);
+  const supabase = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const suppliedSecret = req.headers.get("x-cron-secret") || "";
+  if (suppliedSecret.length < 32) return respond({ error: "unauthorized" }, 401);
+  const { data: config, error: configError } = await supabase.from("ipo_gmp_cron_config").select("secret_hash").eq("id", 1).maybeSingle();
+  if (configError || !config?.secret_hash) return respond({ error: "cron_not_configured" }, 503);
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(suppliedSecret));
+  const suppliedHash = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (suppliedHash !== config.secret_hash) return respond({ error: "unauthorized" }, 401);
+
+  const body: { source_id?: string } = {};
+
+  let query = supabase.from("ipo_gmp_sources")
+    .select("id, source_name, source_url, enabled, collection_method")
+    .eq("enabled", true)
+    .order("source_name", { ascending: true });
+  if (body.source_id) query = query.eq("id", body.source_id) as typeof query;
+  const { data: sources, error: sourceError } = await query;
+  if (sourceError) return respond({ error: "source_directory_unavailable", message: sourceError.message }, 500);
+  if (!sources?.length) return respond({ error: "no_enabled_sources", message: "There are no enabled GMP sources to scan." }, 400);
+
+  const { data: ipos, error: ipoError } = await supabase
+    .from("ipos").select("id, company_name, slug").eq("is_duplicate", false).limit(1000);
+  if (ipoError) return respond({ error: "ipo_directory_unavailable", message: ipoError.message }, 500);
+
+  const checkedAt = new Date().toISOString();
+  const results = await Promise.all(sources.map(async (source) => {
+    try {
+      const parsedUrl = new URL(source.source_url);
+      if (parsedUrl.protocol !== "https:" || !parsedUrl.hostname.includes(".") ||
+          parsedUrl.hostname === "localhost" || /^\d{1,3}(\.\d{1,3}){3}$/.test(parsedUrl.hostname)) {
+        throw new Error("Only public HTTPS website URLs are supported.");
+      }
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      let response: Response;
+      let html: string;
+      try {
+        response = await fetch(parsedUrl.toString(), {
+          headers: { Accept: "text/html,application/xhtml+xml", "User-Agent": "IPO-RADAR/1.0 (+GMP source preview)" },
+          redirect: "follow",
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error(`Website returned HTTP ${response.status}`);
+        const contentType = response.headers.get("content-type") || "";
+        if (!contentType.includes("text/html") && !contentType.includes("xhtml")) throw new Error("Website did not return an HTML page.");
+        html = (await response.text()).slice(0, 2_000_000);
+      } finally { clearTimeout(timeout); }
+
+      const tableRows = extractRows(html);
+      const candidates = new Map<string, { ipo_id: string; company_name: string; gmp_value: number; source: string; source_url: string; recorded_at: string; excerpt: string }>();
+      for (const row of tableRows) {
+        const name = row[0];
+        const value = parseGMP(row[1]);
+        if (!name || value === null) continue;
+        const normalizedName = normalize(name);
+        if (normalizedName.length < 4) continue;
+        const match = (ipos || []).find((ipo) => {
+          const company = normalize(ipo.company_name || "");
+          const slug = normalize(ipo.slug || "");
+          return company === normalizedName || slug === normalizedName ||
+            (company.length > 6 && (normalizedName.includes(company) || company.includes(normalizedName)));
+        });
+        if (!match) continue;
+        candidates.set(match.id, {
+          ipo_id: match.id,
+          company_name: match.company_name,
+          gmp_value: value,
+          source: source.source_name,
+          source_url: source.source_url,
+          recorded_at: checkedAt,
+          excerpt: row[2].slice(0, 300),
+        });
+      }
+
+      let inserted = 0;
+      for (const candidate of candidates.values()) {
+        const { data: recent } = await supabase.from("ipo_gmp").select("id")
+          .eq("ipo_id", candidate.ipo_id).eq("source", candidate.source)
+          .gte("recorded_at", new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString()).limit(1);
+        if (recent?.length) continue;
+        const { error: insertError } = await supabase.from("ipo_gmp").insert({
+          ipo_id: candidate.ipo_id, gmp_value: candidate.gmp_value, source: candidate.source,
+          source_url: candidate.source_url, recorded_at: checkedAt, data_status: "unofficial", verified_at: null,
+        });
+        if (!insertError) inserted++;
+      }
+      await supabase.from("ipo_gmp_sources").update({
+        last_checked_at: checkedAt,
+        last_check_status: `Fetched; ${candidates.size} matches; ${inserted} saved`,
+        updated_at: checkedAt,
+      }).eq("id", source.id);
+
+      return {
+        source_id: source.id,
+        source_name: source.source_name,
+        source_url: source.source_url,
+        status: "fetched",
+        checked_at: checkedAt,
+        rows_detected: tableRows.length,
+        candidates: [...candidates.values()],
+        inserted,
+        note: "Scheduled scan. Only rows from recognized company/GMP table headers are considered; duplicate source observations within three hours are skipped.",
+      };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unknown fetch error";
+      await supabase.from("ipo_gmp_sources").update({
+        last_checked_at: checkedAt,
+        last_check_status: `Failed: ${message.slice(0, 140)}`,
+        updated_at: checkedAt,
+      }).eq("id", source.id);
+      return {
+        source_id: source.id,
+        source_name: source.source_name,
+        source_url: source.source_url,
+        status: "failed",
+        checked_at: checkedAt,
+        rows_detected: 0,
+        candidates: [],
+        error: message,
+      };
+    }
+  }));
+
+  return respond({
+    mode: "scheduled_refresh",
+    checked_at: checkedAt,
+    sources_checked: results.length,
+    candidate_count: results.reduce((total, item) => total + item.candidates.length, 0),
+    results,
+    warning: "Automatic extraction is conservative and may miss websites with JavaScript-rendered or non-table layouts. Review source statuses in the admin panel.",
+  });
+});
