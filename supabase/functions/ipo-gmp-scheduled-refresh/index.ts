@@ -39,7 +39,6 @@ function parseGMP(value: string): number | null {
   if (!match) return null;
   const sign = rupeeMatch ? (rupeeMatch[1] || rupeeMatch[2]) : match[1];
   const amount = Number(rupeeMatch ? rupeeMatch[3] : match[2]);
-  const amount = Number(rupeeMatch ? rupeeMatch[2] : match[2]);
   if (!Number.isFinite(amount)) return null;
   return sign === "-" ? -amount : amount;
 }
