@@ -176,6 +176,7 @@ export default function GMPPage() {
         : null;
       return {
         ...sorted[0],
+        gmp_value: sourceMedian ?? sorted[0].gmp_value,
         sourceQuotes,
         sourceCount: sourceQuotes.length,
         sourceLow: numericValues.length ? numericValues[0] : null,
@@ -265,7 +266,7 @@ export default function GMPPage() {
 
           <div className="mt-3 overflow-hidden border-y border-[#d8d8cc]">
             <div className="hidden grid-cols-[1.5fr_0.8fr_1fr_1fr] gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.3px] text-[#77796f] md:grid">
-              <span>IPO company</span><span>Latest GMP / share</span><span>Source comparison</span><span>Recorded / freshness</span>
+              <span>IPO company</span><span>Source median / share</span><span>Source comparison</span><span>Recorded / freshness</span>
             </div>
             {loading ? (
               <div className="flex min-h-48 items-center justify-center text-sm text-[#77796f]">Loading stored GMP quotes…</div>
@@ -286,7 +287,7 @@ export default function GMPPage() {
                     <p className="mt-2 text-[10px] font-bold uppercase tracking-wide text-[#a16b36]">{record.sourceCount === 0 ? 'No source quote yet' : statusLabel(record.data_status)}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wide text-[#77796f] md:hidden">GMP per share</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wide text-[#77796f] md:hidden">Source median GMP</p>
                     <p className="text-xl font-semibold tabular-nums">{record.gmp_value == null ? 'Not available' : `₹${Number(record.gmp_value).toLocaleString('en-IN')}`}</p>
                   </div>
                   <div className="text-sm">
