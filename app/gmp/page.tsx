@@ -256,7 +256,7 @@ export default function GMPPage() {
 
           <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="IPO GMP category">
             <button type="button" onClick={() => setIpoView('active')} aria-pressed={ipoView === 'active'} className={`border px-4 py-2 text-sm font-semibold transition ${ipoView === 'active' ? 'border-[#28734d] bg-[#28734d] text-white' : 'border-[#d8d8cc] bg-white text-[#55584f] hover:border-[#28734d]'}`}>
-              Current & upcoming ({activeRecords.length})
+              Open, upcoming & recently closed ({activeRecords.length})
             </button>
             <button type="button" onClick={() => setIpoView('listed')} aria-pressed={ipoView === 'listed'} className={`border px-4 py-2 text-sm font-semibold transition ${ipoView === 'listed' ? 'border-[#28734d] bg-[#28734d] text-white' : 'border-[#d8d8cc] bg-white text-[#55584f] hover:border-[#28734d]'}`}>
               Listed IPOs ({listedRecords.length})
