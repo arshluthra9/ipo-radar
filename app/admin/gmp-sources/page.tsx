@@ -276,12 +276,12 @@ export default function AdminGMPSourcesPage() {
           </div>
           <div className="border border-[#deded4] bg-white p-4">
             <p className="text-[10px] font-bold uppercase tracking-wide text-[#77796f]">Auto-collection ready</p>
-            <p className="mt-2 text-xl font-semibold">{sources.filter((source) => source.enabled && source.collection_method === 'html').length} sources</p>
-            <p className="mt-1 text-xs text-[#77796f]">Enabled sources with an active HTML table parser.</p>
+            <p className="mt-2 text-xl font-semibold">{sources.filter((source) => source.enabled && ['html', 'api'].includes(source.collection_method)).length} sources</p>
+            <p className="mt-1 text-xs text-[#77796f]">Enabled sources with an active website or JSON API collector.</p>
           </div>
           <div className="border border-[#deded4] bg-white p-4">
             <p className="text-[10px] font-bold uppercase tracking-wide text-[#77796f]">Manual / pending parser</p>
-            <p className="mt-2 text-xl font-semibold">{sources.filter((source) => source.enabled && source.collection_method !== 'html').length} sources</p>
+            <p className="mt-2 text-xl font-semibold">{sources.filter((source) => source.enabled && !['html', 'api'].includes(source.collection_method)).length} sources</p>
             <p className="mt-1 text-xs text-[#77796f]">These remain in the directory but are not auto-imported yet.</p>
           </div>
         </section>
