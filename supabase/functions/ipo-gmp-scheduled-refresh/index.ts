@@ -100,7 +100,7 @@ Deno.serve(async (req: Request) => {
   if (!sources?.length) return respond({ error: "no_enabled_sources", message: "There are no enabled GMP sources to scan." }, 400);
 
   const { data: ipos, error: ipoError } = await supabase
-    .from("ipos").select("id, company_name, slug").eq("is_duplicate", false).limit(1000);
+    .from("ipos").select("id, company_name, slug, status").eq("is_duplicate", false).limit(1000);
   if (ipoError) return respond({ error: "ipo_directory_unavailable", message: ipoError.message }, 500);
 
   const checkedAt = new Date().toISOString();
@@ -163,8 +163,8 @@ Deno.serve(async (req: Request) => {
         const match = (ipos || []).find((ipo) => {
           const company = normalize(ipo.company_name || "");
           const slug = normalize(ipo.slug || "");
-          return company === normalizedName || slug === normalizedName ||
-            (company.length > 6 && (normalizedName.includes(company) || company.includes(normalizedName)));
+          return ipo.status?.toLowerCase() !== "listed" && (company === normalizedName || slug === normalizedName ||
+            (company.length > 6 && (normalizedName.includes(company) || company.includes(normalizedName))));
         });
         if (!match) continue;
         candidates.set(match.id, {
