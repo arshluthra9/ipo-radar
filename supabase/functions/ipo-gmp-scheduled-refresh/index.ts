@@ -32,6 +32,7 @@ function normalize(value: string): string {
 }
 
 function parseGMP(value: string): number | null {
+  if (/%/.test(value)) return null;
   const text = value.replace(/,/g, "").replace(/−/g, "-");
   const match = text.match(/([+-])?\s*₹?\s*(\d+(?:\.\d+)?)/);
   if (!match) return null;
