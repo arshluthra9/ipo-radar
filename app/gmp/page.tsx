@@ -12,6 +12,7 @@ type GMPRecord = {
   source_url: string | null;
   recorded_at: string | null;
   data_status: string | null;
+  status?: string | null;
   company_name?: string;
   slug?: string | null;
   price_band?: string | null;
@@ -80,11 +81,11 @@ export default function GMPPage() {
       }
 
       const ids = Array.from(new Set((data || []).map((row) => row.ipo_id).filter((id): id is string => !!id)));
-      let companies: { id: string; company_name: string; slug: string | null; price_band: string | null; issue_price: string | number | null }[] = [];
+      let companies: { id: string; company_name: string; slug: string | null; price_band: string | null; issue_price: string | number | null; status: string | null }[] = [];
       if (ids.length) {
         const { data: ipoRows, error: ipoError } = await supabase
           .from('ipos')
-          .select('id, company_name, slug, price_band, issue_price')
+          .select('id, company_name, slug, price_band, issue_price, status')
           .in('id', ids)
           .eq('is_duplicate', false);
         if (ipoError) {
@@ -114,7 +115,7 @@ export default function GMPPage() {
 
   const latestRecords = useMemo(() => {
     const groups = new Map<string, GMPRecord[]>();
-    records.forEach((record) => {
+    records.filter((record) => record.status?.toLowerCase() !== "listed").forEach((record) => {
       const key = record.ipo_id || record.id;
       const group = groups.get(key) || [];
       group.push(record);
