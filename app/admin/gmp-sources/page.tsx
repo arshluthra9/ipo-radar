@@ -18,6 +18,36 @@ type GMPSource = {
   created_at: string;
 };
 
+type ScanCandidate = {
+  ipo_id: string;
+  company_name: string;
+  gmp_value: number;
+  source: string;
+  source_url: string;
+  recorded_at: string;
+  excerpt: string;
+};
+
+type ScanSourceResult = {
+  source_id: string;
+  source_name: string;
+  source_url: string;
+  status: string;
+  checked_at: string;
+  rows_detected: number;
+  candidates: ScanCandidate[];
+  error?: string;
+};
+
+type SourceScan = {
+  checked_at: string;
+  sources_checked: number;
+  candidate_count: number;
+  results: ScanSourceResult[];
+  warning?: string;
+  error?: string;
+};
+
 type SourceForm = {
   source_name: string;
   source_url: string;
@@ -55,6 +85,36 @@ export default function AdminGMPSourcesPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [scanning, setScanning] = useState(false);
+  const [scan, setScan] = useState<SourceScan | null>(null);
+
+  async function runScan() {
+    setScanning(true);
+    setError('');
+    setSuccess('');
+    setScan(null);
+    const { data, error: invokeError } = await supabase.functions.invoke('ipo-gmp-source-preview', { body: {} });
+    if (invokeError) setError('GMP source scan failed: ' + invokeError.message);
+    else if (data?.error) setError(data.message || data.error);
+    else setScan(data as SourceScan);
+    setScanning(false);
+  }
+
+  async function copyCandidates() {
+    if (!scan) return;
+    const candidates = scan.results.flatMap((result) => result.candidates);
+    const quote = (value: string | number) => `"${String(value).replace(/"/g, '""')}"`;
+    const csv = [
+      ['IPO name', 'GMP value', 'Source name', 'Source URL', 'Recorded at'].map(quote).join(','),
+      ...candidates.map((item) => [item.company_name, item.gmp_value, item.source, item.source_url, item.recorded_at].map(quote).join(',')),
+    ].join('\n');
+    try {
+      await navigator.clipboard.writeText(csv);
+      setSuccess(`Copied ${candidates.length} candidate GMP rows. Paste them into Admin → GMP Management → Bulk GMP import.`);
+    } catch {
+      setError('Clipboard access was blocked. You can still review the candidate rows below.');
+    }
+  }
 
   async function loadSources() {
     const { data, error: queryError } = await supabase
@@ -207,6 +267,47 @@ export default function AdminGMPSourcesPage() {
             </div>
           </form>
         )}
+
+        <section className="mt-7 border border-[#deded4] bg-white p-5 sm:p-7">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#28734d]">Collection preview</p>
+              <h2 className="mt-2 text-xl font-semibold">Scan enabled GMP websites</h2>
+              <p className="mt-1 max-w-2xl text-sm leading-6 text-[#686b62]">Fetches each enabled website and looks for IPO/GMP columns in its HTML tables. Results are candidates only; review them before importing.</p>
+            </div>
+            <button type="button" onClick={runScan} disabled={scanning || loading || sources.filter((source) => source.enabled).length === 0} className="rounded-lg bg-[#20251f] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">
+              {scanning ? 'Scanning websites…' : 'Scan enabled sources'}
+            </button>
+          </div>
+          {scan && (
+            <div className="mt-5 border-t border-[#eeeDE5] pt-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm font-semibold">{scan.sources_checked} websites checked · {scan.candidate_count} candidate rows · {dateLabel(scan.checked_at)}</p>
+                <button type="button" onClick={copyCandidates} disabled={scan.candidate_count === 0} className="rounded-lg border border-[#28734d] px-4 py-2 text-sm font-semibold text-[#28734d] disabled:opacity-40">Copy candidates as CSV</button>
+              </div>
+              {scan.warning && <p className="mt-3 text-xs leading-5 text-[#a16b36]">{scan.warning}</p>}
+              <div className="mt-4 space-y-3">
+                {scan.results.map((result) => (
+                  <div key={result.source_id} className="rounded-lg border border-[#e5e4dc] p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div><p className="text-sm font-semibold">{result.source_name}</p><a href={result.source_url} target="_blank" rel="noopener noreferrer" className="text-xs text-[#28734d] underline">{result.source_url}</a></div>
+                      <span className={`rounded-full px-2 py-1 text-[10px] font-bold uppercase ${result.status === 'fetched' ? 'bg-[#edf6ef] text-[#28734d]' : 'bg-red-50 text-red-700'}`}>{result.status}</span>
+                    </div>
+                    <p className="mt-2 text-xs text-[#77796f]">{result.rows_detected} table rows detected · {result.candidates.length} IPO matches{result.error ? ` · ${result.error}` : ''}</p>
+                    {result.candidates.length > 0 && (
+                      <div className="mt-3 overflow-x-auto">
+                        <table className="w-full min-w-[480px] text-left text-xs">
+                          <thead><tr className="border-b border-[#e5e4dc] text-[#77796f]"><th className="py-2 pr-3">IPO</th><th className="py-2 pr-3">GMP</th><th className="py-2">Matched table row</th></tr></thead>
+                          <tbody>{result.candidates.map((item) => <tr key={item.ipo_id} className="border-b border-[#f0efe8]"><td className="py-2 pr-3 font-semibold">{item.company_name}</td><td className="py-2 pr-3 tabular-nums">₹{item.gmp_value}</td><td className="py-2 text-[#77796f]">{item.excerpt}</td></tr>)}</tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
 
         <section className="mt-8 border border-[#deded4] bg-white">
           <div className="flex items-center justify-between border-b border-[#deded4] px-5 py-4">
