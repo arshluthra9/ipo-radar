@@ -100,12 +100,40 @@ export default function GMPPage() {
         companies = ipoRows || [];
       }
 
+      const { data: currentIpos, error: currentIposError } = await supabase
+        .from('ipos')
+        .select('id, company_name, slug, price_band, issue_price, status')
+        .in('status', ['open', 'upcoming', 'closed'])
+        .eq('is_duplicate', false);
+      if (currentIposError) {
+        if (!cancelled) {
+          setError('GMP quotes loaded, but current IPO coverage could not be checked.');
+          setRecords([]);
+          setLoading(false);
+        }
+        return;
+      }
+
       if (!cancelled) {
         const byId = new Map(companies.map((ipo) => [ipo.id, ipo]));
-        setRecords((data || []).map((row) => ({
+        const quoteRecords = (data || []).map((row) => ({
           ...row,
           ...(row.ipo_id && byId.has(row.ipo_id) ? byId.get(row.ipo_id) : {}),
-        })) as GMPRecord[]);
+        })) as GMPRecord[];
+        const quotedIpoIds = new Set(quoteRecords.map((row) => row.ipo_id).filter(Boolean));
+        const missingQuoteRecords = (currentIpos || [])
+          .filter((ipo) => !quotedIpoIds.has(ipo.id))
+          .map((ipo) => ({
+            id: `missing-${ipo.id}`,
+            ipo_id: ipo.id,
+            gmp_value: null,
+            source: null,
+            source_url: null,
+            recorded_at: null,
+            data_status: null,
+            ...ipo,
+          })) as GMPRecord[];
+        setRecords([...quoteRecords, ...missingQuoteRecords]);
         setLoading(false);
       }
     }
@@ -206,7 +234,7 @@ export default function GMPPage() {
             <div>
               <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#28734d]">Market intelligence</p>
               <h2 className="mt-2 text-2xl font-semibold">{ipoView === 'listed' ? 'Listed IPO GMP history' : 'Current & upcoming IPO GMP'}</h2>
-              <p className="mt-1 text-sm text-[#77796f]">{ipoView === 'listed' ? 'Historical source observations for IPOs marked as listed in the IPO directory.' : 'Latest recorded quote per current or upcoming IPO, with source-by-source comparison.'}</p>
+              <p className="mt-1 text-sm text-[#77796f]">{ipoView === 'listed' ? 'Historical source observations for IPOs marked as listed in the IPO directory.' : 'Every open, upcoming and recently closed IPO is listed. Missing source quotes are shown explicitly; available quotes include source-by-source comparison.'}</p>
             </div>
             <label className="block w-full sm:max-w-xs">
               <span className="sr-only">Search IPOs</span>
@@ -248,7 +276,7 @@ export default function GMPPage() {
                     {record.gmp_value != null && issuePrice(record) != null && (
                       <p className="mt-2 text-xs text-[#686b62]">Indicative GMP-implied price: <strong className="text-[#20251f]">₹{(issuePrice(record)! + Number(record.gmp_value)).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</strong> · {((Number(record.gmp_value) / issuePrice(record)!) * 100).toFixed(2)}% vs issue price</p>
                     )}
-                    <p className="mt-2 text-[10px] font-bold uppercase tracking-wide text-[#a16b36]">{statusLabel(record.data_status)}</p>
+                    <p className="mt-2 text-[10px] font-bold uppercase tracking-wide text-[#a16b36]">{record.sourceCount === 0 ? 'No source quote yet' : statusLabel(record.data_status)}</p>
                   </div>
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-wide text-[#77796f] md:hidden">GMP per share</p>
