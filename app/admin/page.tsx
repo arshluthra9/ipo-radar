@@ -125,6 +125,40 @@ function formatDate(value?: string | null) {
   return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString();
 }
 
+type BulkGMPPreviewRow = {
+  rowNumber: number;
+  ipo_id: string | null;
+  ipo_name: string;
+  gmp_value: number | null;
+  source: string;
+  source_url: string | null;
+  recorded_at: string | null;
+  error: string | null;
+};
+
+function parseGMPBulkText(input: string): string[][] {
+  const delimiter = input.split(/\r?\n/, 1)[0]?.includes("\t") ? "\t" : ",";
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  for (let i = 0; i < input.length; i += 1) {
+    const char = input[i];
+    if (char === '"' && quoted && input[i + 1] === '"') { cell += '"'; i += 1; }
+    else if (char === '"') quoted = !quoted;
+    else if (char === delimiter && !quoted) { row.push(cell.trim()); cell = ""; }
+    else if ((char === "\n" || char === "\r") && !quoted) {
+      if (char === "\r" && input[i + 1] === "\n") i += 1;
+      row.push(cell.trim()); cell = "";
+      if (row.some((value) => value !== "")) rows.push(row);
+      row = [];
+    } else cell += char;
+  }
+  row.push(cell.trim());
+  if (row.some((value) => value !== "")) rows.push(row);
+  return rows;
+}
+
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState('Overview');
   const [loading, setLoading] = useState(true);
@@ -146,6 +180,9 @@ export default function AdminPage() {
   const [ipoSearch, setIpoSearch] = useState('');
   const [ipoFilter, setIpoFilter] = useState('all');
 
+  const [gmpBulkText, setGmpBulkText] = useState("");
+  const [gmpBulkPreview, setGmpBulkPreview] = useState<BulkGMPPreviewRow[]>([]);
+  const [gmpBulkSaving, setGmpBulkSaving] = useState(false);
   const [gmpFormOpen, setGmpFormOpen] = useState(false);
   const [editingGMP, setEditingGMP] = useState<string | null>(null);
   const [gmpForm, setGmpForm] = useState({
@@ -473,6 +510,78 @@ export default function AdminPage() {
     }
 
     setSaving(false);
+  }
+
+  function previewBulkGMP() {
+    const rows = parseGMPBulkText(gmpBulkText);
+    const preview: BulkGMPPreviewRow[] = rows.map((cells, index) => {
+      const [ipoInput = "", valueInput = "", sourceInput = "", urlInput = "", dateInput = ""] = cells;
+      const rowNumber = index + 1;
+      if (rowNumber === 1 && /^(ipo|company|company name|slug)$/i.test(ipoInput.trim())) {
+        return { rowNumber, ipo_id: null, ipo_name: ipoInput, gmp_value: null, source: "", source_url: null, recorded_at: null, error: "Header row" };
+      }
+      const matchedIPO = ipos.find((ipo) =>
+        ipo.company_name.trim().toLowerCase() === ipoInput.trim().toLowerCase() ||
+        (ipo.slug || "").trim().toLowerCase() === ipoInput.trim().toLowerCase()
+      );
+      const value = valueInput.trim() === "" ? NaN : Number(valueInput);
+      let error: string | null = null;
+      if (!matchedIPO) error = "IPO name or slug not found";
+      else if (!Number.isFinite(value)) error = "Invalid GMP value";
+      else if (!sourceInput.trim()) error = "Source name is required";
+      let sourceUrl: string | null = urlInput.trim() || null;
+      if (!error && sourceUrl) {
+        try {
+          const parsed = new URL(sourceUrl);
+          if (!["http:", "https:"].includes(parsed.protocol)) throw new Error();
+        } catch { error = "Invalid source URL"; }
+      }
+      const date = dateInput.trim() ? new Date(dateInput.trim()) : new Date();
+      if (!error && Number.isNaN(date.getTime())) error = "Invalid recorded-at date";
+      const recordedAt = Number.isNaN(date.getTime()) ? null : date.toISOString();
+      if (!error && matchedIPO && recordedAt) {
+        const duplicate = gmps.some((existing) =>
+          existing.ipo_id === matchedIPO.id &&
+          (existing.source || "").trim().toLowerCase() === sourceInput.trim().toLowerCase() &&
+          existing.recorded_at && new Date(existing.recorded_at).getTime() === date.getTime()
+        );
+        if (duplicate) error = "Duplicate source + timestamp already exists";
+      }
+      return {
+        rowNumber, ipo_id: matchedIPO?.id || null, ipo_name: matchedIPO?.company_name || ipoInput,
+        gmp_value: Number.isFinite(value) ? value : null, source: sourceInput.trim(),
+        source_url: sourceUrl, recorded_at: recordedAt, error,
+      };
+    }).filter((row) => row.error !== "Header row");
+    setGmpBulkPreview(preview);
+    setError("");
+    setSuccess("");
+  }
+
+  async function importBulkGMP() {
+    const validRows = gmpBulkPreview.filter((row) => !row.error && row.ipo_id && row.gmp_value !== null && row.recorded_at);
+    if (!validRows.length) { setError("There are no valid GMP rows to import."); return; }
+    setGmpBulkSaving(true);
+    setError("");
+    setSuccess("");
+    const payload = validRows.map((row) => ({
+      ipo_id: row.ipo_id,
+      gmp_value: row.gmp_value,
+      source: row.source,
+      source_url: row.source_url,
+      recorded_at: row.recorded_at,
+      data_status: "unverified",
+      verified_at: null,
+    }));
+    const { error: insertError } = await supabase.from("ipo_gmp").insert(payload);
+    if (insertError) setError("Bulk GMP import failed: " + insertError.message);
+    else {
+      setSuccess(`${validRows.length} GMP observations imported successfully.`);
+      setGmpBulkText("");
+      setGmpBulkPreview([]);
+      await loadData();
+    }
+    setGmpBulkSaving(false);
   }
 
   async function deleteGMP(id: string) {
@@ -1083,6 +1192,43 @@ export default function AdminPage() {
                       ))}
                     </div>
                   ) : <p className="mt-3 text-sm text-[#73766e]">No IPO currently has observations from more than one source.</p>}
+                </div>
+
+                <div className="mb-6 rounded-xl border border-[#deded5] bg-[#fafaf7] p-4">
+                  <h3 className="font-semibold">Bulk GMP import</h3>
+                  <p className="mt-1 text-xs leading-5 text-[#73766e]">Paste CSV or tab-separated rows in this order: IPO name or slug, GMP value, source name, source URL, recorded-at date/time. The date/time is optional and defaults to now. Add a header row if helpful.</p>
+                  <textarea
+                    className={`${inputClass} mt-3 min-h-28 font-mono text-xs`}
+                    value={gmpBulkText}
+                    onChange={(event) => { setGmpBulkText(event.target.value); setGmpBulkPreview([]); }}
+                    placeholder={"IPO name, GMP, Source, Source URL, Recorded at\nExample Industries, 45, Website A, https://example.com/ipo, 2026-12-16T14:30:00"}
+                  />
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button type="button" onClick={previewBulkGMP} disabled={!gmpBulkText.trim()} className={secondaryButton}>Preview rows</button>
+                    {gmpBulkPreview.some((row) => !row.error) && (
+                      <button type="button" onClick={importBulkGMP} disabled={gmpBulkSaving} className={buttonClass}>
+                        {gmpBulkSaving ? "Importing..." : `Import ${gmpBulkPreview.filter((row) => !row.error).length} valid rows`}
+                      </button>
+                    )}
+                  </div>
+                  {gmpBulkPreview.length > 0 && (
+                    <div className="mt-4 overflow-x-auto">
+                      <p className="mb-2 text-xs font-semibold">{gmpBulkPreview.filter((row) => !row.error).length} valid · {gmpBulkPreview.filter((row) => row.error).length} skipped</p>
+                      <table className="w-full min-w-[700px] text-left text-xs">
+                        <thead><tr className="border-b border-[#deded5] text-[#73766e]"><th className="py-2 pr-3">Row</th><th className="py-2 pr-3">IPO</th><th className="py-2 pr-3">GMP</th><th className="py-2 pr-3">Source</th><th className="py-2 pr-3">Recorded at</th><th className="py-2">Validation</th></tr></thead>
+                        <tbody>{gmpBulkPreview.map((row) => (
+                          <tr key={row.rowNumber} className="border-b border-[#e9e8e1]">
+                            <td className="py-2 pr-3">{row.rowNumber}</td>
+                            <td className="py-2 pr-3">{row.ipo_name || "—"}</td>
+                            <td className="py-2 pr-3">{row.gmp_value === null ? "—" : `₹${row.gmp_value}`}</td>
+                            <td className="py-2 pr-3">{row.source || "—"}</td>
+                            <td className="py-2 pr-3">{row.recorded_at ? formatDate(row.recorded_at) : "—"}</td>
+                            <td className={`py-2 ${row.error ? "text-red-600" : "text-[#28734d]"}`}>{row.error || "Ready"}</td>
+                          </tr>
+                        ))}</tbody>
+                      </table>
+                    </div>
+                  )}
                 </div>
 
                 {gmpFormOpen && (
