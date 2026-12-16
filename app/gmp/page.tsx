@@ -124,6 +124,7 @@ export default function GMPPage() {
         const missingQuoteRecords = (currentIpos || [])
           .filter((ipo) => !quotedIpoIds.has(ipo.id))
           .map((ipo) => ({
+            ...ipo,
             id: `missing-${ipo.id}`,
             ipo_id: ipo.id,
             gmp_value: null,
@@ -131,7 +132,6 @@ export default function GMPPage() {
             source_url: null,
             recorded_at: null,
             data_status: null,
-            ...ipo,
           })) as GMPRecord[];
         setRecords([...quoteRecords, ...missingQuoteRecords]);
         setLoading(false);
