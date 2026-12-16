@@ -54,7 +54,7 @@ function extractRows(html: string) {
       if (!cells.length) continue;
       if (companyIndex < 0 || gmpIndex < 0) {
         const headers = cells.map((cell) => cell.toLowerCase());
-        const companyCandidate = headers.findIndex((cell) => /ipo|company|issue name|name/.test(cell));
+        const companyCandidate = headers.findIndex((cell) => /ipo|company|issue|name/.test(cell));
         const gmpCandidate = headers.findIndex((cell) => /gmp|grey|gray|premium/.test(cell));
         if (companyCandidate >= 0 && gmpCandidate >= 0) {
           companyIndex = companyCandidate;
@@ -126,7 +126,32 @@ Deno.serve(async (req: Request) => {
         html = (await response.text()).slice(0, 2_000_000);
       } finally { clearTimeout(timeout); }
 
-      const tableRows = extractRows(html);
+      let tableRows = extractRows(html);
+      if (source.source_name.toLowerCase() === "investorgain") {
+        const now = new Date();
+        const year = now.getUTCFullYear();
+        const month = now.getUTCMonth() + 1;
+        const fyStart = month >= 4 ? year : year - 1;
+        const fiscalYear = `${fyStart}-${String((fyStart + 1) % 100).padStart(2, "0")}`;
+        const apiUrl = `https://webnodejs.investorgain.com/cloud/v2/report/data-read/331/1/${month}/${year}/${fiscalYear}/0/all?search=`;
+        const apiResponse = await fetch(apiUrl, {
+          headers: {
+            Accept: "application/json",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36",
+            Referer: "https://www.investorgain.com/",
+          },
+          signal: AbortSignal.timeout(12000),
+        });
+        if (!apiResponse.ok) throw new Error(`InvestorGain API returned HTTP ${apiResponse.status}`);
+        const apiData = await apiResponse.json();
+        const reportRows = Array.isArray(apiData?.reportTableData) ? apiData.reportTableData : [];
+        if (!reportRows.length) throw new Error("InvestorGain API returned no report rows");
+        tableRows = reportRows.map((row: Record<string, unknown>) => {
+          const name = cleanText(String(row.Name ?? row.name ?? ""));
+          const gmp = cleanText(String(row.GMP ?? row.gmp ?? ""));
+          return [name, gmp, JSON.stringify(row).slice(0, 300)];
+        }).filter((row: string[]) => row[0] && row[1]);
+      }
       const candidates = new Map<string, { ipo_id: string; company_name: string; gmp_value: number; source: string; source_url: string; recorded_at: string; excerpt: string }>();
       for (const row of tableRows) {
         const name = row[0];
