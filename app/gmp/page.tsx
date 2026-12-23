@@ -364,7 +364,7 @@ export default function GMPPage() {
               {records.length ? (
                 <table className="w-full min-w-[700px] text-left text-sm">
                   <thead className="bg-[#f0efe8] text-[10px] uppercase tracking-wider text-[#77796f]">
-                    <tr><th className="px-5 py-3">IPO</th><th className="px-5 py-3">GMP / share</th><th className="px-5 py-3">Source</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Recorded at</th></tr>
+                    <tr><th className="px-5 py-3">IPO</th><th className="px-5 py-3">GMP / share</th><th className="px-5 py-3">Source</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Last seen</th></tr>
                   </thead>
                   <tbody>
                     {records.map((record) => (
