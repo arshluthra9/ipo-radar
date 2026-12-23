@@ -119,12 +119,14 @@ export default function ExplorerPage() {
         (ipo.ipo_type || '').toLowerCase().includes(term);
 
       const status = (ipo.status || '').toLowerCase();
-      const isUpcoming = status === 'upcoming' || (!!ipo.open_date && ipo.open_date > today && status !== 'listed');
+      const isUpcoming = !!ipo.open_date && ipo.open_date > today && status !== 'listed';
+      const isPipeline = status === 'upcoming' && !ipo.open_date;
       const isOngoing = status === 'open' || status === 'ongoing';
 
       const matchesCategory =
         category === 'Current & upcoming' ||
         (category === 'Upcoming' && isUpcoming) ||
+        (category === 'Pipeline' && isPipeline) ||
         (category === 'Ongoing' && isOngoing) ||
         (category === 'Closed' && status === 'closed') ||
         (category === 'Listed' && status === 'listed');
@@ -200,7 +202,7 @@ export default function ExplorerPage() {
                 Listing stage
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
-                {['Current & upcoming', 'Upcoming', 'Ongoing', 'Closed', 'Listed'].map((item) => (
+                {['Current & upcoming', 'Upcoming', 'Pipeline', 'Ongoing', 'Closed', 'Listed'].map((item) => (
                   <button
                     key={item}
                     type="button"
