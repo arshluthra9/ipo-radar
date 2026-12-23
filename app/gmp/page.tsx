@@ -288,10 +288,15 @@ export default function GMPPage() {
               Listed IPOs ({listedRecords.length})
             </button>
           </div>
+          {ipoView === 'listed' && (
+            <p className="mt-3 text-xs leading-5 text-[#77796f]">
+              Historical listed-IPO GMP coverage is partial. Additional listed history will be added in a future website update.
+            </p>
+          )}
 
           <div className="mt-3 overflow-hidden border-y border-[#d8d8cc]">
             <div className="hidden grid-cols-[1.5fr_0.8fr_1fr_1fr] gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.3px] text-[#77796f] md:grid">
-              <span>IPO company</span><span>Source median / share</span><span>Source comparison</span><span>Recorded / freshness</span>
+              <span>IPO company</span><span>Source median / share</span><span>Source comparison</span><span>Last seen / freshness</span>
             </div>
             {loading ? (
               <div className="flex min-h-48 items-center justify-center text-sm text-[#77796f]">Loading stored GMP quotes…</div>
