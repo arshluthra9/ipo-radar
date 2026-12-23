@@ -234,7 +234,7 @@ export default function GMPPage() {
           <div>
             <h1 className="text-5xl font-semibold tracking-[-2px] sm:text-6xl">GMP Tracker<span className="text-[#28734d]">.</span></h1>
             <p className="mt-4 max-w-2xl text-base leading-7 text-[#686b62]">
-              A source-attributed record of unofficial grey-market premium quotes. See the latest recorded indication for each IPO and inspect earlier observations. This page refreshes automatically while open.
+              A source-attributed record of unofficial grey-market premium quotes. The headline uses the median of each source’s latest checked value, with wide disagreements highlighted. This page refreshes automatically while open.
             </p>
           </div>
           <div className="border-l-2 border-[#28734d] pl-5">
