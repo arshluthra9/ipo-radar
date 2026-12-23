@@ -48,6 +48,18 @@ type SourceScan = {
   error?: string;
 };
 
+type CronJobHealth = {
+  job_name: string;
+  schedule: string;
+  active: boolean;
+  last_status: string | null;
+  last_started_at: string | null;
+  last_finished_at: string | null;
+  successes_24h: number;
+  failures_24h: number;
+  last_message: string | null;
+};
+
 type SourceForm = {
   source_name: string;
   source_url: string;
@@ -78,6 +90,7 @@ function dateLabel(value: string | null) {
 
 export default function AdminGMPSourcesPage() {
   const [sources, setSources] = useState<GMPSource[]>([]);
+  const [cronHealth, setCronHealth] = useState<CronJobHealth | null>(null);
   const [form, setForm] = useState<SourceForm>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
@@ -117,12 +130,14 @@ export default function AdminGMPSourcesPage() {
   }
 
   async function loadSources() {
-    const { data, error: queryError } = await supabase
-      .from('ipo_gmp_sources')
-      .select('*')
-      .order('source_name', { ascending: true });
-    if (queryError) setError('Could not load GMP sources: ' + queryError.message);
-    else setSources((data || []) as GMPSource[]);
+    const [sourceResult, healthResult] = await Promise.all([
+      supabase.from('ipo_gmp_sources').select('*').order('source_name', { ascending: true }),
+      supabase.rpc('admin_cron_health'),
+    ]);
+    if (sourceResult.error) setError('Could not load GMP sources: ' + sourceResult.error.message);
+    else setSources((sourceResult.data || []) as GMPSource[]);
+    const jobs = (healthResult.data || []) as CronJobHealth[];
+    setCronHealth(jobs.find((job) => job.job_name === 'ipo-radar-gmp-refresh-every-4-hours') || null);
     setLoading(false);
   }
 
@@ -233,6 +248,28 @@ export default function AdminGMPSourcesPage() {
           </div>
           <button onClick={startAdd} className="rounded-lg bg-[#28734d] px-5 py-3 text-sm font-semibold text-white hover:bg-[#205c3d]">+ Add source</button>
         </div>
+
+        <section className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="GMP automation health">
+          <div className="rounded-xl border border-[#deded5] bg-white p-4">
+            <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Automatic schedule</p>
+            <p className="mt-2 text-lg font-semibold">{cronHealth?.active ? 'Active' : 'Not active'}</p>
+            <p className="mt-1 text-xs text-[#77796f]">{cronHealth?.schedule || 'Schedule unavailable'}</p>
+          </div>
+          <div className="rounded-xl border border-[#deded5] bg-white p-4">
+            <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Last scheduled run</p>
+            <p className="mt-2 text-sm font-semibold">{dateLabel(cronHealth?.last_started_at || null)}</p>
+            <p className="mt-1 text-xs text-[#77796f]">{cronHealth?.last_status || 'No run recorded'}</p>
+          </div>
+          <div className="rounded-xl border border-[#deded5] bg-white p-4">
+            <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Successful runs · 24h</p>
+            <p className="mt-2 text-2xl font-semibold tabular-nums">{cronHealth?.successes_24h ?? '—'}</p>
+          </div>
+          <div className="rounded-xl border border-[#deded5] bg-white p-4">
+            <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Failed runs · 24h</p>
+            <p className="mt-2 text-2xl font-semibold tabular-nums">{cronHealth?.failures_24h ?? '—'}</p>
+            {cronHealth?.last_message && cronHealth.last_status === 'failed' && <p className="mt-1 text-xs text-[#a33d31]">{cronHealth.last_message}</p>}
+          </div>
+        </section>
 
         {error && <div role="alert" className="mt-6 border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</div>}
         {success && <div role="status" className="mt-6 border border-[#b8d8c3] bg-[#edf6ef] p-4 text-sm text-[#205c3d]">{success}</div>}
