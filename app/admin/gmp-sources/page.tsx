@@ -244,7 +244,7 @@ export default function AdminGMPSourcesPage() {
         <div className="mt-3 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">GMP Source Directory<span className="text-[#28734d]">.</span></h1>
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-[#686b62]">Maintain the websites IPO RADAR checks for GMP updates. Enabled sources with supported HTML table layouts are scanned automatically every four hours; new websites may need parser support before their values can be collected.</p>
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-[#686b62]">Maintain the websites IPO RADAR checks for GMP updates. Enabled automatic sources are checked every four hours; supported HTML tables and source-specific APIs are parsed. New websites may need parser support before their values can be collected.</p>
           </div>
           <button onClick={startAdd} className="rounded-lg bg-[#28734d] px-5 py-3 text-sm font-semibold text-white hover:bg-[#205c3d]">+ Add source</button>
         </div>
