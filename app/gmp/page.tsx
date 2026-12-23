@@ -167,7 +167,8 @@ export default function GMPPage() {
         if (!latestBySource.has(sourceKey)) latestBySource.set(sourceKey, record);
       });
       const sourceQuotes = Array.from(latestBySource.values());
-      const numericValues = sourceQuotes
+      const freshSourceQuotes = sourceQuotes.filter((record) => !freshness(record.recorded_at).stale);
+      const numericValues = freshSourceQuotes
         .map((record) => record.gmp_value)
         .filter((value): value is number => value !== null && Number.isFinite(Number(value)))
         .map(Number)
@@ -180,9 +181,9 @@ export default function GMPPage() {
         : null;
       return {
         ...sorted[0],
-        gmp_value: sourceMedian ?? sorted[0].gmp_value,
-        sourceQuotes,
-        sourceCount: sourceQuotes.length,
+        gmp_value: sourceMedian,
+        sourceQuotes: freshSourceQuotes,
+        sourceCount: freshSourceQuotes.length,
         sourceLow: numericValues.length ? numericValues[0] : null,
         sourceHigh: numericValues.length ? numericValues[numericValues.length - 1] : null,
         sourceMedian,
