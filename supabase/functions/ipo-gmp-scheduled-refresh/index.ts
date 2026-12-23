@@ -131,8 +131,9 @@ Deno.serve(async (req: Request) => {
 
   const { data: ipos, error: ipoError } = await supabase
     .from("ipos")
-    .select("id, company_name, slug, status, listing_date")
+    .select("id, company_name, slug, status, listing_date, ipo_type")
     .eq("is_duplicate", false)
+    .neq("ipo_type", "ncd")
     .in("status", ["open", "upcoming", "closed"])
     .limit(1000);
   if (ipoError) return respond({ error: "ipo_directory_unavailable", message: ipoError.message }, 500);
