@@ -162,7 +162,7 @@ export default function ExplorerPage() {
         </div>
 
         <div className="mt-10 border border-[#d8d8cc] bg-[#eeede6] px-5 py-4 text-sm leading-6 text-[#686b62]">
-          IPO RADAR currently focuses on upcoming, active and current-year IPOs. Broader historical coverage will be added in a future website update.
+          IPO RADAR currently focuses on upcoming, active and current-year IPOs. Early-stage pipeline records show their filing stage; issue dates may be announced later. Broader historical coverage will be added in a future website update.
         </div>
 
         <div className="mt-8 border-y border-[#deded4] py-8">
