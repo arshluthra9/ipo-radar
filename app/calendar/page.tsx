@@ -95,7 +95,7 @@ export default function CalendarPage() {
     } else if (status === 'Closed') {
       query = query.eq('status', 'closed').gte('close_date', recentClosedStart());
     } else {
-      query = query.or(`and(status.eq.listed,listing_date.gte.${currentYearStart()}),and(status.eq.closed,close_date.gte.${recentClosedStart()}),status.in.(upcoming,open,ongoing),and(status.eq.unknown,open_date.gte.${indiaToday()})`);
+      query = query.or(`and(status.eq.listed,listing_date.gte.${currentYearStart()}),and(status.eq.closed,close_date.gte.${recentClosedStart()}),and(status.eq.upcoming,open_date.gte.${indiaToday()}),status.in.(open,ongoing),and(status.eq.unknown,open_date.gte.${indiaToday()})`);
     }
 
     const term = search.trim().replace(/[,%()]/g, ' ');
