@@ -110,10 +110,11 @@ export default function GMPPage() {
 
       const { data: currentIpos, error: currentIposError } = await supabase
         .from('ipos')
-        .select('id, company_name, slug, price_band, issue_price, status, listing_date, ipo_type')
+        .select('id, company_name, slug, price_band, issue_price, status, listing_date, open_date, close_date, ipo_type')
         .in('status', ['open', 'upcoming', 'closed'])
         .eq('is_duplicate', false)
-        .neq('ipo_type', 'ncd');
+        .neq('ipo_type', 'ncd')
+        .or('open_date.not.is.null,close_date.not.is.null,listing_date.not.is.null');
       if (currentIposError) {
         if (!cancelled) {
           if (initial) {
