@@ -110,19 +110,20 @@ Deno.serve(async (req: Request) => {
   const today = `${indiaDate.year}-${indiaDate.month}-${indiaDate.day}`;
 
   // Keep IPO lifecycle labels aligned with their dates during every scheduled GMP run.
+  const notYetListed = `listing_date.is.null,listing_date.gt.${today}`;
   const statusSyncResults = await Promise.all([
     supabase.from("ipos").update({ status: "listed", updated_at: checkedAt })
-      .eq("is_duplicate", false).in("status", ["open", "upcoming", "closed"])
+      .eq("is_duplicate", false).in("status", ["unknown", "open", "upcoming", "closed"])
       .not("listing_date", "is", null).lte("listing_date", today),
     supabase.from("ipos").update({ status: "closed", updated_at: checkedAt })
-      .eq("is_duplicate", false).in("status", ["open", "upcoming"])
-      .is("listing_date", null).lt("close_date", today),
+      .eq("is_duplicate", false).in("status", ["unknown", "open", "upcoming"])
+      .or(notYetListed).lt("close_date", today),
     supabase.from("ipos").update({ status: "upcoming", updated_at: checkedAt })
-      .eq("is_duplicate", false).in("status", ["open", "closed"])
-      .is("listing_date", null).gt("open_date", today),
+      .eq("is_duplicate", false).in("status", ["unknown", "open", "closed"])
+      .or(notYetListed).gt("open_date", today),
     supabase.from("ipos").update({ status: "open", updated_at: checkedAt })
-      .eq("is_duplicate", false).in("status", ["upcoming", "closed"])
-      .is("listing_date", null).lte("open_date", today)
+      .eq("is_duplicate", false).in("status", ["unknown", "upcoming", "closed"])
+      .or(notYetListed).lte("open_date", today)
       .or(`close_date.gte.${today},close_date.is.null`),
   ]);
   const statusSyncErrors = statusSyncResults
