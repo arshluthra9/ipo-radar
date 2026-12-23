@@ -252,13 +252,13 @@ export default function AdminGMPSourcesPage() {
         <section className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="GMP automation health">
           <div className="rounded-xl border border-[#deded5] bg-white p-4">
             <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Automatic schedule</p>
-            <p className="mt-2 text-lg font-semibold">{cronHealth?.active ? 'Active' : 'Not active'}</p>
-            <p className="mt-1 text-xs text-[#77796f]">{cronHealth?.schedule || 'Schedule unavailable'}</p>
+            <p className="mt-2 text-lg font-semibold">{cronHealth ? (cronHealth.active ? 'Active' : 'Paused') : 'Status unavailable'}</p>
+            <p className="mt-1 text-xs text-[#77796f]">{cronHealth?.schedule || 'Status unavailable'}</p>
           </div>
           <div className="rounded-xl border border-[#deded5] bg-white p-4">
             <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Last scheduled run</p>
             <p className="mt-2 text-sm font-semibold">{dateLabel(cronHealth?.last_started_at || null)}</p>
-            <p className="mt-1 text-xs text-[#77796f]">{cronHealth?.last_status || 'No run recorded'}</p>
+            <p className="mt-1 text-xs text-[#77796f]">{cronHealth?.last_status || (cronHealth ? 'No run recorded' : 'Status unavailable')}</p>
           </div>
           <div className="rounded-xl border border-[#deded5] bg-white p-4">
             <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Successful runs · 24h</p>
