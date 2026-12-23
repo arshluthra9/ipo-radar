@@ -94,8 +94,10 @@ export default function GMPPage() {
           .eq('is_duplicate', false);
         if (ipoError) {
           if (!cancelled) {
-            setError('Quotes loaded, but the related IPO names could not be matched.');
-            setRecords([]);
+            if (initial) {
+              setError('Quotes loaded, but the related IPO names could not be matched.');
+              setRecords([]);
+            }
             setLoading(false);
           }
           return;
@@ -140,13 +142,22 @@ export default function GMPPage() {
         const indiaToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
         const visibleMissing = missingQuoteRecords.filter((ipo) => !ipo.listing_date || ipo.listing_date > indiaToday);
         setRecords([...quoteRecords.filter((ipo) => ipo.ipo_type?.toLowerCase() !== 'ncd'), ...visibleMissing]);
+        setError('');
         setLoading(false);
       }
     }
 
     loadGMP(true);
-    const refreshTimer = window.setInterval(() => { if (!cancelled) void loadGMP(false); }, 5 * 60 * 1000);
-    return () => { cancelled = true; window.clearInterval(refreshTimer); };
+    const refreshIfVisible = () => {
+      if (!cancelled && document.visibilityState === 'visible') void loadGMP(false);
+    };
+    const refreshTimer = window.setInterval(refreshIfVisible, 5 * 60 * 1000);
+    document.addEventListener('visibilitychange', refreshIfVisible);
+    return () => {
+      cancelled = true;
+      window.clearInterval(refreshTimer);
+      document.removeEventListener('visibilitychange', refreshIfVisible);
+    };
   }, []);
 
   const latestRecords = useMemo(() => {
