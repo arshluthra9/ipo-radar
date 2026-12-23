@@ -296,7 +296,7 @@ export default function GMPPage() {
 
           <div className="mt-3 overflow-hidden border-y border-[#d8d8cc]">
             <div className="hidden grid-cols-[1.5fr_0.8fr_1fr_1fr] gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.3px] text-[#77796f] md:grid">
-              <span>IPO company</span><span>Source median / share</span><span>Source comparison</span><span>Last seen / freshness</span>
+              <span>IPO company</span><span>Source median / share</span><span>Source comparison</span><span>Last checked / freshness</span>
             </div>
             {loading ? (
               <div className="flex min-h-48 items-center justify-center text-sm text-[#77796f]">Loading stored GMP quotes…</div>
@@ -329,7 +329,7 @@ export default function GMPPage() {
                         <p key={quote.id} className="text-xs">
                           {quote.source_url ? <a href={quote.source_url} target="_blank" rel="noopener noreferrer" className="text-[#28734d] underline underline-offset-2">{quote.source || 'Open source'}</a> : quote.source || 'Source not recorded'}
                           <span className="ml-2 font-semibold tabular-nums">{quote.gmp_value == null ? '—' : `₹${Number(quote.gmp_value).toLocaleString('en-IN')}`}</span>
-                          <span className="ml-2 text-[10px] text-[#77796f]">Seen {formatDate(quote.last_seen_at || quote.recorded_at)}</span>
+                          <span className="ml-2 text-[10px] text-[#77796f]">Checked {formatDate(quote.last_seen_at || quote.recorded_at)}</span>
                         </p>
                       ))}
                       {record.sourceQuotes.length > 4 && <p className="text-[10px] text-[#77796f]">+{record.sourceQuotes.length - 4} more sources in history</p>}
@@ -362,7 +362,7 @@ export default function GMPPage() {
           >
             <span>
               <span className="block text-lg font-semibold">GMP observation history</span>
-              <span className="mt-1 block text-xs text-[#77796f]">Latest {records.length} source observations · last seen newest first</span>
+              <span className="mt-1 block text-xs text-[#77796f]">Latest {records.length} source observations · last checked newest first</span>
             </span>
             <span className="text-sm font-semibold text-[#28734d]">{showHistory ? 'Hide history −' : 'View history +'}</span>
           </button>
@@ -371,7 +371,7 @@ export default function GMPPage() {
               {records.length ? (
                 <table className="w-full min-w-[700px] text-left text-sm">
                   <thead className="bg-[#f0efe8] text-[10px] uppercase tracking-wider text-[#77796f]">
-                    <tr><th className="px-5 py-3">IPO</th><th className="px-5 py-3">GMP / share</th><th className="px-5 py-3">Source</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Last seen</th></tr>
+                    <tr><th className="px-5 py-3">IPO</th><th className="px-5 py-3">GMP / share</th><th className="px-5 py-3">Source</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Last checked</th></tr>
                   </thead>
                   <tbody>
                     {records.map((record) => (
