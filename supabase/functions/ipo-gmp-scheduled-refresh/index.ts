@@ -183,7 +183,7 @@ Deno.serve(async (req: Request) => {
         if (!reportRows.length) throw new Error("InvestorGain API returned no report rows");
         tableRows = reportRows.map((row: Record<string, unknown>) => {
           const name = cleanText(String(row["~ipo_name"] ?? row.Name ?? row.name ?? ""));
-          const gmp = cleanText(String(row.GMP ?? row.gmp ?? ""));
+          const gmp = cleanText(String(row["~max_gmp1"] ?? row.GMP ?? row.gmp ?? ""));
           return [name, gmp, JSON.stringify(row).slice(0, 300)];
         }).filter((row: string[]) => row[0] && row[1]);
       }
