@@ -11,6 +11,7 @@ type GMPRecord = {
   source: string | null;
   source_url: string | null;
   recorded_at: string | null;
+  last_seen_at?: string | null;
   data_status: string | null;
   status?: string | null;
   company_name?: string;
@@ -71,7 +72,7 @@ export default function GMPPage() {
       if (initial) setError('');
       const { data, error: gmpError } = await supabase
         .from('ipo_gmp')
-        .select('id, ipo_id, gmp_value, source, source_url, recorded_at, data_status')
+        .select('id, ipo_id, gmp_value, source, source_url, recorded_at, last_seen_at, data_status')
         .order('recorded_at', { ascending: false })
         .limit(500);
 
@@ -175,7 +176,7 @@ export default function GMPPage() {
 
     return Array.from(groups.values()).map((group) => {
       const sorted = [...group].sort((a, b) =>
-        new Date(b.recorded_at || 0).getTime() - new Date(a.recorded_at || 0).getTime()
+        new Date(b.last_seen_at || b.recorded_at || 0).getTime() - new Date(a.last_seen_at || a.recorded_at || 0).getTime()
       );
       const latestBySource = new Map<string, GMPRecord>();
       sorted.forEach((record) => {
@@ -184,7 +185,7 @@ export default function GMPPage() {
         if (!latestBySource.has(sourceKey)) latestBySource.set(sourceKey, record);
       });
       const sourceQuotes = Array.from(latestBySource.values());
-      const freshSourceQuotes = sourceQuotes.filter((record) => !freshness(record.recorded_at).stale);
+      const freshSourceQuotes = sourceQuotes.filter((record) => !freshness(record.last_seen_at || record.recorded_at).stale);
       const numericValues = freshSourceQuotes
         .map((record) => record.gmp_value)
         .filter((value): value is number => value !== null && Number.isFinite(Number(value)))
@@ -222,7 +223,7 @@ export default function GMPPage() {
 
   const quotedCount = activeRecords.filter((record) => record.sourceCount > 0).length;
   const contributingSources = new Set(activeRecords.flatMap((record) => record.sourceQuotes.map((quote) => quote.source).filter((source): source is string => !!source))).size;
-  const staleCount = activeRecords.filter((record) => freshness(record.recorded_at).stale || record.data_status === 'stale').length;
+  const staleCount = activeRecords.filter((record) => freshness(record.last_seen_at || record.recorded_at).stale || record.data_status === 'stale').length;
 
   return (
     <main className="min-h-screen bg-[#f7f6f1] text-[#20251f]">
@@ -328,7 +329,7 @@ export default function GMPPage() {
                     </div>
                   </div>
                   <div>
-                    <p className="text-xs text-[#686b62]">{formatDate(record.recorded_at)}</p>
+                    <p className="text-xs text-[#686b62]">{formatDate(record.last_seen_at || record.recorded_at)}</p>
                     <p className={`mt-1 text-[10px] font-semibold ${age.stale ? 'text-[#a16b36]' : 'text-[#28734d]'}`}>{age.label}</p>
                   </div>
                 </article>
