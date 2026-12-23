@@ -99,6 +99,29 @@ Deno.serve(async (req: Request) => {
   if (sourceError) return respond({ error: "source_directory_unavailable", message: sourceError.message }, 500);
   if (!sources?.length) return respond({ error: "no_enabled_sources", message: "There are no enabled GMP sources to scan." }, 400);
 
+  const checkedAt = new Date().toISOString();
+  const today = checkedAt.slice(0, 10);
+
+  // Keep IPO lifecycle labels aligned with their dates during every scheduled GMP run.
+  const statusSyncResults = await Promise.all([
+    supabase.from("ipos").update({ status: "listed", updated_at: checkedAt })
+      .eq("is_duplicate", false).in("status", ["open", "upcoming", "closed"])
+      .not("listing_date", "is", null).lte("listing_date", today),
+    supabase.from("ipos").update({ status: "closed", updated_at: checkedAt })
+      .eq("is_duplicate", false).in("status", ["open", "upcoming"])
+      .is("listing_date", null).lt("close_date", today),
+    supabase.from("ipos").update({ status: "upcoming", updated_at: checkedAt })
+      .eq("is_duplicate", false).in("status", ["open", "closed"])
+      .is("listing_date", null).gt("open_date", today),
+    supabase.from("ipos").update({ status: "open", updated_at: checkedAt })
+      .eq("is_duplicate", false).in("status", ["upcoming", "closed"])
+      .is("listing_date", null).lte("open_date", today)
+      .or(`close_date.gte.${today},close_date.is.null`),
+  ]);
+  const statusSyncErrors = statusSyncResults
+    .filter((result) => result.error)
+    .map((result) => result.error?.message);
+
   const { data: ipos, error: ipoError } = await supabase
     .from("ipos")
     .select("id, company_name, slug, status, listing_date")
@@ -106,8 +129,6 @@ Deno.serve(async (req: Request) => {
     .in("status", ["open", "upcoming", "closed"])
     .limit(1000);
   if (ipoError) return respond({ error: "ipo_directory_unavailable", message: ipoError.message }, 500);
-
-  const checkedAt = new Date().toISOString();
   const results = await Promise.all(sources.map(async (source) => {
     try {
       const parsedUrl = new URL(source.source_url);
