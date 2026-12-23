@@ -64,9 +64,9 @@ export default function GMPPage() {
 
   useEffect(() => {
     let cancelled = false;
-    async function loadGMP() {
-      setLoading(true);
-      setError('');
+    async function loadGMP(initial = false) {
+      if (initial) setLoading(true);
+      if (initial) setError('');
       const { data, error: gmpError } = await supabase
         .from('ipo_gmp')
         .select('id, ipo_id, gmp_value, source, source_url, recorded_at, data_status')
@@ -87,7 +87,7 @@ export default function GMPPage() {
       if (ids.length) {
         const { data: ipoRows, error: ipoError } = await supabase
           .from('ipos')
-          .select('id, company_name, slug, price_band, issue_price, status')
+          .select('id, company_name, slug, price_band, issue_price, status, listing_date')
           .in('id', ids)
           .eq('is_duplicate', false);
         if (ipoError) {
@@ -103,7 +103,7 @@ export default function GMPPage() {
 
       const { data: currentIpos, error: currentIposError } = await supabase
         .from('ipos')
-        .select('id, company_name, slug, price_band, issue_price, status')
+        .select('id, company_name, slug, price_band, issue_price, status, listing_date')
         .in('status', ['open', 'upcoming', 'closed'])
         .eq('is_duplicate', false);
       if (currentIposError) {
@@ -134,13 +134,16 @@ export default function GMPPage() {
             recorded_at: null,
             data_status: null,
           })) as GMPRecord[];
-        setRecords([...quoteRecords, ...missingQuoteRecords]);
+        const indiaToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+        const visibleMissing = missingQuoteRecords.filter((ipo) => !ipo.listing_date || ipo.listing_date > indiaToday);
+        setRecords([...quoteRecords, ...visibleMissing]);
         setLoading(false);
       }
     }
 
-    loadGMP();
-    return () => { cancelled = true; };
+    loadGMP(true);
+    const refreshTimer = window.setInterval(() => { if (!cancelled) void loadGMP(false); }, 5 * 60 * 1000);
+    return () => { cancelled = true; window.clearInterval(refreshTimer); };
   }, []);
 
   const latestRecords = useMemo(() => {
@@ -199,7 +202,7 @@ export default function GMPPage() {
   );
 
   const quotedCount = activeRecords.filter((record) => record.sourceCount > 0).length;
-  const verifiedCount = activeRecords.filter((record) => record.data_status === 'source_checked').length;
+  const contributingSources = new Set(activeRecords.flatMap((record) => record.sourceQuotes.map((quote) => quote.source).filter((source): source is string => !!source))).size;
   const staleCount = activeRecords.filter((record) => freshness(record.recorded_at).stale || record.data_status === 'stale').length;
 
   return (
@@ -210,7 +213,7 @@ export default function GMPPage() {
           <div>
             <h1 className="text-5xl font-semibold tracking-[-2px] sm:text-6xl">GMP Tracker<span className="text-[#28734d]">.</span></h1>
             <p className="mt-4 max-w-2xl text-base leading-7 text-[#686b62]">
-              A source-attributed record of unofficial grey-market premium quotes. See the latest recorded indication for each IPO and inspect earlier observations.
+              A source-attributed record of unofficial grey-market premium quotes. See the latest recorded indication for each IPO and inspect earlier observations. This page refreshes automatically while open.
             </p>
           </div>
           <div className="border-l-2 border-[#28734d] pl-5">
@@ -229,8 +232,8 @@ export default function GMPPage() {
             <p className="mt-2 text-2xl font-semibold tabular-nums">{loading ? '—' : quotedCount}</p>
           </div>
           <div className="border border-[#deded4] bg-white/70 p-5">
-            <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Source checked</p>
-            <p className="mt-2 text-2xl font-semibold tabular-nums">{loading ? '—' : verifiedCount}</p>
+            <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Sources contributing</p>
+            <p className="mt-2 text-2xl font-semibold tabular-nums">{loading ? '—' : contributingSources}</p>
           </div>
           <div className="border border-[#deded4] bg-white/70 p-5">
             <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Stale / ageing</p>
