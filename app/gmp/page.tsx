@@ -17,6 +17,7 @@ type GMPRecord = {
   slug?: string | null;
   price_band?: string | null;
   issue_price?: string | number | null;
+  listing_date?: string | null;
 };
 
 function issuePrice(record: GMPRecord) {
