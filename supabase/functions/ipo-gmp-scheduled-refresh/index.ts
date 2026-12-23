@@ -163,9 +163,7 @@ Deno.serve(async (req: Request) => {
 
       let tableRows = extractRows(html);
       if (source.source_name.toLowerCase() === "investorgain") {
-        const now = new Date();
-        const year = now.getUTCFullYear();
-        const month = now.getUTCMonth() + 1;
+        const [year, month] = today.split("-").map(Number);
         const fyStart = month >= 4 ? year : year - 1;
         const fiscalYear = `${fyStart}-${String((fyStart + 1) % 100).padStart(2, "0")}`;
         const apiUrl = `https://webnodejs.investorgain.com/cloud/v2/report/data-read/331/1/${month}/${year}/${fiscalYear}/0/all?search=`;
