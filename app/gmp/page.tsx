@@ -77,15 +77,17 @@ export default function GMPPage() {
 
       if (gmpError) {
         if (!cancelled) {
-          setError('GMP records could not be loaded right now. Please try again later.');
-          setRecords([]);
+          if (initial) {
+            setError('GMP records could not be loaded right now. Please try again later.');
+            setRecords([]);
+          }
           setLoading(false);
         }
         return;
       }
 
       const ids = Array.from(new Set((data || []).map((row) => row.ipo_id).filter((id): id is string => !!id)));
-      let companies: { id: string; company_name: string; slug: string | null; price_band: string | null; issue_price: string | number | null; status: string | null }[] = [];
+      let companies: { id: string; company_name: string; slug: string | null; price_band: string | null; issue_price: string | number | null; status: string | null; listing_date: string | null; ipo_type: string | null }[] = [];
       if (ids.length) {
         const { data: ipoRows, error: ipoError } = await supabase
           .from('ipos')
@@ -113,8 +115,10 @@ export default function GMPPage() {
         .neq('ipo_type', 'ncd');
       if (currentIposError) {
         if (!cancelled) {
-          setError('GMP quotes loaded, but current IPO coverage could not be checked.');
-          setRecords([]);
+          if (initial) {
+            setError('GMP quotes loaded, but current IPO coverage could not be checked.');
+            setRecords([]);
+          }
           setLoading(false);
         }
         return;
