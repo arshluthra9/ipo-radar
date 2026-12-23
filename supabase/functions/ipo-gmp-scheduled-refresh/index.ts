@@ -100,7 +100,14 @@ Deno.serve(async (req: Request) => {
   if (!sources?.length) return respond({ error: "no_enabled_sources", message: "There are no enabled GMP sources to scan." }, 400);
 
   const checkedAt = new Date().toISOString();
-  const today = checkedAt.slice(0, 10);
+  const indiaDateParts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const indiaDate = Object.fromEntries(indiaDateParts.map((part) => [part.type, part.value]));
+  const today = `${indiaDate.year}-${indiaDate.month}-${indiaDate.day}`;
 
   // Keep IPO lifecycle labels aligned with their dates during every scheduled GMP run.
   const statusSyncResults = await Promise.all([
