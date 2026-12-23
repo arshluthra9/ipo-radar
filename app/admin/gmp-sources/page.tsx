@@ -255,7 +255,7 @@ export default function AdminGMPSourcesPage() {
           <div className="rounded-xl border border-[#deded5] bg-white p-4">
             <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Automatic schedule</p>
             <p className="mt-2 text-lg font-semibold">{cronHealth ? (cronHealth.active ? 'Active' : 'Paused') : 'Status unavailable'}</p>
-            <p className="mt-1 text-xs text-[#77796f]">{cronHealth?.schedule || 'Status unavailable'}</p>
+            <p className="mt-1 text-xs text-[#77796f]">{cronHealth ? (cronHealth.schedule === '0 */4 * * *' ? 'Every 4 hours' : cronHealth.schedule) : 'Status unavailable'}</p>
           </div>
           <div className="rounded-xl border border-[#deded5] bg-white p-4">
             <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Last scheduled run</p>
@@ -274,7 +274,7 @@ export default function AdminGMPSourcesPage() {
           <div className="rounded-xl border border-[#deded5] bg-white p-4">
             <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">IPO master refresh</p>
             <p className="mt-2 text-lg font-semibold">{ipoMasterHealth ? (ipoMasterHealth.active ? 'Active' : 'Paused') : 'Status unavailable'}</p>
-            <p className="mt-1 text-xs text-[#77796f]">{ipoMasterHealth?.schedule || 'Schedule unavailable'}</p>
+            <p className="mt-1 text-xs text-[#77796f]">{ipoMasterHealth ? (ipoMasterHealth.schedule === '40 2 * * *' ? 'Daily · 8:10 AM IST' : ipoMasterHealth.schedule) : 'Schedule unavailable'}</p>
             <p className="mt-2 text-xs text-[#77796f]">Last run: {dateLabel(ipoMasterHealth?.last_started_at || null)}</p>
             <p className="mt-1 text-xs text-[#77796f]">{ipoMasterHealth?.successes_24h ?? '—'} successful · {ipoMasterHealth?.failures_24h ?? '—'} failed in 24h</p>
           </div>
