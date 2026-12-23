@@ -31,6 +31,7 @@ type GMP = {
   source: string | null;
   source_url: string | null;
   recorded_at: string | null;
+  last_seen_at?: string | null;
   verified_at: string | null;
   data_status: string;
 };
