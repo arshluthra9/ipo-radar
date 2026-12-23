@@ -9,7 +9,7 @@ set last_seen_at = recorded_at
 where last_seen_at is null;
 
 alter table public.ipo_gmp
-  alter column last_seen_at set default now();
+  alter column last_seen_at drop default;
 
 -- Supports the collector's latest observation lookup per IPO/source.
 create index if not exists idx_ipo_gmp_source_recent
