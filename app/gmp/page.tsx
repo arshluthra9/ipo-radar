@@ -209,7 +209,7 @@ export default function GMPPage() {
         sourceDisagreement: numericValues.length >= 3 && numericValues[numericValues.length - 1] - numericValues[0] >= Math.max(10, Math.abs(sourceMedian || 0) * 0.2),
       };
     }).sort((a, b) =>
-      new Date(b.recorded_at || 0).getTime() - new Date(a.recorded_at || 0).getTime()
+      new Date(b.last_seen_at || b.recorded_at || 0).getTime() - new Date(a.last_seen_at || a.recorded_at || 0).getTime()
     );
   }, [records]);
 
@@ -297,7 +297,7 @@ export default function GMPPage() {
             ) : error ? (
               <div className="min-h-48 px-5 py-10 text-center text-sm text-red-700">{error}</div>
             ) : filteredLatest.length ? filteredLatest.map((record) => {
-              const age = freshness(record.recorded_at);
+              const age = freshness(record.last_seen_at || record.recorded_at);
               return (
                 <article key={record.id} className="grid gap-3 border-t border-[#d8d8cc] py-5 md:grid-cols-[1.5fr_0.8fr_1fr_1fr] md:items-center md:gap-4">
                   <div>
