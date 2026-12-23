@@ -323,6 +323,7 @@ export default function GMPPage() {
                         <p key={quote.id} className="text-xs">
                           {quote.source_url ? <a href={quote.source_url} target="_blank" rel="noopener noreferrer" className="text-[#28734d] underline underline-offset-2">{quote.source || 'Open source'}</a> : quote.source || 'Source not recorded'}
                           <span className="ml-2 font-semibold tabular-nums">{quote.gmp_value == null ? '—' : `₹${Number(quote.gmp_value).toLocaleString('en-IN')}`}</span>
+                          <span className="ml-2 text-[10px] text-[#77796f]">Seen {formatDate(quote.last_seen_at || quote.recorded_at)}</span>
                         </p>
                       ))}
                       {record.sourceQuotes.length > 4 && <p className="text-[10px] text-[#77796f]">+{record.sourceQuotes.length - 4} more sources in history</p>}
