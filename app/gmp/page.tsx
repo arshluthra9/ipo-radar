@@ -47,7 +47,7 @@ function freshness(value: string | null) {
 }
 
 function statusLabel(status: string | null) {
-  if (status === 'source_checked') return 'Source checked';
+  if (status === 'source_checked') return 'Manually verified';
   if (status === 'stale') return 'Marked stale';
   if (status === 'disputed') return 'Disputed';
   if (status === 'unofficial') return 'Unofficial source observation';
