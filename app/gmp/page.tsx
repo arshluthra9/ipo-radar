@@ -190,8 +190,9 @@ export default function GMPPage() {
     );
   }, [records]);
 
-  const activeRecords = latestRecords.filter((record) => record.status?.toLowerCase() !== 'listed');
-  const listedRecords = latestRecords.filter((record) => record.status?.toLowerCase() === 'listed');
+  const indiaToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const activeRecords = latestRecords.filter((record) => record.status?.toLowerCase() !== 'listed' && (!record.listing_date || record.listing_date > indiaToday));
+  const listedRecords = latestRecords.filter((record) => record.status?.toLowerCase() === 'listed' || (!!record.listing_date && record.listing_date <= indiaToday));
   const selectedRecords = ipoView === 'listed' ? listedRecords : activeRecords;
   const filteredLatest = selectedRecords.filter((record) =>
     (record.company_name || 'Unlinked IPO').toLowerCase().includes(search.toLowerCase())
