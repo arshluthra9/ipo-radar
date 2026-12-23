@@ -91,6 +91,7 @@ function dateLabel(value: string | null) {
 export default function AdminGMPSourcesPage() {
   const [sources, setSources] = useState<GMPSource[]>([]);
   const [cronHealth, setCronHealth] = useState<CronJobHealth | null>(null);
+  const [ipoMasterHealth, setIpoMasterHealth] = useState<CronJobHealth | null>(null);
   const [form, setForm] = useState<SourceForm>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
@@ -138,6 +139,7 @@ export default function AdminGMPSourcesPage() {
     else setSources((sourceResult.data || []) as GMPSource[]);
     const jobs = (healthResult.data || []) as CronJobHealth[];
     setCronHealth(jobs.find((job) => job.job_name === 'ipo-radar-gmp-refresh-every-4-hours') || null);
+    setIpoMasterHealth(jobs.find((job) => job.job_name === 'ipo-radar-ipo-master-refresh') || null);
     setLoading(false);
   }
 
@@ -249,7 +251,7 @@ export default function AdminGMPSourcesPage() {
           <button onClick={startAdd} className="rounded-lg bg-[#28734d] px-5 py-3 text-sm font-semibold text-white hover:bg-[#205c3d]">+ Add source</button>
         </div>
 
-        <section className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="GMP automation health">
+        <section className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5" aria-label="GMP and IPO automation health">
           <div className="rounded-xl border border-[#deded5] bg-white p-4">
             <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Automatic schedule</p>
             <p className="mt-2 text-lg font-semibold">{cronHealth ? (cronHealth.active ? 'Active' : 'Paused') : 'Status unavailable'}</p>
@@ -268,6 +270,13 @@ export default function AdminGMPSourcesPage() {
             <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Failed runs · 24h</p>
             <p className="mt-2 text-2xl font-semibold tabular-nums">{cronHealth?.failures_24h ?? '—'}</p>
             {cronHealth?.last_message && cronHealth.last_status === 'failed' && <p className="mt-1 text-xs text-[#a33d31]">{cronHealth.last_message}</p>}
+          </div>
+          <div className="rounded-xl border border-[#deded5] bg-white p-4">
+            <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">IPO master refresh</p>
+            <p className="mt-2 text-lg font-semibold">{ipoMasterHealth ? (ipoMasterHealth.active ? 'Active' : 'Paused') : 'Status unavailable'}</p>
+            <p className="mt-1 text-xs text-[#77796f]">{ipoMasterHealth?.schedule || 'Schedule unavailable'}</p>
+            <p className="mt-2 text-xs text-[#77796f]">Last run: {dateLabel(ipoMasterHealth?.last_started_at || null)}</p>
+            <p className="mt-1 text-xs text-[#77796f]">{ipoMasterHealth?.successes_24h ?? '—'} successful · {ipoMasterHealth?.failures_24h ?? '—'} failed in 24h</p>
           </div>
         </section>
 
