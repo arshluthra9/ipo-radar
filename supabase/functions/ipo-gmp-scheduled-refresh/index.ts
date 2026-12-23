@@ -234,7 +234,7 @@ Deno.serve(async (req: Request) => {
       }
       await supabase.from("ipo_gmp_sources").update({
         last_checked_at: checkedAt,
-        last_check_status: `Fetched; ${candidates.size} matches; ${inserted} new; ${unchanged} unchanged`,
+        last_check_status: `Fetched; ${tableRows.length} rows; ${candidates.size} matches; ${inserted} new; ${unchanged} unchanged`,
         updated_at: checkedAt,
       }).eq("id", source.id);
 
@@ -249,6 +249,7 @@ Deno.serve(async (req: Request) => {
         unmatched_count: Math.max(0, tableRows.filter((row) => row[0] && parseGMP(row[1]) !== null).length - candidates.size),
         unmatched_sample: unmatchedRows,
         inserted,
+        unchanged,
         note: "Scheduled scan. Only rows from recognized company/GMP table headers are considered; unchanged source observations within 24 hours are skipped; changed values are stored immediately.",
       };
     } catch (error) {
