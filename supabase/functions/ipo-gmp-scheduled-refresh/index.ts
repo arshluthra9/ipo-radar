@@ -224,12 +224,17 @@ Deno.serve(async (req: Request) => {
           .gte("recorded_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
           .order("recorded_at", { ascending: false }).limit(1).maybeSingle();
         if (recent && Number(recent.gmp_value) === candidate.gmp_value) {
+          const { error: touchError } = await supabase.from("ipo_gmp")
+            .update({ last_seen_at: checkedAt })
+            .eq("id", recent.id);
+          if (touchError) throw new Error(`Could not update last-seen timestamp: ${touchError.message}`);
           unchanged++;
           continue;
         }
         const { error: insertError } = await supabase.from("ipo_gmp").insert({
           ipo_id: candidate.ipo_id, gmp_value: candidate.gmp_value, source: source.source_name,
-          source_url: source.source_url, recorded_at: checkedAt, data_status: "unofficial", verified_at: null,
+          source_url: source.source_url, recorded_at: checkedAt, last_seen_at: checkedAt,
+          data_status: "unofficial", verified_at: null,
         });
         if (!insertError) inserted++;
       }
