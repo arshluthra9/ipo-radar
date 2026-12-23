@@ -18,6 +18,7 @@ type GMPRecord = {
   price_band?: string | null;
   issue_price?: string | number | null;
   listing_date?: string | null;
+  ipo_type?: string | null;
 };
 
 function issuePrice(record: GMPRecord) {
@@ -88,7 +89,7 @@ export default function GMPPage() {
       if (ids.length) {
         const { data: ipoRows, error: ipoError } = await supabase
           .from('ipos')
-          .select('id, company_name, slug, price_band, issue_price, status, listing_date')
+          .select('id, company_name, slug, price_band, issue_price, status, listing_date, ipo_type')
           .in('id', ids)
           .eq('is_duplicate', false);
         if (ipoError) {
@@ -104,9 +105,10 @@ export default function GMPPage() {
 
       const { data: currentIpos, error: currentIposError } = await supabase
         .from('ipos')
-        .select('id, company_name, slug, price_band, issue_price, status, listing_date')
+        .select('id, company_name, slug, price_band, issue_price, status, listing_date, ipo_type')
         .in('status', ['open', 'upcoming', 'closed'])
-        .eq('is_duplicate', false);
+        .eq('is_duplicate', false)
+        .neq('ipo_type', 'ncd');
       if (currentIposError) {
         if (!cancelled) {
           setError('GMP quotes loaded, but current IPO coverage could not be checked.');
@@ -137,7 +139,7 @@ export default function GMPPage() {
           })) as GMPRecord[];
         const indiaToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
         const visibleMissing = missingQuoteRecords.filter((ipo) => !ipo.listing_date || ipo.listing_date > indiaToday);
-        setRecords([...quoteRecords, ...visibleMissing]);
+        setRecords([...quoteRecords.filter((ipo) => ipo.ipo_type?.toLowerCase() !== 'ncd'), ...visibleMissing]);
         setLoading(false);
       }
     }
