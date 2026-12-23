@@ -9,7 +9,7 @@ function stageLabel(stage: string | null) {
   const labels: Record<string, string> = {
     drhp_filed: 'DRHP filed',
     announced: 'Announced',
-    sebi_observations: 'SEBI observations',
+    sebi_observations: 'Under review',
     rhp_filed: 'RHP filed',
   };
   if (!stage) return 'Stage under review';
@@ -119,7 +119,7 @@ export default function ExplorerPage() {
         (ipo.ipo_type || '').toLowerCase().includes(term);
 
       const status = (ipo.status || '').toLowerCase();
-      const isUpcoming = !!ipo.open_date && ipo.open_date > today && status !== 'listed';
+      const isUpcoming = status === 'upcoming' || (!!ipo.open_date && ipo.open_date > today && status !== 'listed');
       const isOngoing = status === 'open' || status === 'ongoing';
 
       const matchesCategory =
@@ -317,7 +317,7 @@ export default function ExplorerPage() {
                   <span className="text-sm">{ipo.issue_size != null ? `₹${Number(ipo.issue_size).toLocaleString('en-IN')} Cr` : '—'}</span>
 
                   <span className="text-sm">
-                    {ipo.status === 'listed' ? 'Listed' : ipo.status === 'open' || ipo.status === 'ongoing' ? 'Ongoing' : ipo.open_date && ipo.open_date > indiaToday() ? 'Upcoming' : ipo.status === 'closed' ? 'Closed' : ipo.status === 'unknown' ? stageLabel(ipo.source_stage) : 'Status unavailable'}
+                    {ipo.status === 'listed' ? 'Listed' : ipo.status === 'open' || ipo.status === 'ongoing' ? 'Ongoing' : ipo.status === 'upcoming' ? (ipo.open_date && ipo.open_date > indiaToday() ? 'Upcoming' : stageLabel(ipo.source_stage)) : ipo.open_date && ipo.open_date > indiaToday() ? 'Upcoming' : ipo.status === 'closed' ? 'Closed' : ipo.status === 'unknown' ? stageLabel(ipo.source_stage) : 'Status unavailable'}
                     {ipo.data_status === 'unverified' && <span className="mt-1 block text-[9px] font-semibold uppercase tracking-wide text-[#a16b36]">Unverified source</span>}
                   </span>
                 </Link>
