@@ -494,6 +494,9 @@ export default function AdminPage() {
       recorded_at: gmpForm.recorded_at
         ? new Date(gmpForm.recorded_at).toISOString()
         : new Date().toISOString(),
+      last_seen_at: gmpForm.recorded_at
+        ? new Date(gmpForm.recorded_at).toISOString()
+        : new Date().toISOString(),
     };
 
     const result = editingGMP
@@ -574,6 +577,7 @@ export default function AdminPage() {
       source: row.source,
       source_url: row.source_url,
       recorded_at: row.recorded_at,
+      last_seen_at: row.recorded_at,
       data_status: "unverified",
       verified_at: null,
     }));
