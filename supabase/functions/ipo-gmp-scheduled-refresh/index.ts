@@ -220,7 +220,7 @@ Deno.serve(async (req: Request) => {
       for (const candidate of candidates.values()) {
         const { data: recent } = await supabase.from("ipo_gmp").select("id, gmp_value")
           .eq("ipo_id", candidate.ipo_id).eq("source", candidate.source)
-          .gte("recorded_at", new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString())
+          .gte("recorded_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
           .order("recorded_at", { ascending: false }).limit(1).maybeSingle();
         if (recent && Number(recent.gmp_value) === candidate.gmp_value) {
           unchanged++;
@@ -249,7 +249,7 @@ Deno.serve(async (req: Request) => {
         unmatched_count: Math.max(0, tableRows.filter((row) => row[0] && parseGMP(row[1]) !== null).length - candidates.size),
         unmatched_sample: unmatchedRows,
         inserted,
-        note: "Scheduled scan. Only rows from recognized company/GMP table headers are considered; duplicate source observations within three hours are skipped.",
+        note: "Scheduled scan. Only rows from recognized company/GMP table headers are considered; unchanged source observations within 24 hours are skipped; changed values are stored immediately.",
       };
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown fetch error";
