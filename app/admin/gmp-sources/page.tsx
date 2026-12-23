@@ -275,12 +275,12 @@ export default function AdminGMPSourcesPage() {
             <p className="mt-1 text-xs text-[#77796f]">Runs automatically through the database scheduler.</p>
           </div>
           <div className="border border-[#deded4] bg-white p-4">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-[#77796f]">Auto-collection ready</p>
+            <p className="text-[10px] font-bold uppercase tracking-wide text-[#77796f]">Automatic scan enabled</p>
             <p className="mt-2 text-xl font-semibold">{sources.filter((source) => source.enabled && source.collection_method === 'html').length} sources</p>
-            <p className="mt-1 text-xs text-[#77796f]">Enabled HTML sources included in the scheduled table scan.</p>
+            <p className="mt-1 text-xs text-[#77796f]">Enabled HTML sources checked every four hours; matches depend on each site’s available page layout.</p>
           </div>
           <div className="border border-[#deded4] bg-white p-4">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-[#77796f]">Manual / pending parser</p>
+            <p className="text-[10px] font-bold uppercase tracking-wide text-[#77796f]">Manual-only / pending parser</p>
             <p className="mt-2 text-xl font-semibold">{sources.filter((source) => source.enabled && source.collection_method !== 'html').length} sources</p>
             <p className="mt-1 text-xs text-[#77796f]">These remain in the directory until a compatible automatic parser is available.</p>
           </div>
