@@ -357,7 +357,7 @@ export default function GMPPage() {
           >
             <span>
               <span className="block text-lg font-semibold">GMP observation history</span>
-              <span className="mt-1 block text-xs text-[#77796f]">{records.length} stored records · newest first</span>
+              <span className="mt-1 block text-xs text-[#77796f]">Latest {records.length} source observations · last seen newest first</span>
             </span>
             <span className="text-sm font-semibold text-[#28734d]">{showHistory ? 'Hide history −' : 'View history +'}</span>
           </button>
