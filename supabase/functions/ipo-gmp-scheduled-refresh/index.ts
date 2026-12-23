@@ -196,7 +196,7 @@ Deno.serve(async (req: Request) => {
         const match = (ipos || []).find((ipo) => {
           const company = normalize(ipo.company_name || "");
           const slug = normalize(ipo.slug || "");
-          const notYetListed = !ipo.listing_date || ipo.listing_date > checkedAt.slice(0, 10);
+          const notYetListed = !ipo.listing_date || ipo.listing_date > today;
           return ipo.status?.toLowerCase() !== "listed" && notYetListed && (company === normalizedName || slug === normalizedName ||
             (company.length > 6 && (normalizedName.includes(company) || company.includes(normalizedName))));
         });
@@ -277,6 +277,9 @@ Deno.serve(async (req: Request) => {
     sources_checked: results.length,
     candidate_count: results.reduce((total, item) => total + item.candidates.length, 0),
     results,
-    warning: "Automatic extraction is conservative and may miss websites with JavaScript-rendered or non-table layouts. Review source statuses in the admin panel.",
+    status_sync_errors: statusSyncErrors,
+    warning: statusSyncErrors.length
+      ? "Some IPO lifecycle status updates failed. Review status_sync_errors and retry after resolving the database issue."
+      : "Automatic extraction is conservative and may miss websites with JavaScript-rendered or non-table layouts. Review source statuses in the admin panel.",
   });
 });
