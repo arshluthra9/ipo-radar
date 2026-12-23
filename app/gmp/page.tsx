@@ -73,7 +73,7 @@ export default function GMPPage() {
       const { data, error: gmpError } = await supabase
         .from('ipo_gmp')
         .select('id, ipo_id, gmp_value, source, source_url, recorded_at, last_seen_at, data_status')
-        .order('recorded_at', { ascending: false })
+        .order('last_seen_at', { ascending: false })
         .limit(500);
 
       if (gmpError) {
@@ -373,7 +373,7 @@ export default function GMPPage() {
                         <td className="px-5 py-3 tabular-nums">{record.gmp_value == null ? '—' : `₹${Number(record.gmp_value).toLocaleString('en-IN')}`}</td>
                         <td className="px-5 py-3">{record.source_url ? <a href={record.source_url} target="_blank" rel="noopener noreferrer" className="text-[#28734d] underline">{record.source || 'Source'}</a> : record.source || '—'}</td>
                         <td className="px-5 py-3">{statusLabel(record.data_status)}</td>
-                        <td className="px-5 py-3 text-xs text-[#686b62]">{formatDate(record.recorded_at)}</td>
+                        <td className="px-5 py-3 text-xs text-[#686b62]">{formatDate(record.last_seen_at || record.recorded_at)}</td>
                       </tr>
                     ))}
                   </tbody>
