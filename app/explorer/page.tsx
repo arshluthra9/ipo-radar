@@ -136,7 +136,7 @@ export default function ExplorerPage() {
   }, [ipos, search, category]);
 
   return (
-    <main className="min-h-screen bg-[#f7f6f1] text-[#20251f]">
+    <main className="min-h-screen radar-interior radar-explorer bg-[#f5f5ef] text-[#17271f]">
       <section className="mx-auto max-w-7xl px-6 py-16">
         <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
           Research desk / Discovery
