@@ -86,7 +86,7 @@ export default function AdminFieldReviewPage() {
   }, [rows, search, filter]);
   useEffect(() => { setVisible(50); }, [search, filter]);
   return (
-    <main className="min-h-screen bg-[#f7f6f1] px-4 py-8 text-[#20251f] sm:px-6 lg:px-10">
+    <main className="min-h-screen radar-interior radar-admin bg-[#f7f6f1] px-4 py-8 text-[#20251f] sm:px-6 lg:px-10">
       <div className="mx-auto max-w-7xl">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div><p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">IPO RADAR / DATA OPERATIONS</p><h1 className="mt-2 text-3xl font-black sm:text-4xl">Field completeness review</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-[#686b62]">Find IPO records with missing core fields. This workspace is read-only: it never guesses or fills figures.</p></div>
