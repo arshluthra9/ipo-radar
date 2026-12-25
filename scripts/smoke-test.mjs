@@ -6,9 +6,9 @@ const checks = [
   { path: '/gmp', expected: [200] },
   { path: '/login', expected: [200] },
   { path: '/how-it-works', expected: [200] },
-  { path: '/watchlist', expected: [200] },
-  { path: '/portfolio', expected: [200] },
-  { path: '/admin', expected: [200] },
+  { path: '/watchlist', expected: [200], expectedFinalPath: '/login' },
+  { path: '/portfolio', expected: [200], expectedFinalPath: '/login' },
+  { path: '/admin', expected: [200], expectedFinalPath: '/login' },
 ];
 
 let failed = 0;
@@ -20,7 +20,9 @@ for (const check of checks) {
       headers: { 'user-agent': 'IPO-RADAR-production-smoke-test/1.0' },
     });
     const sameOrigin = new URL(response.url).hostname === new URL(baseUrl).hostname;
-    const ok = check.expected.includes(response.status) && sameOrigin;
+    const finalPath = new URL(response.url).pathname;
+    const expectedPathMatches = !check.expectedFinalPath || finalPath === check.expectedFinalPath;
+    const ok = check.expected.includes(response.status) && sameOrigin && expectedPathMatches;
     console.log(JSON.stringify({
       level: ok ? 'info' : 'error',
       check: 'route',
@@ -28,6 +30,8 @@ for (const check of checks) {
       status: response.status,
       final_url: response.url,
       same_origin: sameOrigin,
+      final_path: finalPath,
+      expected_final_path: check.expectedFinalPath || null,
       expected: check.expected,
     }));
     if (!ok) failed++;
