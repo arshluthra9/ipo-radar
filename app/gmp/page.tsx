@@ -186,7 +186,10 @@ export default function GMPPage() {
         const sourceKey = record.source.trim().toLowerCase();
         if (!latestBySource.has(sourceKey)) latestBySource.set(sourceKey, record);
       });
-      const sourceQuotes = Array.from(latestBySource.values());
+      const sourceQuotes = Array.from(latestBySource.values()).filter((record) => {
+        const value = Number(record.gmp_value);
+        return Number.isFinite(value) && Math.abs(value) <= 10000;
+      });
       const freshSourceQuotes = sourceQuotes.filter((record) => !freshness(record.last_seen_at || record.recorded_at).stale);
       const numericValues = freshSourceQuotes
         .map((record) => record.gmp_value)
