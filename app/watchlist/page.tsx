@@ -70,6 +70,7 @@ export default function WatchlistPage() {
           let query = supabase
             .from('ipos')
             .select('id, company_name, market, price_band, status, open_date, close_date', { count: 'exact' })
+            .eq('market', 'India')
             .eq('is_duplicate', false)
             .order('company_name', { ascending: true })
             .range(ipoPage * IPO_PAGE_SIZE, (ipoPage + 1) * IPO_PAGE_SIZE - 1);
