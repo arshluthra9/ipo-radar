@@ -6,7 +6,6 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
 const primaryLinks = [
-  { name: 'Home', href: '/' },
   { name: 'IPO Calendar', href: '/calendar' },
   { name: 'Explore IPOs', href: '/explorer' },
   { name: 'GMP Tracker', href: '/gmp' },
@@ -19,9 +18,9 @@ const moreLinks = [
   { name: 'Allotment', href: '/allotment' },
   { name: 'Learn', href: '/learn' },
   { name: 'News', href: '/news' },
-  { name: 'About', href: '/about' },
   { name: 'How It Works', href: '/how-it-works' },
   { name: 'Data & Sources', href: '/data-sources' },
+  { name: 'About IPO RADAR', href: '/about' },
 ];
 
 const workspaceLinks = [
@@ -110,16 +109,16 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#deded4] bg-[#f7f6f1]/95 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 py-4">
-        <Link href="/" className="shrink-0 text-2xl font-black tracking-[-1.5px] text-[#20251f]">IPO<span className="text-[#28734d]">RADAR</span></Link>
-        <nav aria-label="Main navigation" className="flex flex-1 flex-wrap items-center justify-center gap-x-5 gap-y-3">
+    <header className="sticky top-0 z-50 border-b border-[#e2e8df] bg-white/95 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 py-3.5">
+        <Link href="/" className="shrink-0 text-[23px] font-black tracking-[-1.5px] text-[#17271f]">IPO<span className="text-[#28734d]">RADAR</span></Link>
+        <nav aria-label="Main navigation" className="flex flex-1 flex-wrap items-center justify-center gap-x-7 gap-y-3">
           {primaryLinks.map((link) => <Link key={link.href} href={link.href} className={linkClass(link.href)}>{link.name}</Link>)}
           {dropdown('More', moreLinks)}
         </nav>
         <div className="flex shrink-0 items-center gap-4">
           {isAdmin && <Link href="/admin" className={linkClass('/admin')}>Admin</Link>}
-          {dropdown('My Workspace', workspaceLinks, 'right')}
+          {isLoggedIn && dropdown('My Space', workspaceLinks, 'right')}
           {isLoggedIn ? <button type="button" onClick={handleSignOut} disabled={loggingOut} className="rounded-lg border border-[#deded4] px-4 py-2 text-sm font-semibold text-[#454a42] transition hover:bg-white disabled:opacity-60">{loggingOut ? 'Signing out…' : 'Sign out'}</button> : <Link href="/login" className="rounded-lg bg-[#28734d] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#205d3e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#28734d]">Login</Link>}
         </div>
       </div>
