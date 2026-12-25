@@ -249,3 +249,52 @@ body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSyst
  .explain-inner { grid-template-columns: 1fr; gap: 27px; padding: 62px 22px; }
  .radar-disclaimer { align-items: flex-start; flex-direction: column; padding: 23px 22px; gap: 9px; }
 }
+
+
+/* Shared interior-page language: calm surfaces, clear hierarchy, readable controls */
+.radar-interior { color: #17271f !important; background: #f5f5ef !important; }
+.radar-interior > section, .radar-interior > div { scroll-margin-top: 90px; }
+.radar-interior h1 { color: #17271f; letter-spacing: -.055em; line-height: 1.05; }
+.radar-interior h2 { color: #20392b; letter-spacing: -.035em; }
+.radar-interior p { line-height: 1.7; }
+.radar-interior input:not([type=checkbox]), .radar-interior select, .radar-interior textarea {
+  border-color: #d7e0d6 !important; border-radius: 7px !important; background-color: #fff !important;
+  color: #20392b !important; transition: border-color .18s, box-shadow .18s;
+}
+.radar-interior input:focus, .radar-interior select:focus, .radar-interior textarea:focus {
+  border-color: #43845a !important; box-shadow: 0 0 0 3px #43845a18; outline: none;
+}
+.radar-interior button { transition: background .18s, border-color .18s, color .18s, transform .18s; }
+.radar-interior button:focus-visible, .radar-interior a:focus-visible { outline: 3px solid #70a47b; outline-offset: 3px; }
+.radar-interior [class*="border-[#deded4]"], .radar-interior [class*="border-[#d8d8cc]"], .radar-interior [class*="border-[#d5d5ca]"] {
+  border-color: #dfe5dc !important;
+}
+.radar-interior [class*="bg-white"] { border-radius: 9px; }
+.radar-interior [class*="rounded-none"] { border-radius: 7px; }
+.radar-interior [class*="bg-[#eeede6]"] { background: #eaf1e8 !important; }
+.radar-interior [class*="bg-[#f7f6f1]"] { background: #f5f5ef !important; }
+.radar-interior table { border-collapse: separate; border-spacing: 0; overflow: hidden; border-radius: 9px; }
+.radar-interior th { background: #eaf1e8; color: #47634f; font-size: 10px; letter-spacing: .09em; }
+.radar-interior td, .radar-interior th { border-color: #e1e7df !important; }
+.radar-interior a[class*="bg-[#28734d]"], .radar-interior button[class*="bg-[#28734d]"] {
+  border-radius: 7px; background: #236b49 !important; box-shadow: 0 5px 13px #236b4918;
+}
+.radar-interior a[class*="bg-[#28734d]"]:hover, .radar-interior button[class*="bg-[#28734d]"]:hover { background: #174b35 !important; }
+.radar-interior [role="alert"] { border-radius: 8px; }
+.radar-interior .text-[#28734d] { color: #286e49 !important; }
+.radar-interior .text-[#20251f] { color: #17271f !important; }
+.radar-interior .text-[#686b62], .radar-interior .text-[#77796f] { color: #718078 !important; }
+.radar-explorer > section:first-child, .radar-gmp > section:first-child, .radar-calendar > section:first-child,
+.radar-analyzer > section:first-child, .radar-dashboard > div:first-child, .radar-watchlist > div:first-child,
+.radar-portfolio > div:first-child { max-width: 1280px; }
+.radar-explorer h1, .radar-gmp h1, .radar-calendar h1 { font-size: clamp(40px, 5vw, 62px); }
+.radar-detail > div, .radar-detail > section { max-width: 1280px; }
+.radar-detail [class*="border"] { border-color: #dfe5dc; }
+.radar-detail [class*="bg-white"] { box-shadow: 0 8px 28px #193b2b08; }
+.radar-dashboard [class*="grid"] > a, .radar-dashboard [class*="grid"] > section,
+.radar-watchlist section, .radar-portfolio section { border-radius: 10px; }
+@media (max-width: 640px) {
+ .radar-interior h1 { font-size: clamp(36px, 10vw, 48px) !important; }
+ .radar-interior { overflow-x: clip; }
+ .radar-interior input:not([type=checkbox]), .radar-interior select, .radar-interior textarea { font-size: 16px; }
+}
