@@ -28,7 +28,7 @@ export default function AllotmentPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-[#f7f6f1] text-[#20251f]">
+    <main className="min-h-screen radar-interior radar-content bg-[#f7f6f1] text-[#20251f]">
       <section className="mx-auto max-w-7xl px-6 py-16 sm:py-20">
         <p className="text-xs font-bold uppercase tracking-[2.5px] text-[#28734d]">
           Investor tools / Allotment
