@@ -40,18 +40,50 @@ export default function AnalyzerPage() {
     }
   }
 
-  function selectIPORecord(ipo: (typeof matches)[number]) {
+  async function selectIPORecord(ipo: (typeof matches)[number]) {
     setCompany(ipo.company_name);
     setIssuePrice(ipo.issue_price != null ? String(ipo.issue_price) : '');
     setLotSize(ipo.lot_size != null ? String(ipo.lot_size) : '');
     setFaceValue('');
     setGmp('');
-    setLookupMessage(
-      ipo.issue_price == null || ipo.lot_size == null
-        ? 'IPO selected. Some issue details are missing in the database; fill those fields manually.'
-        : 'Issue price and lot size filled from the IPO database. Verify them against the offer document.'
-    );
     setMatches([]);
+    let message = ipo.issue_price == null || ipo.lot_size == null
+      ? 'IPO selected. Some issue details are missing in the database; fill those fields manually.'
+      : 'Issue price and lot size filled from the IPO database. Verify them against the offer document.';
+
+    const { data, error } = await supabase
+      .from('ipo_gmp')
+      .select('gmp_value, source, last_seen_at, recorded_at, data_status')
+      .eq('ipo_id', ipo.id)
+      .not('gmp_value', 'is', null)
+      .order('last_seen_at', { ascending: false })
+      .limit(40);
+
+    if (!error && data?.length) {
+      const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+      const latestBySource = new Map<string, (typeof data)[number]>();
+      for (const quote of data) {
+        const sourceKey = (quote.source || '').trim().toLowerCase();
+        const seenAt = new Date(quote.last_seen_at || quote.recorded_at || '').getTime();
+        if (!sourceKey || !Number.isFinite(seenAt) || seenAt < cutoff || quote.data_status === 'stale' || quote.data_status === 'disputed') continue;
+        if (!latestBySource.has(sourceKey)) latestBySource.set(sourceKey, quote);
+      }
+      const values = Array.from(latestBySource.values())
+        .map((quote) => Number(quote.gmp_value))
+        .filter((value) => Number.isFinite(value) && Math.abs(value) <= 10000)
+        .sort((a, b) => a - b);
+      if (values.length) {
+        const middle = Math.floor(values.length / 2);
+        const median = values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2;
+        setGmp(String(median));
+        message += ` Recent GMP filled from the median of ${values.length} source quote(s) seen in the last 24 hours. It is unofficial; you can edit it.`;
+      } else {
+        message += ' No fresh GMP quotes are available; enter a value manually if you have a source.';
+      }
+    } else {
+      message += ' No recent GMP quote was found; enter a value manually if you have a source.';
+    }
+    setLookupMessage(message);
   }
 
   const price = Number(issuePrice);
