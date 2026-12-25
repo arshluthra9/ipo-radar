@@ -27,6 +27,8 @@ export default function WatchlistPage() {
   const [ipos, setIpos] = useState<IPO[]>([]);
   const [userId, setUserId] = useState('');
   const [selectedIpo, setSelectedIpo] = useState('');
+  const [ipoSearch, setIpoSearch] = useState('');
+  const [debouncedIpoSearch, setDebouncedIpoSearch] = useState('');
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -35,6 +37,11 @@ export default function WatchlistPage() {
   const [removingId, setRemovingId] = useState('');
   const [clearing, setClearing] = useState(false);
   const [editedNotes, setEditedNotes] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedIpoSearch(ipoSearch.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [ipoSearch]);
 
   const loadWatchlist = useCallback(async () => {
     setLoading(true);
@@ -55,19 +62,16 @@ export default function WatchlistPage() {
       setUserId(user.id);
 
       const [ipoResult, watchlistResult] = await Promise.all([
-        (async () => {
-          const allIPOs: IPO[] = [];
-          for (let from = 0; ; from += 1000) {
-            const { data, error } = await supabase
-              .from('ipos')
-              .select('id, company_name, market, price_band, status, open_date, close_date')
-              .order('company_name', { ascending: true })
-              .range(from, from + 999);
-            if (error) return { data: null, error };
-            allIPOs.push(...((data || []) as IPO[]));
-            if (!data || data.length < 1000) break;
-          }
-          return { data: allIPOs, error: null };
+        (() => {
+          let query = supabase
+            .from('ipos')
+            .select('id, company_name, market, price_band, status, open_date, close_date')
+            .eq('is_duplicate', false)
+            .order('company_name', { ascending: true })
+            .range(0, 49);
+          const term = debouncedIpoSearch.replace(/[%,_]/g, ' ').trim();
+          if (term) query = query.ilike('company_name', `%${term}%`);
+          return query;
         })(),
 
         supabase
@@ -102,7 +106,7 @@ export default function WatchlistPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [debouncedIpoSearch]);
 
   useEffect(() => {
     loadWatchlist();
@@ -295,6 +299,17 @@ export default function WatchlistPage() {
 
             <form onSubmit={addItem} className="space-y-4">
               <div>
+                <label htmlFor="ipo-search" className="mb-2 block text-sm font-semibold">
+                  Find an IPO
+                </label>
+                <input
+                  id="ipo-search"
+                  type="search"
+                  value={ipoSearch}
+                  onChange={(e) => { setIpoSearch(e.target.value); setSelectedIpo(''); }}
+                  placeholder="Type a company name…"
+                  className="mb-3 w-full border border-[#deded4] bg-[#f7f6f1] px-4 py-3 outline-none focus:border-[#28734d]"
+                />
                 <label htmlFor="ipo" className="mb-2 block text-sm font-semibold">
                   Select IPO
                 </label>
@@ -317,7 +332,7 @@ export default function WatchlistPage() {
 
                 {ipos.length === 0 && !loading && (
                   <p className="mt-2 text-xs text-[#77796f]">
-                    No IPO records are currently available.
+                    {ipoSearch ? 'No matching IPOs found. Try another company name.' : 'No IPO records are currently available.'}
                   </p>
                 )}
               </div>
@@ -411,7 +426,11 @@ export default function WatchlistPage() {
 
             {loading ? (
               <div className="py-16 text-center text-sm text-[#686b62]">
-                Loading your watchlist...
+                <div className="mx-auto max-w-md space-y-3" aria-label="Loading watchlist">
+                  <div className="h-5 animate-pulse rounded bg-[#e8e7df]" />
+                  <div className="h-16 animate-pulse rounded bg-[#e8e7df]" />
+                  <div className="h-16 animate-pulse rounded bg-[#e8e7df]" />
+                </div>
               </div>
             ) : items.length === 0 ? (
               <div className="border border-dashed border-[#c9c9bd] px-5 py-16 text-center">
