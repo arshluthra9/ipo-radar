@@ -15,7 +15,7 @@ function shortDate(value: string | null) {
   const date = new Date(value + 'T00:00:00');
   return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 }
-type HomeIPO = { id: string; company_name: string; slug: string | null; symbol: string | null; status: string | null; open_date: string | null; close_date: string | null; price_band: string | null; issue_size: number | null; data_status: string | null };
+type HomeIPO = { id: string; company_name: string; slug: string | null; symbol: string | null; status: string | null; open_date: string | null; close_date: string | null; listing_date: string | null; price_band: string | null; issue_size: number | null; data_status: string | null };
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState('Upcoming');
@@ -29,9 +29,9 @@ export default function Home() {
     async function loadIPOs() {
       setLoading(true); setFeedError('');
       let query = supabase.from('ipos')
-        .select('id, company_name, slug, symbol, status, open_date, close_date, price_band, issue_size, data_status', { count: 'exact' })
+        .select('id, company_name, slug, symbol, status, open_date, close_date, listing_date, price_band, issue_size, data_status', { count: 'exact' })
         .eq('market', 'India').eq('is_duplicate', false)
-        .order('open_date', { ascending: true, nullsFirst: false }).limit(5);
+        .order(activeTab === 'Listed' ? 'listing_date' : 'open_date', { ascending: activeTab === 'Listed' ? false : true, nullsFirst: false }).limit(5);
       const today = indiaToday();
       if (activeTab === 'Upcoming') query = query.gte('open_date', today).in('status', ['upcoming', 'unknown']);
       else if (activeTab === 'Ongoing') query = query.in('status', ['open', 'ongoing']);
@@ -88,7 +88,7 @@ export default function Home() {
             <Link key={ipo.id} href={`/ipo/${encodeURIComponent(ipo.slug || ipo.id)}`} className="ipo-row">
               <span className="ipo-index">{String(index + 1).padStart(2, '0')}</span>
               <span className="ipo-company"><strong>{ipo.company_name}</strong><small>{ipo.symbol || 'Indian IPO'}{ipo.data_status === 'unverified' ? ' · Source data unverified' : ''}</small></span>
-              <span className="ipo-dates"><small>{activeTab === 'Listed' ? 'LISTED' : activeTab === 'Ongoing' ? 'ISSUE PERIOD' : 'OPENS'}</small><strong>{activeTab === 'Listed' ? shortDate(ipo.open_date) : shortDate(ipo.open_date)}{activeTab !== 'Listed' && ipo.close_date ? ` – ${shortDate(ipo.close_date)}` : ''}</strong></span>
+              <span className="ipo-dates"><small>{activeTab === 'Listed' ? 'LISTED' : activeTab === 'Ongoing' ? 'ISSUE PERIOD' : 'OPENS'}</small><strong>{activeTab === 'Listed' ? shortDate(ipo.listing_date) : shortDate(ipo.open_date)}{activeTab !== 'Listed' && ipo.close_date ? ` – ${shortDate(ipo.close_date)}` : ''}</strong></span>
               <span className="ipo-price"><small>PRICE BAND</small><strong>{ipo.price_band || 'To be announced'}</strong></span>
               <span className="ipo-arrow">↗</span>
             </Link>
