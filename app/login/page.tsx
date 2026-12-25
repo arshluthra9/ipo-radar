@@ -193,11 +193,15 @@ export default function LoginPage() {
                 autoComplete={
                   mode === 'signup' ? 'new-password' : 'current-password'
                 }
-                minLength={6}
+                minLength={mode === 'signup' ? 8 : 6}
                 required
                 disabled={loading}
                 className="w-full border border-[#deded4] bg-[#f7f6f1] px-4 py-3 outline-none focus:border-[#28734d] disabled:opacity-60"
               />
+
+              {mode === 'signup' && (
+                <p className="mt-2 text-xs text-[#686b62]">Use at least 8 characters for a new password.</p>
+              )}
 
               <label className="mt-3 flex items-center gap-2 text-xs text-[#686b62]">
                 <input
