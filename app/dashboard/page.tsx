@@ -112,7 +112,7 @@ export default function DashboardPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-[#f7f6f1] px-5 py-12 text-[#20251f]">
+    <main className="min-h-screen radar-interior radar-dashboard bg-[#f5f5ef] px-5 py-12 text-[#17271f]">
       <div className="mx-auto max-w-7xl">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
           <div>
