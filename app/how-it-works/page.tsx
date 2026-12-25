@@ -118,7 +118,7 @@ export default function HowItWorksPage() {
           <p className="mt-5 max-w-3xl leading-8 text-[#77786f]">
             IPO RADAR runs its data collection in the background. You do not need to upload GMP figures or refresh the IPO list every day.
           </p>
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
+          <div className="mt-8 grid gap-6 md:grid-cols-3">
             <div className="border-l-2 border-[#28734d] pl-5">
               <h3 className="font-bold">GMP collection · every 4 hours</h3>
               <p className="mt-2 text-sm leading-6 text-[#77786f]">
@@ -129,6 +129,12 @@ export default function HowItWorksPage() {
               <h3 className="font-bold">IPO master refresh · daily</h3>
               <p className="mt-2 text-sm leading-6 text-[#77786f]">
                 The daily import looks for newly discovered IPO records and refreshes eligible unverified records without overwriting protected records.
+              </p>
+            </div>
+            <div className="border-l-2 border-[#28734d] pl-5">
+              <h3 className="font-bold">Subscription refresh · every 2 minutes</h3>
+              <p className="mt-2 text-sm leading-6 text-[#77786f]">
+                Subscription figures are refreshed automatically during the configured daily collection window when active IPOs are available.
               </p>
             </div>
           </div>
