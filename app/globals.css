@@ -72,3 +72,57 @@ img {
     width: 100%;
   }
 }
+
+
+/* Shared interaction and surface polish */
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+  cursor: not-allowed;
+}
+
+::placeholder {
+  color: #92938a;
+  opacity: 1;
+}
+
+table thead th {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+table tbody tr {
+  transition: background-color 150ms ease;
+}
+
+table tbody tr:hover {
+  background-color: rgba(238, 237, 230, 0.55);
+}
+
+input,
+select,
+textarea {
+  border-radius: 0.25rem;
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
