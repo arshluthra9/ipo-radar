@@ -249,7 +249,7 @@ export default function GMPPage() {
   const staleCount = activeRecords.filter((record) => (record.historicalSourceCount > 0 && record.sourceCount === 0) || record.data_status === 'stale').length;
 
   return (
-    <main className="min-h-screen bg-[#f7f6f1] text-[#20251f]">
+    <main className="min-h-screen radar-interior radar-gmp bg-[#f5f5ef] text-[#17271f]">
       <section className="mx-auto max-w-7xl px-5 py-12 sm:px-6 sm:py-16">
         <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">Research desk / Grey market</p>
         <div className="mt-6 flex flex-col justify-between gap-7 lg:flex-row lg:items-end">
