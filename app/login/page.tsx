@@ -10,6 +10,19 @@ import { logError } from '@/lib/logger';
 export default function LoginPage() {
   const router = useRouter();
 
+  function getPostLoginPath() {
+    const requested = new URLSearchParams(window.location.search).get('next');
+    if (
+      requested &&
+      requested.startsWith('/') &&
+      !requested.startsWith('//') &&
+      !requested.startsWith('/\\')
+    ) {
+      return requested;
+    }
+    return '/dashboard';
+  }
+
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -57,7 +70,7 @@ export default function LoginPage() {
 
         if (error) throw error;
 
-        router.push('/dashboard');
+        router.push(getPostLoginPath());
         router.refresh();
       }
     } catch (err) {
