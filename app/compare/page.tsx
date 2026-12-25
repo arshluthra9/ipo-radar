@@ -109,7 +109,7 @@ export default function ComparePage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f6f1] px-6 py-14 text-[#20251f] sm:py-20">
+    <main className="min-h-screen radar-interior radar-content bg-[#f7f6f1] px-6 py-14 text-[#20251f] sm:py-20">
       <div className="mx-auto max-w-7xl">
         <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">Research desk / Side-by-side</p>
         <div className="mt-6 flex flex-col justify-between gap-6 md:flex-row md:items-end">
