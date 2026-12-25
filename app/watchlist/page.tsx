@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '@/lib/supabase';
+import { logError } from '@/lib/logger';
 
 type IPO = {
   id: string;
@@ -105,7 +106,7 @@ export default function WatchlistPage() {
       setIpoTotal(ipoResult.count || 0);
       setItems((watchlistResult.data || []) as unknown as WatchItem[]);
     } catch (err) {
-      console.error('Watchlist loading error:', err);
+      logError('watchlist.load', err);
       setError('Unable to load your watchlist. Please refresh and try again.');
     } finally {
       setLoading(false);
@@ -172,7 +173,7 @@ export default function WatchlistPage() {
       setSelectedIpo('');
       setNote('');
     } catch (err: unknown) {
-      console.error('Watchlist insert error:', err);
+      logError('watchlist.insert', err);
 
       const message =
         err instanceof Error ? err.message : '';
@@ -224,7 +225,7 @@ export default function WatchlistPage() {
         return updated;
       });
     } catch (err) {
-      console.error('Note update error:', err);
+      logError('watchlist.note_update', err);
       setError('Unable to save your research note. Please try again.');
     } finally {
       setSavingNoteId('');
@@ -246,7 +247,7 @@ export default function WatchlistPage() {
 
       setItems((current) => current.filter((item) => item.id !== id));
     } catch (err) {
-      console.error('Watchlist delete error:', err);
+      logError('watchlist.delete', err);
       setError('Unable to remove this IPO. Please try again.');
     } finally {
       setRemovingId('');
@@ -270,7 +271,7 @@ export default function WatchlistPage() {
       setItems([]);
       setEditedNotes({});
     } catch (err) {
-      console.error('Clear watchlist error:', err);
+      logError('watchlist.clear', err);
       setError('Unable to clear your watchlist. Please try again.');
     } finally {
       setClearing(false);
