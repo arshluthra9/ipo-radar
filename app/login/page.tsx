@@ -42,7 +42,7 @@ export default function LoginPage() {
         if (error) throw error;
 
         if (data.session) {
-          router.push('/dashboard');
+          router.push(getPostLoginPath());
           router.refresh();
         } else {
           setMessage(
