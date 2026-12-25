@@ -36,6 +36,21 @@ export default function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem('ipo-radar-theme');
+    const preferred = saved === 'dark' || saved === 'light' ? saved : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    setTheme(preferred);
+    document.documentElement.dataset.theme = preferred;
+  }, []);
+
+  function toggleTheme() {
+    const next = theme === 'light' ? 'dark' : 'light';
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    window.localStorage.setItem('ipo-radar-theme', next);
+  }
 
   useEffect(() => setOpenMenu(null), [pathname]);
 
@@ -91,8 +106,8 @@ export default function Navbar() {
   }
 
   const isActive = (href: string) => pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
-  const linkClass = (href: string) => `border-b-2 pb-1 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#28734d] ${isActive(href) ? 'border-[#28734d] text-[#28734d]' : 'border-transparent text-[#686b62] hover:text-[#28734d]'}`;
-  const menuClass = (href: string) => `block rounded-lg px-3 py-2 text-sm transition hover:bg-[#edf1e9] hover:text-[#28734d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#28734d] ${isActive(href) ? 'font-semibold text-[#28734d]' : 'text-[#454a42]'}`;
+  const linkClass = (href: string) => `radar-nav-link ${isActive(href) ? 'active' : ''}`;
+  const menuClass = (href: string) => `radar-menu-link ${isActive(href) ? 'active' : ''}`;
 
   function dropdown(name: string, links: {name:string;href:string}[], align: 'left'|'right' = 'left') {
     const active = links.some((item) => isActive(item.href));
@@ -109,17 +124,18 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#e2e8df] bg-white/95 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 py-3.5">
-        <Link href="/" className="shrink-0 text-[23px] font-black tracking-[-1.5px] text-[#17271f]">IPO<span className="text-[#28734d]">RADAR</span></Link>
-        <nav aria-label="Main navigation" className="flex flex-1 flex-wrap items-center justify-center gap-x-7 gap-y-3">
+    <header className="radar-navbar sticky top-0 z-50">
+      <div className="radar-navbar-inner mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 py-3.5">
+        <Link href="/" className="radar-brand shrink-0 text-[23px] font-black tracking-[-1.5px]">IPO<span>RADAR</span></Link>
+        <nav aria-label="Main navigation" className="radar-nav flex flex-1 flex-wrap items-center justify-center gap-x-7 gap-y-3">
           {primaryLinks.map((link) => <Link key={link.href} href={link.href} className={linkClass(link.href)}>{link.name}</Link>)}
           {dropdown('More', moreLinks)}
         </nav>
-        <div className="flex shrink-0 items-center gap-4">
+        <div className="radar-nav-actions flex shrink-0 items-center gap-3">
+          <button type="button" onClick={toggleTheme} className="radar-theme-toggle" aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}>{theme === 'light' ? '☾' : '☀'}<span>{theme === 'light' ? 'Dark' : 'Light'}</span></button>
           {isAdmin && <Link href="/admin" className={linkClass('/admin')}>Admin</Link>}
           {isLoggedIn && dropdown('My Space', workspaceLinks, 'right')}
-          {isLoggedIn ? <button type="button" onClick={handleSignOut} disabled={loggingOut} className="rounded-lg border border-[#deded4] px-4 py-2 text-sm font-semibold text-[#454a42] transition hover:bg-white disabled:opacity-60">{loggingOut ? 'Signing out…' : 'Sign out'}</button> : <Link href="/login" className="rounded-lg bg-[#28734d] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#205d3e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#28734d]">Login</Link>}
+          {isLoggedIn ? <button type="button" onClick={handleSignOut} disabled={loggingOut} className="radar-auth-button disabled:opacity-60">{loggingOut ? 'Signing out…' : 'Sign out'}</button> : <Link href="/login" className="radar-login-button">Login</Link>}
         </div>
       </div>
     </header>
