@@ -93,7 +93,7 @@ function sourceHealth(source: GMPSource) {
   if (source.collection_method !== 'html') return { label: 'Manual only', tone: 'bg-[#f4f0e5] text-[#876b2d]' };
   const status = source.last_check_status || '';
   if (status.startsWith('Failed:')) return { label: 'Fetch failed', tone: 'bg-[#faece9] text-[#a33d31]' };
-  const match = status.match(/Fetched; (\\d+) rows; (\\d+) matches/);
+  const match = status.match(/Fetched; (\d+) rows; (\d+) matches/);
   if (!match) return { label: 'Awaiting scan', tone: 'bg-[#efeee8] text-[#77796f]' };
   const rows = Number(match[1]);
   const matches = Number(match[2]);
