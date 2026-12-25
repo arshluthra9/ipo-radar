@@ -74,6 +74,8 @@ export default function GMPPage() {
       const { data, error: gmpError } = await supabase
         .from('ipo_gmp')
         .select('id, ipo_id, gmp_value, source, source_url, recorded_at, last_seen_at, data_status')
+        .gte('gmp_value', -10000)
+        .lte('gmp_value', 10000)
         .order('last_seen_at', { ascending: false })
         .limit(500);
 
