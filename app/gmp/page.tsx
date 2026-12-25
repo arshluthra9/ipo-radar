@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
+import { logError } from '@/lib/logger';
 
 type GMPRecord = {
   id: string;
@@ -79,7 +80,7 @@ export default function GMPPage() {
         .order('last_seen_at', { ascending: false })
         .limit(500);
 
-      if (gmpError) {
+      if (gmpError) { logError('gmp.load_quotes', gmpError);
         if (!cancelled) {
           if (initial) {
             setError('GMP records could not be loaded right now. Please try again later.');
@@ -98,7 +99,7 @@ export default function GMPPage() {
           .select('id, company_name, slug, price_band, issue_price, status, listing_date, ipo_type')
           .in('id', ids)
           .eq('is_duplicate', false);
-        if (ipoError) {
+        if (ipoError) { logError('gmp.load_ipos', ipoError);
           if (!cancelled) {
             if (initial) {
               setError('Quotes loaded, but the related IPO names could not be matched.');
@@ -320,7 +321,7 @@ export default function GMPPage() {
               <span>IPO company</span><span>Source median / share</span><span>Source comparison</span><span>Last checked / freshness</span>
             </div>
             {loading ? (
-              <div className="flex min-h-48 items-center justify-center text-sm text-[#77796f]">Loading stored GMP quotes…</div>
+              <div className="space-y-4 py-5" aria-label="Loading GMP quotes">{Array.from({ length: 5 }).map((_, index) => <div key={index} className="grid gap-3 border-t border-[#d8d8cc] py-4 md:grid-cols-[1.5fr_0.8fr_1fr_1fr]"><div className="h-5 animate-pulse rounded bg-[#e8e7df]" /><div className="h-5 animate-pulse rounded bg-[#e8e7df]" /><div className="h-5 animate-pulse rounded bg-[#e8e7df]" /><div className="h-5 animate-pulse rounded bg-[#e8e7df]" /></div>)}</div>
             ) : error ? (
               <div className="min-h-48 px-5 py-10 text-center text-sm text-red-700">{error}</div>
             ) : filteredLatest.length ? filteredLatest.map((record) => {
