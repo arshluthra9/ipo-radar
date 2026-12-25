@@ -344,3 +344,27 @@ body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSyst
 .radar-content .text-[#28734d] { color: #286e49 !important; }
 .radar-content .text-[#686b62], .radar-content .text-[#77796f] { color: #718078 !important; }
 .radar-content a[class*="bg-[#28734d]"], .radar-content button[class*="bg-[#28734d]"] { border-radius: 7px; background: #236b49 !important; }
+
+/* Admin operations: readable, calm, consistent with the public market desk */
+.radar-admin { background: #f5f5ef !important; }
+.radar-admin h1 { color: #17271f; letter-spacing: -.05em; }
+.radar-admin h2, .radar-admin h3 { color: #20392b; }
+.radar-admin section, .radar-admin article { border-color: #dfe7dc !important; border-radius: 9px; }
+.radar-admin [class*="bg-white"] { box-shadow: 0 5px 20px #173b2b08; }
+.radar-admin input:not([type=checkbox]), .radar-admin select, .radar-admin textarea {
+ border-color: #d7e0d6 !important; border-radius: 7px !important; background: #fff !important;
+}
+.radar-admin input:focus, .radar-admin select:focus, .radar-admin textarea:focus {
+ border-color: #43845a !important; box-shadow: 0 0 0 3px #43845a18; outline: none;
+}
+.radar-admin table { border-collapse: separate; border-spacing: 0; }
+.radar-admin thead { background: #eaf1e8; color: #526d59; }
+.radar-admin th { font-size: 10px; letter-spacing: .08em; }
+.radar-admin td, .radar-admin th { border-color: #e1e7df !important; }
+.radar-admin button { border-radius: 7px; transition: background .18s, border-color .18s; }
+.radar-admin button:focus-visible, .radar-admin a:focus-visible { outline: 3px solid #70a47b; outline-offset: 3px; }
+.radar-admin a { text-underline-offset: 3px; }
+.radar-admin [role="alert"], .radar-admin [role="status"] { border-radius: 8px; }
+.radar-admin .text-[#28734d] { color: #286e49 !important; }
+.radar-admin .text-[#686b62], .radar-admin .text-[#77796f] { color: #718078 !important; }
+.radar-admin [class*="bg-[#f7f6f1]"] { background: #f5f5ef !important; }
