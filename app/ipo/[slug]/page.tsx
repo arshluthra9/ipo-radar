@@ -121,6 +121,7 @@ export default function IPOPage() {
         .from('ipos')
         .select('*')
         .eq('slug', slug)
+        .eq('market', 'India')
         .maybeSingle();
 
       if (slugError) {
@@ -137,6 +138,7 @@ export default function IPOPage() {
           .from('ipos')
           .select('*')
           .eq('id', ipoData.duplicate_of)
+          .eq('market', 'India')
           .maybeSingle();
         if (canonicalError) {
           setError(canonicalError.message);
@@ -157,6 +159,7 @@ export default function IPOPage() {
           .from('ipos')
           .select('*')
           .eq('id', slug)
+          .eq('market', 'India')
           .maybeSingle();
 
         if (idError) {
