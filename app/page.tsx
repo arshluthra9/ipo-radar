@@ -153,7 +153,7 @@ export default function Home() {
             </div>
             <div className="flex gap-2">
               {['Upcoming', 'Ongoing', 'Listed'].map((tab) => (
-                <button key={tab} onClick={() => setActiveTab(tab)} className={`border px-4 py-2 text-xs font-semibold transition ${
+                <button key={tab} type="button" aria-pressed={activeTab === tab} onClick={() => setActiveTab(tab)} className={`border px-4 py-2 text-xs font-semibold transition ${
                   activeTab === tab ? 'border-[#28734d] bg-[#28734d] text-white' : 'border-[#d0d0c5] text-[#686b62] hover:border-[#28734d]'
                 }`}>{tab}</button>
               ))}
@@ -169,7 +169,7 @@ export default function Home() {
               <div className="border-t border-[#d4d4c9] py-12 text-center text-sm text-[#9b3d32]">{feedError}</div>
             ) : ipos.length ? (
               ipos.map((ipo) => (
-                <a key={ipo.id} href={`/ipo/${encodeURIComponent(ipo.slug || ipo.id)}`} className="grid grid-cols-3 gap-4 border-t border-[#d4d4c9] py-5 transition hover:bg-[#e8e7df] sm:grid-cols-4">
+                <a key={ipo.id} href={`/ipo/${encodeURIComponent(ipo.slug || ipo.id)}`} className="grid grid-cols-3 gap-4 border-t border-[#d4d4c9] py-5 transition hover:bg-[#e8e7df] focus-visible:bg-[#e8e7df] sm:grid-cols-4">
                   <div><p className="text-sm font-semibold">{ipo.company_name}</p>{ipo.symbol && <p className="mt-1 text-xs text-[#77796f]">{ipo.symbol}</p>}</div>
                   <span className="text-xs text-[#686b62]">{ipo.open_date || '—'} – {ipo.close_date || '—'}</span>
                   <span className="hidden text-sm text-[#686b62] sm:block">{ipo.price_band || '—'}</span>
@@ -179,7 +179,7 @@ export default function Home() {
             ) : (
               <div className="border-t border-[#d4d4c9] py-12 text-center">
                 <p className="text-lg font-semibold">No {activeTab.toLowerCase()} IPO records found.</p>
-                <p className="mt-2 text-sm text-[#77796f]">Try the full IPO calendar to explore the database.</p>
+                <p className="mt-2 text-sm text-[#77796f]">There are no records in this view right now. Check the full calendar for the wider IPO pipeline.</p><a href="/calendar" className="mt-4 inline-flex items-center border border-[#28734d] px-4 py-2 text-xs font-semibold text-[#28734d] transition hover:bg-[#28734d] hover:text-white">Open IPO Calendar →</a>
               </div>
             )}
           </div>
