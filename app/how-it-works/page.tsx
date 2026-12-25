@@ -54,7 +54,7 @@ const steps = [
 
 export default function HowItWorksPage() {
   return (
-    <main className="min-h-screen bg-[#f7f6f1] text-[#20251f]">
+    <main className="min-h-screen radar-interior radar-content bg-[#f7f6f1] text-[#20251f]">
       <section className="mx-auto max-w-7xl px-6 py-20 md:py-24">
         <p className="text-xs font-bold uppercase tracking-[3px] text-[#28734d]">
           The IPO RADAR process
