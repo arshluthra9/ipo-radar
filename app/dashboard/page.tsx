@@ -153,7 +153,7 @@ export default function DashboardPage() {
                 {stat.label}
               </p>
               <p className="mt-4 text-2xl font-black sm:text-3xl">
-                {stat.value}
+                {loading && stat.label !== 'Applications' ? <span className="inline-block h-8 w-16 animate-pulse rounded bg-[#e8e7df] align-middle" aria-label="Loading statistic" /> : stat.value}
               </p>
               <p className="mt-2 text-xs leading-5 text-[#92938a]">
                 {stat.note}
