@@ -456,8 +456,8 @@ export default function AdminPage() {
   async function saveGMP(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!gmpForm.ipo_id || gmpForm.gmp_value.trim() === '' || !Number.isFinite(Number(gmpForm.gmp_value))) {
-      setError('Select an IPO and enter a valid GMP value.');
+    if (!gmpForm.ipo_id || gmpForm.gmp_value.trim() === '' || !Number.isFinite(Number(gmpForm.gmp_value)) || Math.abs(Number(gmpForm.gmp_value)) > 10000) {
+      setError('Select an IPO and enter a valid GMP value within ₹10,000 per share.');
       return;
     }
 
@@ -532,7 +532,7 @@ export default function AdminPage() {
       const value = valueInput.trim() === "" ? NaN : Number(valueInput);
       let error: string | null = null;
       if (!matchedIPO) error = "IPO name or slug not found";
-      else if (!Number.isFinite(value)) error = "Invalid GMP value";
+      else if (!Number.isFinite(value) || Math.abs(value) > 10000) error = "Invalid GMP value (maximum absolute value ₹10,000)";
       else if (!sourceInput.trim()) error = "Source name is required";
       let sourceUrl: string | null = urlInput.trim() || null;
       if (!error && sourceUrl) {
@@ -736,7 +736,7 @@ export default function AdminPage() {
         const key = (row.source || 'Unspecified source').trim().toLowerCase();
         if (!latestBySource.has(key)) latestBySource.set(key, row);
       });
-      const values = Array.from(latestBySource.values()).filter((row) => row.gmp_value != null).map((row) => Number(row.gmp_value));
+      const values = Array.from(latestBySource.values()).filter((row) => row.gmp_value != null && Number.isFinite(Number(row.gmp_value)) && Math.abs(Number(row.gmp_value)) <= 10000).map((row) => Number(row.gmp_value));
       return { ipoId, sources: latestBySource.size, values, low: values.length ? Math.min(...values) : null, high: values.length ? Math.max(...values) : null };
     })
     .filter((item) => item.sources > 1)
