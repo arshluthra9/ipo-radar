@@ -19,13 +19,15 @@ for (const check of checks) {
       signal: AbortSignal.timeout(15000),
       headers: { 'user-agent': 'IPO-RADAR-production-smoke-test/1.0' },
     });
-    const ok = check.expected.includes(response.status);
+    const sameOrigin = new URL(response.url).hostname === new URL(baseUrl).hostname;
+    const ok = check.expected.includes(response.status) && sameOrigin;
     console.log(JSON.stringify({
       level: ok ? 'info' : 'error',
       check: 'route',
       path: check.path,
       status: response.status,
       final_url: response.url,
+      same_origin: sameOrigin,
       expected: check.expected,
     }));
     if (!ok) failed++;
