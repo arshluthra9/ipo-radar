@@ -194,7 +194,7 @@ Deno.serve(async (req: Request) => {
       for (const row of tableRows) {
         const name = row[0];
         const value = parseGMP(row[1]);
-        if (!name || value === null) continue;
+        if (!name || value === null || Math.abs(value) > 10000) continue;
         const normalizedName = normalize(name.replace(/^[A-Z]{2}\s+(?=[A-Z])/i, ""));
         if (normalizedName.length < 4) continue;
         const possibleMatches = (ipos || []).filter((ipo) => {
