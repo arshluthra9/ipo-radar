@@ -72,7 +72,7 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f7f6f1] px-5 py-14 text-[#20251f]">
+    <main className="flex min-h-screen radar-interior radar-content items-center justify-center bg-[#f7f6f1] px-5 py-14 text-[#20251f]">
       <div className="grid w-full max-w-5xl overflow-hidden border border-[#deded4] bg-white md:grid-cols-2">
         <div className="flex flex-col justify-between bg-[#20251f] p-9 text-white md:p-12">
           <div>
