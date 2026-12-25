@@ -359,7 +359,11 @@ export default function PortfolioPage() {
 
             {loading ? (
               <div className="py-16 text-center text-sm text-[#686b62]">
-                Loading your portfolio...
+                <div className="mx-auto max-w-2xl space-y-3" aria-label="Loading portfolio">
+                  <div className="h-6 animate-pulse rounded bg-[#e8e7df]" />
+                  <div className="h-16 animate-pulse rounded bg-[#e8e7df]" />
+                  <div className="h-16 animate-pulse rounded bg-[#e8e7df]" />
+                </div>
               </div>
             ) : holdings.length === 0 ? (
               <div className="py-16 text-center">
