@@ -8,6 +8,14 @@ import { supabase } from '@/lib/supabase';
 
 export default function SignupPage() {
   const router = useRouter();
+  function getPostSignupPath() {
+    const requested = new URLSearchParams(window.location.search).get('next');
+    if (requested && requested.startsWith('/') && !requested.startsWith('//') && !requested.startsWith('/\\')) {
+      return requested;
+    }
+    return '/dashboard';
+  }
+
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -53,7 +61,7 @@ export default function SignupPage() {
       if (error) throw error;
 
       if (data.session) {
-        router.push('/dashboard');
+        router.push(getPostSignupPath());
         router.refresh();
       } else {
         setMessage(
