@@ -192,15 +192,30 @@ export default function GMPPage() {
         .filter((value): value is number => value !== null && Number.isFinite(Number(value)))
         .map(Number)
         .sort((a, b) => a - b);
-      const middle = Math.floor(numericValues.length / 2);
-      const sourceMedian = numericValues.length
-        ? numericValues.length % 2
-          ? numericValues[middle]
-          : (numericValues[middle - 1] + numericValues[middle]) / 2
-        : null;
+      const historicalValues = sourceQuotes
+        .map((record) => record.gmp_value)
+        .filter((value): value is number => value !== null && Number.isFinite(Number(value)))
+        .map(Number)
+        .sort((a, b) => a - b);
+      const medianOf = (values: number[]) => {
+        const middle = Math.floor(values.length / 2);
+        return values.length
+          ? values.length % 2
+            ? values[middle]
+            : (values[middle - 1] + values[middle]) / 2
+          : null;
+      };
+      const sourceMedian = medianOf(numericValues);
+      const historicalMedian = medianOf(historicalValues);
       return {
         ...sorted[0],
         gmp_value: sourceMedian,
+        historicalMedian,
+        historicalSourceQuotes: sourceQuotes,
+        historicalSourceCount: sourceQuotes.length,
+        historicalLow: historicalValues.length ? historicalValues[0] : null,
+        historicalHigh: historicalValues.length ? historicalValues[historicalValues.length - 1] : null,
+        historicalDisagreement: historicalValues.length >= 3 && historicalValues[historicalValues.length - 1] - historicalValues[0] >= Math.max(10, Math.abs(historicalMedian || 0) * 0.2),
         sourceQuotes: freshSourceQuotes,
         sourceCount: freshSourceQuotes.length,
         sourceLow: numericValues.length ? numericValues[0] : null,
@@ -303,6 +318,14 @@ export default function GMPPage() {
             ) : error ? (
               <div className="min-h-48 px-5 py-10 text-center text-sm text-red-700">{error}</div>
             ) : filteredLatest.length ? filteredLatest.map((record) => {
+              const isHistoricalView = ipoView === 'listed';
+              const displayGmp = isHistoricalView ? record.historicalMedian : record.gmp_value;
+              const displayQuotes = isHistoricalView ? record.historicalSourceQuotes : record.sourceQuotes;
+              const displayCount = isHistoricalView ? record.historicalSourceCount : record.sourceCount;
+              const displayLow = isHistoricalView ? record.historicalLow : record.sourceLow;
+              const displayHigh = isHistoricalView ? record.historicalHigh : record.sourceHigh;
+              const displayDisagreement = isHistoricalView ? record.historicalDisagreement : record.sourceDisagreement;
+              const displayMedian = isHistoricalView ? record.historicalMedian : record.sourceMedian;
               const age = freshness(record.last_seen_at || record.recorded_at);
               return (
                 <article key={record.id} className="grid gap-3 border-t border-[#d8d8cc] py-5 md:grid-cols-[1.5fr_0.8fr_1fr_1fr] md:items-center md:gap-4">
@@ -311,28 +334,28 @@ export default function GMPPage() {
                       <Link href={`/ipo/${encodeURIComponent(record.slug)}`} className="font-semibold hover:text-[#28734d]">{record.company_name || 'IPO record'}</Link>
                     ) : <p className="font-semibold">{record.company_name || 'Unlinked IPO'}</p>}
                     {record.price_band && <p className="mt-1 text-xs text-[#77796f]">Issue price band: {record.price_band}</p>}
-                    {record.gmp_value != null && issuePrice(record) != null && (
-                      <p className="mt-2 text-xs text-[#686b62]">Indicative GMP-implied price: <strong className="text-[#20251f]">₹{(issuePrice(record)! + Number(record.gmp_value)).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</strong> · {((Number(record.gmp_value) / issuePrice(record)!) * 100).toFixed(2)}% vs issue price</p>
+                    {displayGmp != null && issuePrice(record) != null && (
+                      <p className="mt-2 text-xs text-[#686b62]">Indicative GMP-implied price: <strong className="text-[#20251f]">₹{(issuePrice(record)! + Number(displayGmp)).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</strong> · {((Number(displayGmp) / issuePrice(record)!) * 100).toFixed(2)}% vs issue price</p>
                     )}
-                    <p className="mt-2 text-[10px] font-bold uppercase tracking-wide text-[#a16b36]">{record.sourceCount === 0 ? 'No source quote yet' : statusLabel(record.data_status)}</p>
+                    <p className="mt-2 text-[10px] font-bold uppercase tracking-wide text-[#a16b36]">{displayCount === 0 ? 'No source quote yet' : statusLabel(record.data_status)}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wide text-[#77796f] md:hidden">Source median GMP</p>
-                    <p className="text-xl font-semibold tabular-nums">{record.gmp_value == null ? 'Not available' : `₹${Number(record.gmp_value).toLocaleString('en-IN')}`}</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wide text-[#77796f] md:hidden">{isHistoricalView ? 'Last recorded GMP' : 'Source median GMP'}</p>
+                    <p className="text-xl font-semibold tabular-nums">{displayGmp == null ? 'Not available' : `₹${Number(displayGmp).toLocaleString('en-IN')}`}</p>
                   </div>
                   <div className="text-sm">
-                    <p className="text-[10px] font-bold uppercase tracking-wide text-[#77796f] md:hidden">Latest source observations</p>
-                    <p className="mb-1 text-[10px] font-semibold text-[#77796f]">{record.sourceCount} distinct source{record.sourceCount === 1 ? '' : 's'}{record.sourceMedian != null ? ` · Median ₹${record.sourceMedian.toLocaleString('en-IN', { maximumFractionDigits: 2 })}` : ''}{record.sourceLow != null && record.sourceHigh != null ? ` · Range ₹${record.sourceLow.toLocaleString('en-IN')}–₹${record.sourceHigh.toLocaleString('en-IN')}` : ''}</p>
-                    {record.sourceDisagreement && <p className="mb-2 inline-flex rounded-sm border border-[#d9a56b] bg-[#fff4e5] px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[#8a541e]">Wide source disagreement · check individual quotes</p>}
+                    <p className="text-[10px] font-bold uppercase tracking-wide text-[#77796f] md:hidden">{isHistoricalView ? 'Historical source observations' : 'Latest source observations'}</p>
+                    <p className="mb-1 text-[10px] font-semibold text-[#77796f]">{displayCount} distinct source{displayCount === 1 ? '' : 's'}{displayMedian != null ? ` · Median ₹${displayMedian.toLocaleString('en-IN', { maximumFractionDigits: 2 })}` : ''}{displayLow != null && displayHigh != null ? ` · Range ₹${displayLow.toLocaleString('en-IN')}–₹${displayHigh.toLocaleString('en-IN')}` : ''}</p>
+                    {displayDisagreement && <p className="mb-2 inline-flex rounded-sm border border-[#d9a56b] bg-[#fff4e5] px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[#8a541e]">Wide source disagreement · check individual quotes</p>}
                     <div className="space-y-1">
-                      {record.sourceQuotes.slice(0, 4).map((quote) => (
+                      {displayQuotes.slice(0, 4).map((quote) => (
                         <p key={quote.id} className="text-xs">
                           {quote.source_url ? <a href={quote.source_url} target="_blank" rel="noopener noreferrer" className="text-[#28734d] underline underline-offset-2">{quote.source || 'Open source'}</a> : quote.source || 'Source not recorded'}
                           <span className="ml-2 font-semibold tabular-nums">{quote.gmp_value == null ? '—' : `₹${Number(quote.gmp_value).toLocaleString('en-IN')}`}</span>
                           <span className="ml-2 text-[10px] text-[#77796f]">Checked {formatDate(quote.last_seen_at || quote.recorded_at)}</span>
                         </p>
                       ))}
-                      {record.sourceQuotes.length > 4 && <p className="text-[10px] text-[#77796f]">+{record.sourceQuotes.length - 4} more sources in history</p>}
+                      {displayQuotes.length > 4 && <p className="text-[10px] text-[#77796f]">+{displayQuotes.length - 4} more sources in history</p>}
                     </div>
                   </div>
                   <div>
