@@ -122,7 +122,7 @@ export default function HowItWorksPage() {
             <div className="border-l-2 border-[#28734d] pl-5">
               <h3 className="font-bold">GMP collection · every 4 hours</h3>
               <p className="mt-2 text-sm leading-6 text-[#77786f]">
-                The collector checks 19 enabled automatic website sources, matches IPO names and stores changed quotes. The tracker shows the last checked time and compares fresh source values.
+                The collector checks 18 enabled automatic website sources, matches IPO names and stores changed quotes. The tracker shows the last checked time and compares fresh source values.
               </p>
             </div>
             <div className="border-l-2 border-[#28734d] pl-5">
