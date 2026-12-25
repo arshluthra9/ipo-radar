@@ -533,3 +533,62 @@ html[data-theme="dark"] footer p, html[data-theme="dark"] footer a { color:#b3a9
 html[data-theme="dark"] footer a:hover { color:#c7ff8b; }
 @media (max-width: 900px) { .radar-navbar-inner { justify-content:center; } .radar-nav { order:3; flex-basis:100%; justify-content:center; } }
 @media (max-width: 600px) { .radar-navbar-inner { padding:12px 16px; } .radar-nav-actions { gap:7px; } .radar-theme-toggle span { display:none; } .radar-nav { gap:5px; } .radar-nav-link, [data-nav-menu] > button { padding:8px 10px; font-size:11px; } .radar-hero-inner { padding-top:58px; } }
+
+
+/* THEME FINISHING LAYER — keep every existing route inside the same identity */
+.radar-interior [class*="bg-[#f5f5ef]"],
+.radar-interior [class*="bg-[#f7f6f1]"],
+.radar-content [class*="bg-[#f5f5ef]"],
+.radar-content [class*="bg-[#f7f6f1]"],
+.radar-admin [class*="bg-[#f5f5ef]"],
+.radar-admin [class*="bg-[#f7f6f1]"] { background: #fff9ed !important; }
+.radar-interior [class*="bg-[#eeede6]"],
+.radar-content [class*="bg-[#eeede6]"],
+.radar-admin [class*="bg-[#eeede6]"] { background: #f0ebff !important; }
+.radar-interior [class*="border-[#deded4]"],
+.radar-content [class*="border-[#deded4]"],
+.radar-admin [class*="border-[#deded4]"] { border-color: #eee5dc !important; }
+.radar-interior [class*="text-[#17271f]"],
+.radar-interior [class*="text-[#20251f]"],
+.radar-content [class*="text-[#17271f]"],
+.radar-content [class*="text-[#20251f]"],
+.radar-admin [class*="text-[#17271f]"],
+.radar-admin [class*="text-[#20251f]"] { color: #211b35 !important; }
+.radar-interior [class*="text-[#68746c]"],
+.radar-content [class*="text-[#68746c]"],
+.radar-admin [class*="text-[#68746c]"] { color: #7b7288 !important; }
+.radar-interior a:hover, .radar-content a:hover { text-underline-offset: 3px; }
+.radar-interior [role="tab"][aria-selected="true"],
+.radar-interior button[aria-pressed="true"] { border-color: #7957f5 !important; color: #6241dc !important; }
+.radar-interior table tbody tr:hover { background: #f7f2ff !important; }
+.radar-interior button:focus-visible, .radar-interior a:focus-visible,
+.radar-content button:focus-visible, .radar-content a:focus-visible,
+.radar-admin button:focus-visible, .radar-admin a:focus-visible { outline-color: #7957f5; }
+
+html[data-theme="dark"] .radar-interior [class*="bg-[#f5f5ef]"],
+html[data-theme="dark"] .radar-interior [class*="bg-[#f7f6f1]"],
+html[data-theme="dark"] .radar-content [class*="bg-[#f5f5ef]"],
+html[data-theme="dark"] .radar-content [class*="bg-[#f7f6f1]"],
+html[data-theme="dark"] .radar-admin [class*="bg-[#f5f5ef]"],
+html[data-theme="dark"] .radar-admin [class*="bg-[#f7f6f1]"] { background: #151322 !important; }
+html[data-theme="dark"] .radar-interior [class*="bg-[#eeede6]"],
+html[data-theme="dark"] .radar-content [class*="bg-[#eeede6]"],
+html[data-theme="dark"] .radar-admin [class*="bg-[#eeede6]"] { background: #30264a !important; }
+html[data-theme="dark"] .radar-interior [class*="text-[#17271f]"],
+html[data-theme="dark"] .radar-interior [class*="text-[#20251f]"],
+html[data-theme="dark"] .radar-content [class*="text-[#17271f]"],
+html[data-theme="dark"] .radar-content [class*="text-[#20251f]"],
+html[data-theme="dark"] .radar-admin [class*="text-[#17271f]"],
+html[data-theme="dark"] .radar-admin [class*="text-[#20251f]"] { color: #f4edff !important; }
+html[data-theme="dark"] .radar-interior [class*="text-[#686b62]"],
+html[data-theme="dark"] .radar-interior [class*="text-[#68746c]"],
+html[data-theme="dark"] .radar-content [class*="text-[#686b62]"],
+html[data-theme="dark"] .radar-content [class*="text-[#68746c]"],
+html[data-theme="dark"] .radar-admin [class*="text-[#686b62]"],
+html[data-theme="dark"] .radar-admin [class*="text-[#68746c]"] { color: #aaa0bc !important; }
+html[data-theme="dark"] .radar-interior table tbody tr:hover { background: #2a2440 !important; }
+html[data-theme="dark"] .radar-interior [role="tab"][aria-selected="true"],
+html[data-theme="dark"] .radar-interior button[aria-pressed="true"] { border-color: #a58cff !important; color: #c7ff8b !important; }
+html[data-theme="dark"] .radar-interior [class*="border-[#deded4]"],
+html[data-theme="dark"] .radar-content [class*="border-[#deded4]"],
+html[data-theme="dark"] .radar-admin [class*="border-[#deded4]"] { border-color: #393149 !important; }
