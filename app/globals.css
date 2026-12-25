@@ -715,3 +715,22 @@ html[data-theme="dark"] .radar-detail [class*="bg-[#fbf7ed]"] { background:#3a30
 html[data-theme="dark"] .radar-detail [class*="text-[#785b24]"] { color:#f4d58a !important; }
 html[data-theme="dark"] .radar-content > div { background:#211d32 !important; border-color:#393149 !important; }
 html[data-theme="dark"] .radar-dashboard .group { background:#211d32 !important; border-color:#393149 !important; }
+
+
+/* IPO COMPARISON — clearer scan lines and stronger company columns */
+.radar-content input[type="search"] { border-radius:14px !important; background:#fffdf9 !important; }
+.radar-content table { border-collapse:separate; border-spacing:0; }
+.radar-content thead th { background:#f0ebff; }
+.radar-content thead th:first-child { border-top-left-radius:14px; }
+.radar-content thead th:last-child { border-top-right-radius:14px; }
+.radar-content tbody tr:nth-child(even) { background:#fffdf8; }
+.radar-content tbody tr:hover { background:#f7f2ff; }
+.radar-content tbody th { font-weight:750; }
+.radar-content [class*="border-dashed"] { border-radius:22px; background:linear-gradient(135deg,#fffdf8,#f3efff); }
+.radar-content [class*="bg-[#fbf7ed]"] { border-radius:16px; }
+html[data-theme="dark"] .radar-content input[type="search"] { background:#171426 !important; color:#f4edff !important; border-color:#51466a !important; }
+html[data-theme="dark"] .radar-content thead th { background:#30264a; }
+html[data-theme="dark"] .radar-content tbody tr:nth-child(even) { background:#211d32; }
+html[data-theme="dark"] .radar-content tbody tr:hover { background:#2a2440; }
+html[data-theme="dark"] .radar-content [class*="border-dashed"] { background:linear-gradient(135deg,#211d32,#30264a); border-color:#65518a; }
+html[data-theme="dark"] .radar-content [class*="bg-[#fbf7ed]"] { background:#3a3020 !important; border-color:#6c5733 !important; }
