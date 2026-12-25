@@ -29,7 +29,11 @@ function cleanText(value: string): string {
 }
 
 function normalize(value: string): string {
-  return value.toLowerCase().replace(/\bipo\b/g, " ").replace(/\b(limited|ltd|private|pvt|incorporated|corporation|company|co)\b/g, " ").replace(/[^a-z0-9]/g, "");
+  return value.toLowerCase()
+    .replace(/\bipo\b/g, " ")
+    .replace(/\b(upcoming|open|ongoing|closed|listed|allotted|mainboard|main|sme|nse|bse|invit|view|history)\b/g, " ")
+    .replace(/\b(limited|ltd|private|pvt|incorporated|corporation|company|co)\b/g, " ")
+    .replace(/[^a-z0-9]/g, "");
 }
 
 function parseGMP(value: string): number | null {
@@ -132,7 +136,7 @@ Deno.serve(async (req: Request) => {
 
   const { data: ipos, error: ipoError } = await supabase
     .from("ipos")
-    .select("id, company_name, slug, status, listing_date, ipo_type")
+    .select("id, company_name, slug, status, open_date, close_date, listing_date, ipo_type")
     .eq("is_duplicate", false)
     .neq("ipo_type", "ncd")
     .in("status", ["open", "upcoming", "closed"])
@@ -193,13 +197,24 @@ Deno.serve(async (req: Request) => {
         if (!name || value === null) continue;
         const normalizedName = normalize(name);
         if (normalizedName.length < 4) continue;
-        const match = (ipos || []).find((ipo) => {
+        const possibleMatches = (ipos || []).filter((ipo) => {
           const company = normalize(ipo.company_name || "");
           const slug = normalize(ipo.slug || "");
           const notYetListed = !ipo.listing_date || ipo.listing_date > today;
-          return ipo.status?.toLowerCase() !== "listed" && notYetListed && (company === normalizedName || slug === normalizedName ||
-            (company.length > 6 && (normalizedName.includes(company) || company.includes(normalizedName))));
+          const exact = company === normalizedName || slug === normalizedName;
+          const safePrefix = normalizedName.length >= 10 &&
+            (company.startsWith(normalizedName) || normalizedName.startsWith(company) ||
+             slug.startsWith(normalizedName) || normalizedName.startsWith(slug));
+          return ipo.status?.toLowerCase() !== "listed" && notYetListed && (exact || safePrefix);
+        }).sort((a, b) => {
+          const aHasSchedule = Number(!!(a.open_date || a.close_date || a.listing_date));
+          const bHasSchedule = Number(!!(b.open_date || b.close_date || b.listing_date));
+          if (aHasSchedule !== bHasSchedule) return bHasSchedule - aHasSchedule;
+          const aExact = Number(normalize(a.company_name || "") === normalizedName || normalize(a.slug || "") === normalizedName);
+          const bExact = Number(normalize(b.company_name || "") === normalizedName || normalize(b.slug || "") === normalizedName);
+          return bExact - aExact;
         });
+        const match = possibleMatches[0];
         if (!match) {
           if (unmatchedRows.length < 10) unmatchedRows.push({ name, gmp_value: value, excerpt: row[2].slice(0, 220) });
           continue;
