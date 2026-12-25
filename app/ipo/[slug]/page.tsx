@@ -283,7 +283,7 @@ export default function IPOPage() {
     : [];
 
   return (
-    <main className="min-h-screen bg-[#f7f6f1] px-6 py-12 text-[#20251f]">
+    <main className="min-h-screen radar-interior radar-detail bg-[#f5f5ef] px-6 py-12 text-[#17271f]">
       <div className="mx-auto max-w-7xl">
         <div className="mb-10 border-b border-[#deded4] pb-8">
           <p className="mb-3 text-xs font-bold uppercase tracking-[3px] text-[#28734d]">
