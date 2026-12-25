@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
@@ -32,7 +32,10 @@ const workspaceLinks = [
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
 
   useEffect(() => setOpenMenu(null), [pathname]);
@@ -58,9 +61,10 @@ export default function Navbar() {
     let active = true;
     async function checkAdmin(userId: string | null) {
       if (!userId) {
-        if (active) setIsAdmin(false);
+        if (active) { setIsAdmin(false); setIsLoggedIn(false); }
         return;
       }
+      if (active) setIsLoggedIn(true);
       const { data, error } = await supabase.from('admin_users').select('user_id').eq('user_id', userId).maybeSingle();
       if (active) setIsAdmin(!error && Boolean(data));
     }
@@ -73,6 +77,19 @@ export default function Navbar() {
       authListener.subscription.unsubscribe();
     };
   }, []);
+
+  async function handleSignOut() {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    const { error } = await supabase.auth.signOut();
+    setLoggingOut(false);
+    if (error) return;
+    setIsLoggedIn(false);
+    setIsAdmin(false);
+    setOpenMenu(null);
+    router.push('/');
+    router.refresh();
+  }
 
   const isActive = (href: string) => pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
   const linkClass = (href: string) => `border-b-2 pb-1 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#28734d] ${isActive(href) ? 'border-[#28734d] text-[#28734d]' : 'border-transparent text-[#686b62] hover:text-[#28734d]'}`;
@@ -103,7 +120,7 @@ export default function Navbar() {
         <div className="flex shrink-0 items-center gap-4">
           {isAdmin && <Link href="/admin" className={linkClass('/admin')}>Admin</Link>}
           {dropdown('My Workspace', workspaceLinks, 'right')}
-          <Link href="/login" className="rounded-lg bg-[#28734d] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#205d3e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#28734d]">Login</Link>
+          {isLoggedIn ? <button type="button" onClick={handleSignOut} disabled={loggingOut} className="rounded-lg border border-[#deded4] px-4 py-2 text-sm font-semibold text-[#454a42] transition hover:bg-white disabled:opacity-60">{loggingOut ? 'Signing out…' : 'Sign out'}</button> : <Link href="/login" className="rounded-lg bg-[#28734d] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#205d3e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#28734d]">Login</Link>}
         </div>
       </div>
     </header>
