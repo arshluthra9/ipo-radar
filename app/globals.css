@@ -644,3 +644,29 @@ html[data-theme="dark"] .radar-disclaimer { border-color:#393149; }
   .radar-market, .radar-tools { padding:50px 18px; }
   .radar-disclaimer { padding:22px 18px; }
 }
+
+
+/* INTERACTIVE RESEARCH PAGES — make filters, tables and data cards feel connected */
+.radar-interior [class*="bg-[#20251f]"],
+.radar-content [class*="bg-[#20251f]"],
+.radar-admin [class*="bg-[#20251f]"] { background:#7957f5 !important; border-color:#7957f5 !important; color:#fff !important; }
+.radar-interior [class*="border-[#d5d5ca]"],
+.radar-interior [class*="border-[#d8d8cc]"],
+.radar-interior [class*="border-[#d2d2c7]"] { border-color:#e8dfed !important; }
+.radar-interior button, .radar-content button { transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .16s ease; }
+.radar-interior button:not(:disabled):hover { border-color:#a995f7; }
+.radar-interior .radar-gmp article { background:#fff !important; border:1px solid #eee5dc; box-shadow:0 8px 24px #33264e0a; padding:22px; }
+.radar-interior.radar-calendar input, .radar-interior.radar-explorer input { min-height:48px; border-radius:14px !important; background:#fff !important; }
+.radar-interior.radar-calendar [class*="overflow-x-auto"] a,
+.radar-interior.radar-explorer [class*="overflow-x-auto"] a { transition:background .16s ease; }
+.radar-interior.radar-analyzer aside { border-radius:24px; box-shadow:0 18px 45px #30244d12; }
+.radar-interior.radar-analyzer aside strong { color:#6241dc; font-size:18px; }
+html[data-theme="dark"] .radar-interior [class*="bg-[#20251f]"],
+html[data-theme="dark"] .radar-content [class*="bg-[#20251f]"],
+html[data-theme="dark"] .radar-admin [class*="bg-[#20251f]"] { background:#8969ff !important; border-color:#8969ff !important; color:#fff !important; }
+html[data-theme="dark"] .radar-interior [class*="border-[#d5d5ca]"],
+html[data-theme="dark"] .radar-interior [class*="border-[#d8d8cc]"],
+html[data-theme="dark"] .radar-interior [class*="border-[#d2d2c7]"] { border-color:#393149 !important; }
+html[data-theme="dark"] .radar-interior .radar-gmp article { background:#211d32 !important; border-color:#393149; box-shadow:0 8px 24px #0002; }
+html[data-theme="dark"] .radar-interior.radar-analyzer aside { background:#30264a !important; border-color:#514174 !important; }
+html[data-theme="dark"] .radar-interior.radar-analyzer aside strong { color:#c7ff8b; }
