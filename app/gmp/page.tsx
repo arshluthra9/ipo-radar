@@ -44,11 +44,11 @@ function freshness(value: string | null) {
   if (!Number.isFinite(time)) return { label: 'Invalid timestamp', stale: true };
   const ageHours = (Date.now() - time) / 3_600_000;
   if (ageHours < 0) return { label: 'Timestamp is in the future', stale: true };
-  if (ageHours <= 6) return { label: 'Checked within 6 hours', stale: false };
-  if (ageHours <= 12) return { label: 'Checked within 12 hours', stale: false };
-  if (ageHours <= 24) return { label: 'Older than 12 hours', stale: true };
-  if (ageHours <= 72) return { label: 'Older than 24 hours', stale: true };
-  return { label: 'Older than 3 days', stale: true };
+  if (ageHours <= 6) return { label: 'Seen by scanner within 6 hours', stale: false };
+  if (ageHours <= 12) return { label: 'Seen by scanner within 12 hours', stale: false };
+  if (ageHours <= 24) return { label: 'Not seen by scanner for over 12 hours', stale: true };
+  if (ageHours <= 72) return { label: 'Not seen by scanner for over 24 hours', stale: true };
+  return { label: 'Not seen by scanner for over 3 days', stale: true };
 }
 
 function statusLabel(status: string | null) {
@@ -256,7 +256,7 @@ export default function GMPPage() {
           <div>
             <h1 className="text-5xl font-semibold tracking-[-2px] sm:text-6xl">GMP Tracker<span className="text-[#28734d]">.</span></h1>
             <p className="mt-4 max-w-2xl text-base leading-7 text-[#686b62]">
-              A source-attributed record of unofficial grey-market premium quotes. Sources are scanned automatically every four hours; this page refreshes every five minutes while open. Where fresh quotes are available, the headline uses the median of each source’s latest checked value; wide disagreements are highlighted.
+              A source-attributed record of unofficial grey-market premium quotes. Sources are scanned automatically every four hours; this page refreshes every five minutes while open. Where fresh quotes are available, the headline uses the median of each source’s latest observed value; wide disagreements are highlighted.
             </p>
           </div>
           <div className="border-l-2 border-[#28734d] pl-5">
@@ -318,7 +318,7 @@ export default function GMPPage() {
 
           <div className="mt-3 overflow-hidden border-y border-[#d8d8cc]">
             <div className="hidden grid-cols-[1.5fr_0.8fr_1fr_1fr] gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.3px] text-[#77796f] md:grid">
-              <span>IPO company</span><span>Source median / share</span><span>Source comparison</span><span>Last checked / freshness</span>
+              <span>IPO company</span><span>Source median / share</span><span>Source comparison</span><span>Last observed / freshness</span>
             </div>
             {loading ? (
               <div className="space-y-4 py-5" aria-label="Loading GMP quotes">{Array.from({ length: 5 }).map((_, index) => <div key={index} className="grid gap-3 border-t border-[#d8d8cc] py-4 md:grid-cols-[1.5fr_0.8fr_1fr_1fr]"><div className="h-5 animate-pulse rounded bg-[#e8e7df]" /><div className="h-5 animate-pulse rounded bg-[#e8e7df]" /><div className="h-5 animate-pulse rounded bg-[#e8e7df]" /><div className="h-5 animate-pulse rounded bg-[#e8e7df]" /></div>)}</div>
@@ -359,7 +359,7 @@ export default function GMPPage() {
                         <p key={quote.id} className="text-xs">
                           {quote.source_url ? <a href={quote.source_url} target="_blank" rel="noopener noreferrer" className="text-[#28734d] underline underline-offset-2">{quote.source || 'Open source'}</a> : quote.source || 'Source not recorded'}
                           <span className="ml-2 font-semibold tabular-nums">{quote.gmp_value == null ? '—' : `₹${Number(quote.gmp_value).toLocaleString('en-IN')}`}</span>
-                          <span className="ml-2 text-[10px] text-[#77796f]">Checked {formatDate(quote.last_seen_at || quote.recorded_at)}</span>
+                          <span className="ml-2 text-[10px] text-[#77796f]">Seen by scanner {formatDate(quote.last_seen_at || quote.recorded_at)}</span>
                         </p>
                       ))}
                       {displayQuotes.length > 4 && <p className="text-[10px] text-[#77796f]">+{displayQuotes.length - 4} more sources in history</p>}
@@ -392,7 +392,7 @@ export default function GMPPage() {
           >
             <span>
               <span className="block text-lg font-semibold">GMP observation history</span>
-              <span className="mt-1 block text-xs text-[#77796f]">Latest {records.length} source observations · last checked newest first</span>
+              <span className="mt-1 block text-xs text-[#77796f]">Latest {records.length} source observations · last observed newest first</span>
             </span>
             <span className="text-sm font-semibold text-[#28734d]">{showHistory ? 'Hide history −' : 'View history +'}</span>
           </button>
@@ -401,7 +401,7 @@ export default function GMPPage() {
               {records.length ? (
                 <table className="w-full min-w-[700px] text-left text-sm">
                   <thead className="bg-[#f0efe8] text-[10px] uppercase tracking-wider text-[#77796f]">
-                    <tr><th className="px-5 py-3">IPO</th><th className="px-5 py-3">GMP / share</th><th className="px-5 py-3">Source</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Last checked</th></tr>
+                    <tr><th className="px-5 py-3">IPO</th><th className="px-5 py-3">GMP / share</th><th className="px-5 py-3">Source</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Last observed</th></tr>
                   </thead>
                   <tbody>
                     {records.map((record) => (
