@@ -29,6 +29,9 @@ export default function WatchlistPage() {
   const [selectedIpo, setSelectedIpo] = useState('');
   const [ipoSearch, setIpoSearch] = useState('');
   const [debouncedIpoSearch, setDebouncedIpoSearch] = useState('');
+  const [ipoPage, setIpoPage] = useState(0);
+  const [ipoTotal, setIpoTotal] = useState(0);
+  const IPO_PAGE_SIZE = 50;
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -65,10 +68,10 @@ export default function WatchlistPage() {
         (() => {
           let query = supabase
             .from('ipos')
-            .select('id, company_name, market, price_band, status, open_date, close_date')
+            .select('id, company_name, market, price_band, status, open_date, close_date', { count: 'exact' })
             .eq('is_duplicate', false)
             .order('company_name', { ascending: true })
-            .range(0, 49);
+            .range(ipoPage * IPO_PAGE_SIZE, (ipoPage + 1) * IPO_PAGE_SIZE - 1);
           const term = debouncedIpoSearch.replace(/[%,_]/g, ' ').trim();
           if (term) query = query.ilike('company_name', `%${term}%`);
           return query;
@@ -99,6 +102,7 @@ export default function WatchlistPage() {
       if (watchlistResult.error) throw watchlistResult.error;
 
       setIpos((ipoResult.data || []) as IPO[]);
+      setIpoTotal(ipoResult.count || 0);
       setItems((watchlistResult.data || []) as unknown as WatchItem[]);
     } catch (err) {
       console.error('Watchlist loading error:', err);
@@ -106,7 +110,7 @@ export default function WatchlistPage() {
     } finally {
       setLoading(false);
     }
-  }, [debouncedIpoSearch]);
+  }, [debouncedIpoSearch, ipoPage]);
 
   useEffect(() => {
     loadWatchlist();
@@ -306,7 +310,7 @@ export default function WatchlistPage() {
                   id="ipo-search"
                   type="search"
                   value={ipoSearch}
-                  onChange={(e) => { setIpoSearch(e.target.value); setSelectedIpo(''); }}
+                  onChange={(e) => { setIpoSearch(e.target.value); setSelectedIpo(''); setIpoPage(0); }}
                   placeholder="Type a company name…"
                   className="mb-3 w-full border border-[#deded4] bg-[#f7f6f1] px-4 py-3 outline-none focus:border-[#28734d]"
                 />
@@ -330,6 +334,15 @@ export default function WatchlistPage() {
                   ))}
                 </select>
 
+                {ipoTotal > IPO_PAGE_SIZE && (
+                  <div className="mt-2 flex items-center justify-between gap-2 text-xs text-[#77796f]">
+                    <span>{ipoPage * IPO_PAGE_SIZE + 1}–{Math.min((ipoPage + 1) * IPO_PAGE_SIZE, ipoTotal)} of {ipoTotal} IPOs</span>
+                    <div className="flex gap-2">
+                      <button type="button" onClick={() => setIpoPage((page) => Math.max(0, page - 1))} disabled={ipoPage === 0 || loading} className="border border-[#deded4] px-2 py-1 disabled:opacity-40">Previous</button>
+                      <button type="button" onClick={() => setIpoPage((page) => page + 1)} disabled={(ipoPage + 1) * IPO_PAGE_SIZE >= ipoTotal || loading} className="border border-[#deded4] px-2 py-1 disabled:opacity-40">Next</button>
+                    </div>
+                  </div>
+                )}
                 {ipos.length === 0 && !loading && (
                   <p className="mt-2 text-xs text-[#77796f]">
                     {ipoSearch ? 'No matching IPOs found. Try another company name.' : 'No IPO records are currently available.'}
