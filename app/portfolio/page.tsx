@@ -155,7 +155,7 @@ export default function PortfolioPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f6f1] px-6 py-14 text-[#20251f] sm:py-20">
+    <main className="min-h-screen radar-interior radar-portfolio bg-[#f5f5ef] px-6 py-14 text-[#17271f] sm:py-20">
       <div className="mx-auto max-w-7xl">
         <header className="border-b border-[#deded4] pb-9">
           <p className="text-xs font-bold uppercase tracking-[2.5px] text-[#28734d]">
