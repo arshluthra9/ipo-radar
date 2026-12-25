@@ -20,6 +20,7 @@ const formatINR = (amount: number) =>
 
 export default function PortfolioPage() {
   const [holdings, setHoldings] = useState<Holding[]>([]);
+  const [userId, setUserId] = useState('');
   const [company, setCompany] = useState('');
   const [shares, setShares] = useState('');
   const [buyPrice, setBuyPrice] = useState('');
@@ -44,6 +45,8 @@ export default function PortfolioPage() {
         setLoading(false);
         return;
       }
+
+      setUserId(user.id);
 
       const { data, error: fetchError } = await supabase
         .from('portfolio')
