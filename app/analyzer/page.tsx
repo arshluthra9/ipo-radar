@@ -83,7 +83,7 @@ export default function AnalyzerPage() {
     });
 
   return (
-    <main className="min-h-screen bg-[#f7f6f1] text-[#20251f]">
+    <main className="min-h-screen radar-interior radar-analyzer bg-[#f5f5ef] text-[#17271f]">
       <section className="mx-auto max-w-7xl px-6 py-14 sm:py-20">
         <p className="text-xs font-bold uppercase tracking-[2.5px] text-[#28734d]">
           Research tools / Analyzer
