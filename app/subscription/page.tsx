@@ -157,7 +157,7 @@ export default function SubscriptionPage() {
   const visible = filtered.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
 
   return (
-    <main className="min-h-screen bg-[#f7f6f1] px-6 py-12 text-[#20251f]">
+    <main className="min-h-screen radar-interior radar-content bg-[#f7f6f1] px-6 py-12 text-[#20251f]">
       <div className="mx-auto max-w-7xl">
         <header className="mb-10 border-b border-[#deded4] pb-8">
           <p className="mb-3 text-xs font-bold uppercase tracking-[3px] text-[#28734d]">Primary market activity</p>
