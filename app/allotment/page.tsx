@@ -38,30 +38,27 @@ export default function AllotmentPage() {
           IPO Allotment
           <br />
           <span className="font-serif font-normal italic text-[#28734d]">
-            Check your application.
+            Find your allotment status.
           </span>
         </h1>
 
         <p className="mt-6 max-w-xl text-base leading-7 text-[#686b62]">
-          Find out how to verify your IPO allotment through official registrar
-          and exchange sources. Your personal application details stay out of
-          IPO RADAR.
+          Use the official registrar website to check your application. IPO RADAR guides you to the right place but does not fetch or display individual allotment results.
         </p>
 
         <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_0.8fr]">
           <div className="border border-[#deded4] p-7 sm:p-9">
             <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
-              Official status checker
+              Official allotment links
             </p>
 
             <h2 className="mt-4 text-2xl font-semibold">
-              Check directly with the registrar.
+              Your result is published by the registrar.
             </h2>
 
             <p className="mt-4 text-sm leading-7 text-[#686b62]">
               The official registrar publishes the allotment result after the
-              allotment process. IPO RADAR does not currently retrieve or
-              verify individual allotment results.
+              allotment process. This is a guide, not an integrated allotment checker. IPO RADAR does not retrieve, store or verify individual application results.
             </p>
 
             <div className="mt-8 border border-[#d4d4c9] bg-[#eeede6] p-5 sm:p-6">
