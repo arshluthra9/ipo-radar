@@ -256,12 +256,13 @@ export default function GMPPage() {
           <div>
             <h1 className="text-5xl font-semibold tracking-[-2px] sm:text-6xl">GMP Tracker<span className="text-[#28734d]">.</span></h1>
             <p className="mt-4 max-w-2xl text-base leading-7 text-[#686b62]">
-              A source-attributed record of unofficial grey-market premium quotes. Sources are scanned automatically every four hours; this page refreshes every five minutes while open. Where fresh quotes are available, the headline uses the median of each source’s latest observed value; wide disagreements are highlighted.
+              See the latest unofficial GMP quotes collected from multiple sources. The tracker checks sources automatically every four hours and refreshes this page every five minutes while it is open. When fresh quotes disagree, we show the range so you can judge the spread.
             </p>
           </div>
-          <div className="border-l-2 border-[#28734d] pl-5">
-            <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">IPOs tracked</p>
-            <p className="mt-2 text-3xl font-semibold tabular-nums">{loading ? '—' : activeRecords.length}</p>
+          <div className="rounded-2xl border border-[#deded4] bg-white/70 px-5 py-4">
+            <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">Automatic updates</p>
+            <p className="mt-2 text-lg font-semibold">Every 4 hours</p>
+            <p className="mt-1 text-xs text-[#77796f]">Page refreshes every 5 minutes while open</p>
           </div>
         </div>
 
@@ -271,15 +272,15 @@ export default function GMPPage() {
             <p className="mt-2 text-2xl font-semibold tabular-nums">{loading ? '—' : activeRecords.length}</p>
           </div>
           <div className="border border-[#deded4] bg-white/70 p-5">
-            <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Quotes available</p>
+            <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">IPOs with quotes</p>
             <p className="mt-2 text-2xl font-semibold tabular-nums">{loading ? '—' : quotedCount}</p>
           </div>
           <div className="border border-[#deded4] bg-white/70 p-5">
-            <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Sources contributing</p>
+            <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Sources reporting GMP</p>
             <p className="mt-2 text-2xl font-semibold tabular-nums">{loading ? '—' : contributingSources}</p>
           </div>
           <div className="border border-[#deded4] bg-white/70 p-5">
-            <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Stale / ageing</p>
+            <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#77796f]">Quotes needing refresh</p>
             <p className="mt-2 text-2xl font-semibold tabular-nums">{loading ? '—' : staleCount}</p>
           </div>
         </div>
