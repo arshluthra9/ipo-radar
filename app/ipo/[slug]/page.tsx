@@ -415,6 +415,20 @@ export default function IPOPage() {
               </p>
             </section>
 
+            <section aria-label="IPO key details" className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                { label: 'Price band', value: ipo.price_band || 'Not announced' },
+                { label: 'Issue size', value: ipo.issue_size != null ? `₹${Number(ipo.issue_size).toLocaleString('en-IN')} crore` : 'Not available' },
+                { label: 'Lot size', value: ipo.lot_size != null ? `${ipo.lot_size} shares` : 'Not announced' },
+                { label: 'Listing date', value: formatDate(ipo.listing_date) },
+              ].map((item) => (
+                <div key={item.label} className="border border-[#deded4] bg-white p-5">
+                  <p className="text-[10px] font-bold uppercase tracking-[1.5px] text-[#77796f]">{item.label}</p>
+                  <p className="mt-2 break-words text-lg font-semibold tabular-nums text-[#20251f]">{item.value}</p>
+                </div>
+              ))}
+            </section>
+
             <div className="grid gap-6 lg:grid-cols-[250px_1fr]">
               <nav
                 className="border border-[#deded4] bg-white p-3"
