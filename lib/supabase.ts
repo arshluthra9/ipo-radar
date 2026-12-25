@@ -9,7 +9,7 @@ export const supabase = createBrowserClient(
       sameSite: 'lax',
     },
     global: {
-      fetch: (input, init) => fetch(input, {
+      fetch: (input: RequestInfo | URL, init?: RequestInit) => fetch(input, {
         ...init,
         signal: init?.signal ?? AbortSignal.timeout(15000),
       }),
