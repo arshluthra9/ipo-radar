@@ -43,8 +43,9 @@ function freshness(value: string | null) {
   if (!Number.isFinite(time)) return { label: 'Invalid timestamp', stale: true };
   const ageHours = (Date.now() - time) / 3_600_000;
   if (ageHours < 0) return { label: 'Timestamp is in the future', stale: true };
-  if (ageHours <= 6) return { label: 'Updated within 6 hours', stale: false };
-  if (ageHours <= 24) return { label: 'Updated today', stale: false };
+  if (ageHours <= 6) return { label: 'Checked within 6 hours', stale: false };
+  if (ageHours <= 12) return { label: 'Checked within 12 hours', stale: false };
+  if (ageHours <= 24) return { label: 'Older than 12 hours', stale: true };
   if (ageHours <= 72) return { label: 'Older than 24 hours', stale: true };
   return { label: 'Older than 3 days', stale: true };
 }
