@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 
 const quickLinks = [
   { label: 'IPO Calendar', href: '/calendar' },
+  { label: 'GMP Tracker', href: '/gmp' },
   { label: 'My Watchlist', href: '/watchlist' },
   { label: 'My Portfolio', href: '/portfolio' },
   { label: 'IPO Analyzer', href: '/analyzer' },
@@ -147,7 +148,7 @@ export default function DashboardPage() {
           {stats.map((stat) => (
             <div
               key={stat.label}
-              className="border border-[#deded4] bg-white p-6"
+              className="group border border-[#deded4] bg-white p-6 transition duration-200 hover:-translate-y-0.5 hover:border-[#b9cbbd] hover:shadow-sm"
             >
               <p className="text-sm font-medium text-[#77786f]">
                 {stat.label}
@@ -168,7 +169,7 @@ export default function DashboardPage() {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-3">
-          <section className="border border-[#deded4] bg-white p-7 lg:col-span-2">
+          <section className="border border-[#deded4] bg-white p-7 shadow-[0_1px_2px_rgba(32,37,31,0.03)] lg:col-span-2">
             <div className="mb-7">
               <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
                 Activity
@@ -195,7 +196,7 @@ export default function DashboardPage() {
             </p>
           </section>
 
-          <section className="border border-[#deded4] bg-white p-7">
+          <section className="border border-[#deded4] bg-white p-7 shadow-[0_1px_2px_rgba(32,37,31,0.03)]">
             <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
               Quick access
             </p>
