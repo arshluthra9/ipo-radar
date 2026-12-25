@@ -1,6 +1,6 @@
-
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
@@ -9,11 +9,12 @@ function indiaToday() {
   const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
   return `${values.year}-${values.month}-${values.day}`;
 }
-
-function currentYearStart() {
-  return `${indiaToday().slice(0, 4)}-01-01`;
+function currentYearStart() { return `${indiaToday().slice(0, 4)}-01-01`; }
+function shortDate(value: string | null) {
+  if (!value) return 'Dates to be announced';
+  const date = new Date(value + 'T00:00:00');
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 }
-
 type HomeIPO = { id: string; company_name: string; slug: string | null; symbol: string | null; status: string | null; open_date: string | null; close_date: string | null; price_band: string | null; issue_size: number | null; data_status: string | null };
 
 export default function Home() {
@@ -26,31 +27,19 @@ export default function Home() {
   useEffect(() => {
     let cancelled = false;
     async function loadIPOs() {
-      setLoading(true);
-      setFeedError('');
-      let query = supabase
-        .from('ipos')
+      setLoading(true); setFeedError('');
+      let query = supabase.from('ipos')
         .select('id, company_name, slug, symbol, status, open_date, close_date, price_band, issue_size, data_status', { count: 'exact' })
-        .eq('market', 'India')
-        .eq('is_duplicate', false)
-        .order('open_date', { ascending: false, nullsFirst: false })
-        .limit(4);
-
+        .eq('market', 'India').eq('is_duplicate', false)
+        .order('open_date', { ascending: true, nullsFirst: false }).limit(5);
       const today = indiaToday();
       if (activeTab === 'Upcoming') query = query.gte('open_date', today).in('status', ['upcoming', 'unknown']);
       else if (activeTab === 'Ongoing') query = query.in('status', ['open', 'ongoing']);
       else query = query.eq('status', 'listed').gte('listing_date', currentYearStart());
-
       const { data, error, count } = await query;
       if (!cancelled) {
-        if (error) {
-          setFeedError('IPO records could not be loaded right now.');
-          setIpos([]);
-          setTotal(0);
-        } else {
-          setIpos((data || []) as HomeIPO[]);
-          setTotal(count || 0);
-        }
+        if (error) { setFeedError('IPO records could not be loaded right now. Please try again shortly.'); setIpos([]); setTotal(0); }
+        else { setIpos((data || []) as HomeIPO[]); setTotal(count || 0); }
         setLoading(false);
       }
     }
@@ -59,175 +48,67 @@ export default function Home() {
   }, [activeTab]);
 
   return (
-    <main className="min-h-screen bg-[#f7f6f1] text-[#20251f]">
-      <section className="mx-auto grid max-w-7xl gap-12 px-6 py-20 lg:grid-cols-[1.4fr_0.6fr] lg:py-28">
-        <div>
-          <div className="mb-7 flex items-center gap-3 text-xs font-bold uppercase tracking-[2.5px] text-[#28734d]">
-            <span className="h-px w-8 bg-[#28734d]" />
-            The IPO intelligence platform
+    <main className="radar-home">
+      <section className="radar-hero">
+        <div className="radar-hero-inner">
+          <div className="radar-hero-copy">
+            <div className="eyebrow"><span className="eyebrow-dot" /> INDIA IPO MARKET · YOUR RESEARCH DESK</div>
+            <h1>Make sense of<br /><em>every IPO.</em></h1>
+            <p className="radar-hero-intro">Know what’s opening, what the market is saying, and what deserves a closer look — all in one clear place.</p>
+            <div className="radar-hero-actions">
+              <Link href="/calendar" className="button-primary">Explore IPO calendar <span>↗</span></Link>
+              <Link href="/explorer" className="button-secondary">Discover companies</Link>
+            </div>
+            <div className="radar-proof"><span>01&nbsp; Discover opportunities</span><span>02&nbsp; Understand the numbers</span><span>03&nbsp; Track the market</span></div>
           </div>
-
-          <h1 className="max-w-3xl text-5xl font-semibold leading-[1.08] tracking-[-2.5px] sm:text-7xl">
-            See the opportunity.
-            <br />
-            <span className="font-serif font-normal italic text-[#28734d]">
-              Understand the risk.
-            </span>
-          </h1>
-
-          <p className="mt-8 max-w-xl text-lg leading-8 text-[#686b62]">
-            Research Indian IPOs. Understand the
-            numbers, track the activity and make more informed decisions.
-          </p>
-
-          <div className="mt-10 flex flex-wrap gap-4">
-            <a
-              href="/calendar"
-              className="bg-[#28734d] px-7 py-4 text-sm font-semibold text-white transition hover:bg-[#1d593a]"
-            >
-              Explore IPO market ↗
-            </a>
-            <a
-              href="#about"
-              className="border border-[#c9c9bd] px-7 py-4 text-sm font-semibold transition hover:border-[#28734d]"
-            >
-              How it works
-            </a>
-          </div>
-
-          <div className="mt-14 flex flex-wrap gap-x-8 gap-y-3 border-t border-[#deded4] pt-6 text-xs font-medium uppercase tracking-[1.5px] text-[#77796f]">
-            <span>Indian IPO market</span>
-            <span>Research first</span>
-            <span>Built for every investor</span>
+          <div className="radar-hero-art" aria-label="Illustration of IPO market activity">
+            <div className="art-topline"><span>THE PRIMARY MARKET</span><span className="art-live"><i /> INDIA</span></div>
+            <div className="art-heading">A clearer view<br />of the market.</div>
+            <div className="art-chart">
+              <div className="chart-grid"><i /><i /><i /><i /></div>
+              <svg viewBox="0 0 440 150" role="img" aria-label="Illustrative rising market line"><defs><linearGradient id="radar-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#a8c7a9" stopOpacity=".42"/><stop offset="1" stopColor="#a8c7a9" stopOpacity="0"/></linearGradient></defs><path d="M0 124 C28 116 35 104 63 110 S103 90 130 98 S170 74 196 84 S235 65 258 70 S300 40 327 53 S370 25 395 34 S420 15 440 8 L440 150 L0 150Z" fill="url(#radar-fill)"/><path d="M0 124 C28 116 35 104 63 110 S103 90 130 98 S170 74 196 84 S235 65 258 70 S300 40 327 53 S370 25 395 34 S420 15 440 8" fill="none" stroke="#b6d7b5" strokeWidth="3" strokeLinecap="round"/></svg>
+            </div>
+            <div className="art-bottom"><span>RESEARCH WITH CONTEXT</span><span>IPO RADAR / 2026</span></div>
+            <div className="art-stamp">IN<br />FOCUS</div>
           </div>
         </div>
-
-        <aside className="self-center border border-[#deded4] bg-[#f0efe8] p-7">
-          <div className="flex items-center justify-between border-b border-[#d8d8cc] pb-5">
-            <span className="text-xs font-bold uppercase tracking-[2px]">
-              Market intelligence
-            </span>
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#a16b36]">
-              Preview
-            </span>
-          </div>
-
-          <div className="py-8">
-            <p className="text-sm text-[#77796f]">Your IPO research desk</p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight">
-              One market.
-              <br />
-              Better perspective.
-            </h2>
-            <p className="mt-4 text-sm leading-6 text-[#686b62]">
-              Compare companies, understand valuations and follow IPO activity
-              without confusing facts with market speculation.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 border-t border-[#d8d8cc] pt-5">
-            <div>
-              <p className="text-xs text-[#77796f]">Market coverage</p>
-              <p className="mt-2 text-lg font-semibold">India</p>
-            </div>
-            <div>
-              <p className="text-xs text-[#77796f]">Platform status</p>
-              <p className="mt-2 text-lg font-semibold text-[#28734d]">
-                Live · expanding
-              </p>
-            </div>
-          </div>
-        </aside>
+        <div className="radar-ticker"><span>BUILT FOR THE INDIAN IPO MARKET</span><span>Clear data. Useful context. Better questions.</span><span>RESEARCH · UNDERSTAND · TRACK</span></div>
       </section>
 
-      <section
-        id="ipo-market"
-        className="border-y border-[#deded4] bg-[#eeede6]"
-      >
-        <div className="mx-auto max-w-7xl px-6 py-16">
-          <div className="flex flex-wrap items-end justify-between gap-5">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">Market watch</p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">IPO activity</h2>
-              <p className="mt-3 text-sm text-[#77796f]">Upcoming, active and current-year listings. Source data may require verification.</p>
-            </div>
-            <div className="flex gap-2">
-              {['Upcoming', 'Ongoing', 'Listed'].map((tab) => (
-                <button key={tab} type="button" aria-pressed={activeTab === tab} onClick={() => setActiveTab(tab)} className={`border px-4 py-2 text-xs font-semibold transition ${
-                  activeTab === tab ? 'border-[#28734d] bg-[#28734d] text-white' : 'border-[#d0d0c5] text-[#686b62] hover:border-[#28734d]'
-                }`}>{tab}</button>
-              ))}
-            </div>
-          </div>
-          <div className="mt-9 border-y border-[#d4d4c9]">
-            <div className="grid grid-cols-3 gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.5px] text-[#77796f] sm:grid-cols-4">
-              <span>Company</span><span>Issue dates</span><span className="hidden sm:block">Price band</span><span>Status</span>
-            </div>
-            {loading ? (
-              <div className="border-t border-[#d4d4c9] py-12 text-center text-sm text-[#77796f]">Loading IPO records…</div>
-            ) : feedError ? (
-              <div className="border-t border-[#d4d4c9] py-12 text-center text-sm text-[#9b3d32]">{feedError}</div>
-            ) : ipos.length ? (
-              ipos.map((ipo) => (
-                <a key={ipo.id} href={`/ipo/${encodeURIComponent(ipo.slug || ipo.id)}`} className="grid grid-cols-3 gap-4 border-t border-[#d4d4c9] py-5 transition hover:bg-[#e8e7df] focus-visible:bg-[#e8e7df] sm:grid-cols-4">
-                  <div><p className="text-sm font-semibold">{ipo.company_name}</p>{ipo.symbol && <p className="mt-1 text-xs text-[#77796f]">{ipo.symbol}</p>}</div>
-                  <span className="text-xs text-[#686b62]">{ipo.open_date || '—'} – {ipo.close_date || '—'}</span>
-                  <span className="hidden text-sm text-[#686b62] sm:block">{ipo.price_band || '—'}</span>
-                  <span className="text-xs font-medium">{activeTab}{ipo.data_status === 'unverified' && <span className="mt-1 block text-[9px] uppercase tracking-wide text-[#a16b36]">Unverified source</span>}</span>
-                </a>
-              ))
-            ) : (
-              <div className="border-t border-[#d4d4c9] py-12 text-center">
-                <p className="text-lg font-semibold">No {activeTab.toLowerCase()} IPO records found.</p>
-                <p className="mt-2 text-sm text-[#77796f]">There are no records in this view right now. Check the full calendar for the wider IPO pipeline.</p><a href="/calendar" className="mt-4 inline-flex items-center border border-[#28734d] px-4 py-2 text-xs font-semibold text-[#28734d] transition hover:bg-[#28734d] hover:text-white">Open IPO Calendar →</a>
-              </div>
-            )}
-          </div>
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-            <p className="text-xs text-[#77796f]">{loading ? 'Loading…' : `${total.toLocaleString('en-IN')} ${activeTab.toLowerCase()} records in the current scope`}</p>
-            <a href="/calendar" className="text-xs font-semibold text-[#28734d] hover:underline">View current IPO calendar ↗</a>
-          </div>
+      <section className="radar-market" id="ipo-market">
+        <div className="section-heading">
+          <div><div className="eyebrow">WHAT’S HAPPENING</div><h2>IPO market watch<span>.</span></h2><p>Follow the journey from upcoming issues to newly listed companies.</p></div>
+          <Link href="/calendar" className="text-link">Full IPO calendar <span>↗</span></Link>
+        </div>
+        <div className="market-tabs" role="tablist" aria-label="IPO market status">
+          {['Upcoming', 'Ongoing', 'Listed'].map((tab) => <button key={tab} role="tab" aria-selected={activeTab === tab} onClick={() => setActiveTab(tab)} className={activeTab === tab ? 'market-tab active' : 'market-tab'}>{tab}<span>{activeTab === tab ? total.toLocaleString('en-IN') : ''}</span></button>)}
+        </div>
+        <div className="ipo-list">
+          {loading ? <div className="market-message">Loading the latest IPO records…</div> : feedError ? <div className="market-message error">{feedError}</div> : ipos.length ? ipos.map((ipo, index) => (
+            <Link key={ipo.id} href={`/ipo/${encodeURIComponent(ipo.slug || ipo.id)}`} className="ipo-row">
+              <span className="ipo-index">{String(index + 1).padStart(2, '0')}</span>
+              <span className="ipo-company"><strong>{ipo.company_name}</strong><small>{ipo.symbol || 'Indian IPO'}{ipo.data_status === 'unverified' ? ' · Source data unverified' : ''}</small></span>
+              <span className="ipo-dates"><small>{activeTab === 'Listed' ? 'LISTED' : activeTab === 'Ongoing' ? 'ISSUE PERIOD' : 'OPENS'}</small><strong>{activeTab === 'Listed' ? shortDate(ipo.open_date) : shortDate(ipo.open_date)}{activeTab !== 'Listed' && ipo.close_date ? ` – ${shortDate(ipo.close_date)}` : ''}</strong></span>
+              <span className="ipo-price"><small>PRICE BAND</small><strong>{ipo.price_band || 'To be announced'}</strong></span>
+              <span className="ipo-arrow">↗</span>
+            </Link>
+          )) : <div className="market-empty"><div className="empty-mark">◎</div><strong>No {activeTab.toLowerCase()} IPOs in this view.</strong><p>Try another market view or open the full calendar for more records.</p><Link href="/calendar" className="text-link">Open IPO calendar ↗</Link></div>}
+        </div>
+        <div className="market-foot"><span>{loading ? 'Updating records…' : `Showing ${ipos.length} of ${total.toLocaleString('en-IN')} records in this view`}</span><span>Dates and issue details may change. Check each IPO’s source information.</span></div>
+      </section>
+
+      <section className="radar-tools">
+        <div className="section-heading"><div><div className="eyebrow">YOUR IPO TOOLKIT</div><h2>From first look<br />to informed view<span>.</span></h2></div><p className="tools-intro">No finance degree needed. Start with the question you want answered.</p></div>
+        <div className="tool-grid">
+          <Link href="/gmp" className="tool-card tool-featured"><span className="tool-number">01 / MARKET SENTIMENT</span><span className="tool-icon">↗</span><h3>What’s the market expecting?</h3><p>Compare unofficial GMP quotes from multiple sources and see how they change over time.</p><span className="tool-cta">Explore GMP tracker ↗</span></Link>
+          <Link href="/analyzer" className="tool-card"><span className="tool-number">02 / QUICK CALCULATOR</span><span className="tool-icon">⌁</span><h3>What could the numbers look like?</h3><p>Estimate possible listing scenarios using an issue price and a GMP value.</p><span className="tool-cta">Open IPO analyzer ↗</span></Link>
+          <Link href="/compare" className="tool-card"><span className="tool-number">03 / SIDE BY SIDE</span><span className="tool-icon">▤</span><h3>How do two IPOs compare?</h3><p>Put issue details, dates and available performance data next to each other.</p><span className="tool-cta">Compare IPOs ↗</span></Link>
+          <Link href="/watchlist" className="tool-card"><span className="tool-number">04 / YOUR SHORTLIST</span><span className="tool-icon">☆</span><h3>Keep an eye on your picks.</h3><p>Save IPOs you’re following and add your own notes in a personal watchlist.</p><span className="tool-cta">Build your watchlist ↗</span></Link>
         </div>
       </section>
 
-      <section id="about" className="mx-auto max-w-7xl px-6 py-20">
-        <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
-          Beyond the headlines
-        </p>
-        <h2 className="mt-4 max-w-2xl text-4xl font-semibold leading-tight tracking-[-1.5px]">
-          Don&apos;t just follow an IPO. Understand the business behind it.
-        </h2>
-
-        <div className="mt-12 grid gap-8 border-t border-[#deded4] pt-8 sm:grid-cols-3">
-          {[
-            [
-              '01',
-              'Discover',
-              'Find IPO opportunities in the Indian primary market.',
-            ],
-            [
-              '02',
-              'Analyse',
-              'Study company fundamentals, valuations and risks.',
-            ],
-            [
-              '03',
-              'Track',
-              'Follow subscriptions, GMP indicators and allotment updates.',
-            ],
-          ].map(([number, title, description]) => (
-            <div key={number}>
-              <p className="text-xs font-bold text-[#28734d]">{number}</p>
-              <h3 className="mt-4 text-xl font-semibold">{title}</h3>
-              <p className="mt-3 max-w-xs text-sm leading-6 text-[#77796f]">
-                {description}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-
+      <section className="radar-explain"><div className="explain-inner"><div><div className="eyebrow">A BETTER WAY TO FOLLOW IPOs</div><h2>Less noise.<br /><em>More understanding.</em></h2></div><div className="explain-copy"><p>IPO RADAR brings market activity and company information together, so you can spend less time jumping between pages and more time understanding what matters.</p><div className="explain-points"><span><b>01</b> Find what’s coming</span><span><b>02</b> Read the available signals</span><span><b>03</b> Make your own call</span></div><Link href="/how-it-works" className="button-light">See how IPO RADAR works ↗</Link></div></div></section>
+      <section className="radar-disclaimer"><span>IPO RADAR</span><p>GMP is unofficial market sentiment, not a confirmed listing price. Information can be incomplete or change. Always review the source and do your own research.</p><Link href="/data-sources">Understand our data ↗</Link></section>
     </main>
   );
 }
