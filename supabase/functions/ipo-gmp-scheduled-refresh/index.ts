@@ -199,6 +199,7 @@ Deno.serve(async (req: Request) => {
         const value = parseGMP(row[1]);
         if (!name || value === null || Math.abs(value) > 10000) continue;
         const normalizedName = normalize(name.replace(/^[A-Z]{2}\s+(?=[A-Z])/i, ""));
+        const normalizedRow = normalize(row[2] || name);
         if (normalizedName.length < 4) continue;
         const possibleMatches = (ipos || []).filter((ipo) => {
           const company = normalize(ipo.company_name || "");
@@ -208,7 +209,12 @@ Deno.serve(async (req: Request) => {
           const safePrefix = normalizedName.length >= 10 &&
             (company.startsWith(normalizedName) || normalizedName.startsWith(company) ||
              slug.startsWith(normalizedName) || normalizedName.startsWith(slug));
-          return ipo.status?.toLowerCase() !== "listed" && notYetListed && (exact || safePrefix);
+          // Some providers place company, issue type and dates in one table cell.
+          // Match the canonical full company name within the complete row as a fallback.
+          const rowContainsCompany = company.length >= 8 && normalizedRow.includes(company);
+          const rowContainsSlug = slug.length >= 8 && normalizedRow.includes(slug);
+          return ipo.status?.toLowerCase() !== "listed" && notYetListed &&
+            (exact || safePrefix || rowContainsCompany || rowContainsSlug);
         }).sort((a, b) => {
           const aHasSchedule = Number(!!(a.open_date || a.close_date || a.listing_date));
           const bHasSchedule = Number(!!(b.open_date || b.close_date || b.listing_date));
