@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
+import { logError } from '@/lib/logger';
 
 type IPO = {
   id: string;
@@ -109,6 +110,7 @@ export default function CalendarPage() {
 
     const { data, error: queryError, count } = await query;
     if (queryError) {
+      logError('calendar.load', queryError, { page, status });
       setError(queryError.message);
       setIpos([]);
       setTotal(0);
@@ -185,7 +187,8 @@ export default function CalendarPage() {
       anchor.click();
       anchor.remove();
       URL.revokeObjectURL(url);
-    } catch {
+    } catch (error) {
+      logError('calendar.export', error, { status });
       setError('Could not export the IPO calendar. Please try again.');
     } finally {
       setExporting(false);
