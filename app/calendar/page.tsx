@@ -64,12 +64,18 @@ function displayStatus(ipo: IPO) {
 export default function CalendarPage() {
   const [status, setStatus] = useState('Current & upcoming');
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [ipos, setIpos] = useState<IPO[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [exporting, setExporting] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [search]);
 
   const loadIPOs = useCallback(async () => {
     setLoading(true);
@@ -98,7 +104,7 @@ export default function CalendarPage() {
       query = query.or(`and(status.eq.listed,listing_date.gte.${currentYearStart()}),and(status.eq.closed,close_date.gte.${recentClosedStart()}),and(status.eq.upcoming,open_date.gte.${indiaToday()}),status.in.(open,ongoing),and(status.eq.unknown,open_date.gte.${indiaToday()})`);
     }
 
-    const term = search.trim().replace(/[,%()]/g, ' ');
+    const term = debouncedSearch.replace(/[,%()]/g, ' ');
     if (term) query = query.or(`company_name.ilike.%${term}%,symbol.ilike.%${term}%`);
 
     const { data, error: queryError, count } = await query;
@@ -111,7 +117,7 @@ export default function CalendarPage() {
       setTotal(count || 0);
     }
     setLoading(false);
-  }, [status, search, page]);
+  }, [status, debouncedSearch, page]);
 
   useEffect(() => {
     loadIPOs();
@@ -251,7 +257,9 @@ export default function CalendarPage() {
               <span>Company</span><span>Issue period</span><span>Price band</span><span>Issue size</span><span>Status</span>
             </div>
             {loading ? (
-              <div className="flex min-h-48 items-center justify-center border-t border-[#d8d8cc] text-sm text-[#77796f]">Loading IPO records…</div>
+              <div className="space-y-4 border-t border-[#d8d8cc] py-5" aria-label="Loading IPO calendar">
+                {Array.from({ length: 5 }).map((_, index) => <div key={index} className="grid grid-cols-5 gap-4"><div className="h-5 animate-pulse rounded bg-[#e8e7df]" /><div className="h-5 animate-pulse rounded bg-[#e8e7df]" /><div className="h-5 animate-pulse rounded bg-[#e8e7df]" /><div className="h-5 animate-pulse rounded bg-[#e8e7df]" /><div className="h-5 animate-pulse rounded bg-[#e8e7df]" /></div>)}
+              </div>
             ) : error ? (
               <div className="min-h-48 border-t border-[#d8d8cc] px-5 py-10 text-center"><h3 className="text-lg font-semibold">Could not load IPO calendar.</h3><p className="mt-2 text-sm text-red-700">{error}</p></div>
             ) : ipos.length === 0 ? (
