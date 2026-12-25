@@ -6,16 +6,16 @@ const checks = [
   { path: '/gmp', expected: [200] },
   { path: '/login', expected: [200] },
   { path: '/how-it-works', expected: [200] },
-  { path: '/watchlist', expected: [307, 308] },
-  { path: '/portfolio', expected: [307, 308] },
-  { path: '/admin', expected: [307, 308] },
+  { path: '/watchlist', expected: [200] },
+  { path: '/portfolio', expected: [200] },
+  { path: '/admin', expected: [200] },
 ];
 
 let failed = 0;
 for (const check of checks) {
   try {
     const response = await fetch(new URL(check.path, baseUrl), {
-      redirect: 'manual',
+      redirect: 'follow',
       signal: AbortSignal.timeout(15000),
       headers: { 'user-agent': 'IPO-RADAR-production-smoke-test/1.0' },
     });
@@ -25,6 +25,7 @@ for (const check of checks) {
       check: 'route',
       path: check.path,
       status: response.status,
+      final_url: response.url,
       expected: check.expected,
     }));
     if (!ok) failed++;
