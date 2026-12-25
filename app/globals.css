@@ -592,3 +592,55 @@ html[data-theme="dark"] .radar-interior button[aria-pressed="true"] { border-col
 html[data-theme="dark"] .radar-interior [class*="border-[#deded4]"],
 html[data-theme="dark"] .radar-content [class*="border-[#deded4]"],
 html[data-theme="dark"] .radar-admin [class*="border-[#deded4]"] { border-color: #393149 !important; }
+
+
+/* HOMEPAGE FINISH — stronger visual hierarchy and clearer market scanning */
+.radar-home { background:#fff9ed; }
+.radar-hero-inner { max-width:1360px; padding-top:92px; padding-bottom:88px; }
+.radar-hero-copy { position:relative; z-index:1; }
+.radar-hero h1 { max-width:720px; font-size:clamp(64px,7.4vw,108px); line-height:.94; }
+.radar-hero h1 em { display:inline-block; color:#7957f5; }
+.radar-hero-intro { max-width:540px; font-size:18px; line-height:1.75; }
+.radar-proof { display:flex; flex-wrap:wrap; gap:10px 18px; margin-top:32px; color:#756b84; font-size:11px; font-weight:750; }
+.radar-proof span { padding:9px 12px; border:1px solid #eee5dc; border-radius:999px; background:#fffdf8; }
+.radar-hero-art { min-height:390px; border:1px solid #59477f; border-radius:28px; background:radial-gradient(circle at 82% 12%,#57418c 0,transparent 36%),linear-gradient(145deg,#30244d,#191629 78%); box-shadow:0 30px 70px #30244d24; }
+.radar-hero-art:before { border-radius:28px; }
+.art-topline, .art-bottom { letter-spacing:.14em; }
+.art-chart { margin-top:36px; }
+.art-stamp { right:26px; bottom:58px; width:76px; height:76px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:15px; line-height:1.05; }
+.radar-ticker { min-height:54px; padding:14px max(24px,calc((100vw - 1280px)/2)); display:flex; align-items:center; justify-content:space-between; gap:18px; }
+.radar-market, .radar-tools { padding-top:86px; padding-bottom:86px; }
+.section-heading { align-items:flex-end; }
+.section-heading h2 { font-size:clamp(36px,4.2vw,56px); line-height:1.04; }
+.market-tabs { margin-top:34px; }
+.market-tab { padding:14px 18px; font-weight:800; }
+.ipo-row { min-height:84px; transition:transform .18s ease,background .18s ease,box-shadow .18s ease; }
+.ipo-company strong { font-size:15px; }
+.market-foot { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 20px; margin-top:18px; }
+.tool-grid { gap:16px; }
+.tool-card { min-height:270px; padding:27px; transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease; }
+.tool-card:hover { transform:translateY(-5px); }
+.tool-card h3 { max-width:280px; font-size:23px; line-height:1.13; letter-spacing:-.045em; }
+.tool-card p { line-height:1.7; }
+.radar-disclaimer { display:flex; align-items:center; gap:24px; flex-wrap:wrap; padding:24px max(24px,calc((100vw - 1280px)/2)); border-top:1px solid #eee5dc; }
+.radar-disclaimer p { flex:1; min-width:260px; margin:0; line-height:1.65; }
+html[data-theme="dark"] .radar-home { background:#151322; }
+html[data-theme="dark"] .radar-hero h1 em { color:#c7ff8b; }
+html[data-theme="dark"] .radar-proof { color:#c3b8d5; }
+html[data-theme="dark"] .radar-proof span { background:#211d32; border-color:#393149; }
+html[data-theme="dark"] .radar-hero-art { border-color:#554477; box-shadow:0 30px 70px #0005; }
+html[data-theme="dark"] .radar-disclaimer { border-color:#393149; }
+@media (max-width:900px) {
+  .radar-hero-inner { gap:34px; padding:68px 24px; }
+  .radar-hero-art { min-height:330px; }
+  .radar-market, .radar-tools { padding:64px 24px; }
+  .radar-ticker { padding:14px 24px; }
+}
+@media (max-width:600px) {
+  .radar-hero-inner { padding:54px 18px 48px; }
+  .radar-hero h1 { font-size:clamp(54px,15vw,76px); }
+  .radar-hero-intro { font-size:15px; }
+  .radar-hero-art { min-height:280px; }
+  .radar-market, .radar-tools { padding:50px 18px; }
+  .radar-disclaimer { padding:22px 18px; }
+}
