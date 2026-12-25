@@ -109,6 +109,35 @@ export default function HowItWorksPage() {
         </div>
       </section>
 
+      <section className="border-y border-[#deded4] bg-white">
+        <div className="mx-auto max-w-5xl px-6 py-16">
+          <p className="text-xs font-bold uppercase tracking-[3px] text-[#28734d]">
+            Automatic data updates
+          </p>
+          <h2 className="mt-4 text-3xl font-black">How the tracker stays updated.</h2>
+          <p className="mt-5 max-w-3xl leading-8 text-[#77786f]">
+            IPO RADAR runs its data collection in the background. You do not need to upload GMP figures or refresh the IPO list every day.
+          </p>
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
+            <div className="border-l-2 border-[#28734d] pl-5">
+              <h3 className="font-bold">GMP collection · every 4 hours</h3>
+              <p className="mt-2 text-sm leading-6 text-[#77786f]">
+                The collector checks 19 enabled automatic website sources, matches IPO names and stores changed quotes. The tracker shows the last checked time and compares fresh source values.
+              </p>
+            </div>
+            <div className="border-l-2 border-[#28734d] pl-5">
+              <h3 className="font-bold">IPO master refresh · daily</h3>
+              <p className="mt-2 text-sm leading-6 text-[#77786f]">
+                The daily import looks for newly discovered IPO records and refreshes eligible unverified records without overwriting protected records.
+              </p>
+            </div>
+          </div>
+          <p className="mt-7 text-xs leading-6 text-[#77786f]">
+            Two additional sources are currently manual-only. Routine daily uploads are not required, but an administrator can review source failures, unmatched IPO names and large differences between quotes.
+          </p>
+        </div>
+      </section>
+
       <section className="mx-auto max-w-7xl px-6 py-20">
         <div className="border border-[#deded4] bg-[#eeeee6] p-8 md:p-12">
           <p className="text-xs font-bold uppercase tracking-[3px] text-[#28734d]">
