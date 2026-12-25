@@ -222,14 +222,14 @@ export default function GMPPage() {
         historicalSourceCount: sourceQuotes.length,
         historicalLow: historicalValues.length ? historicalValues[0] : null,
         historicalHigh: historicalValues.length ? historicalValues[historicalValues.length - 1] : null,
-        historicalDisagreement: historicalValues.length >= 3 && historicalValues[historicalValues.length - 1] - historicalValues[0] >= Math.max(10, Math.abs(historicalMedian || 0) * 0.2),
+        historicalDisagreement: historicalValues.length >= 2 && historicalValues[historicalValues.length - 1] - historicalValues[0] >= Math.max(10, Math.abs(historicalMedian || 0) * 0.2),
         sourceQuotes: freshSourceQuotes,
         sourceCount: freshSourceQuotes.length,
         sourceLow: numericValues.length ? numericValues[0] : null,
         sourceHigh: numericValues.length ? numericValues[numericValues.length - 1] : null,
         sourceMedian,
         sourceSpread: numericValues.length > 1 ? numericValues[numericValues.length - 1] - numericValues[0] : 0,
-        sourceDisagreement: numericValues.length >= 3 && numericValues[numericValues.length - 1] - numericValues[0] >= Math.max(10, Math.abs(sourceMedian || 0) * 0.2),
+        sourceDisagreement: numericValues.length >= 2 && numericValues[numericValues.length - 1] - numericValues[0] >= Math.max(10, Math.abs(sourceMedian || 0) * 0.2),
       };
     }).sort((a, b) =>
       new Date(b.last_seen_at || b.recorded_at || 0).getTime() - new Date(a.last_seen_at || a.recorded_at || 0).getTime()
@@ -246,7 +246,7 @@ export default function GMPPage() {
 
   const quotedCount = activeRecords.filter((record) => record.sourceCount > 0).length;
   const contributingSources = new Set(activeRecords.flatMap((record) => record.sourceQuotes.map((quote) => quote.source).filter((source): source is string => !!source))).size;
-  const staleCount = activeRecords.filter((record) => freshness(record.last_seen_at || record.recorded_at).stale || record.data_status === 'stale').length;
+  const staleCount = activeRecords.filter((record) => (record.historicalSourceCount > 0 && record.sourceCount === 0) || record.data_status === 'stale').length;
 
   return (
     <main className="min-h-screen bg-[#f7f6f1] text-[#20251f]">
