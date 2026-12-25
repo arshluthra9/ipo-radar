@@ -670,3 +670,48 @@ html[data-theme="dark"] .radar-interior [class*="border-[#d2d2c7]"] { border-col
 html[data-theme="dark"] .radar-interior .radar-gmp article { background:#211d32 !important; border-color:#393149; box-shadow:0 8px 24px #0002; }
 html[data-theme="dark"] .radar-interior.radar-analyzer aside { background:#30264a !important; border-color:#514174 !important; }
 html[data-theme="dark"] .radar-interior.radar-analyzer aside strong { color:#c7ff8b; }
+
+
+/* PERSONAL WORKSPACE + IPO DETAIL — distinct, readable decision surfaces */
+.radar-detail > div, .radar-portfolio > div, .radar-watchlist > div, .radar-dashboard > div { max-width:1240px; }
+.radar-detail h1, .radar-portfolio h1, .radar-watchlist h1, .radar-dashboard h1 { letter-spacing:-.055em; line-height:1.02; }
+.radar-detail [class*="border-[#deded4]"],
+.radar-portfolio [class*="border-[#deded4]"],
+.radar-watchlist [class*="border-[#deded4]"],
+.radar-dashboard [class*="border-[#deded4]"] { border-radius:16px; }
+.radar-detail [class*="bg-white"], .radar-portfolio [class*="bg-white"],
+.radar-watchlist [class*="bg-white"], .radar-dashboard [class*="bg-white"] { box-shadow:0 8px 28px #30244d0a; }
+.radar-portfolio [class*="bg-[#eeede6]"], .radar-watchlist [class*="bg-[#eeede6]"] { background:#f0ebff !important; }
+.radar-portfolio input, .radar-watchlist input, .radar-watchlist select,
+.radar-portfolio select, .radar-detail input, .radar-detail select,
+.radar-portfolio textarea, .radar-watchlist textarea {
+  border-radius:12px !important; min-height:44px; background:#fffdf9 !important;
+}
+.radar-portfolio button, .radar-watchlist button, .radar-detail button,
+.radar-dashboard button { border-radius:12px; font-weight:750; }
+.radar-dashboard .group { border-radius:20px; padding:24px; box-shadow:0 8px 28px #30244d0a; }
+.radar-dashboard .group:hover { transform:translateY(-3px); box-shadow:0 18px 38px #30244d14; }
+.radar-detail [class*="bg-[#fbf7ed]"] { border-radius:16px; background:#fff5d9 !important; }
+.radar-detail [class*="text-[#785b24]"] { color:#795a19 !important; }
+.radar-detail a, .radar-portfolio a, .radar-watchlist a { text-underline-offset:4px; }
+.radar-detail section, .radar-portfolio section, .radar-watchlist section { scroll-margin-top:100px; }
+.radar-content > div { border-radius:24px; box-shadow:0 24px 70px #30244d12; }
+.radar-content > div > div:first-child { background:linear-gradient(145deg,#30244d,#191629) !important; }
+.radar-content > div > div:first-child p, .radar-content > div > div:first-child span { color:#e9e1f8; }
+.radar-content input { min-height:48px; border-radius:12px !important; }
+.radar-content button { border-radius:12px; font-weight:750; }
+html[data-theme="dark"] .radar-detail [class*="bg-white"],
+html[data-theme="dark"] .radar-portfolio [class*="bg-white"],
+html[data-theme="dark"] .radar-watchlist [class*="bg-white"],
+html[data-theme="dark"] .radar-dashboard [class*="bg-white"] { background:#211d32 !important; border-color:#393149 !important; box-shadow:0 8px 28px #0002; }
+html[data-theme="dark"] .radar-portfolio [class*="bg-[#eeede6]"],
+html[data-theme="dark"] .radar-watchlist [class*="bg-[#eeede6]"] { background:#30264a !important; }
+html[data-theme="dark"] .radar-portfolio input, html[data-theme="dark"] .radar-watchlist input,
+html[data-theme="dark"] .radar-watchlist select, html[data-theme="dark"] .radar-portfolio select,
+html[data-theme="dark"] .radar-detail input, html[data-theme="dark"] .radar-detail select,
+html[data-theme="dark"] .radar-portfolio textarea, html[data-theme="dark"] .radar-watchlist textarea,
+html[data-theme="dark"] .radar-content input { background:#171426 !important; color:#f4edff !important; border-color:#51466a !important; }
+html[data-theme="dark"] .radar-detail [class*="bg-[#fbf7ed]"] { background:#3a3020 !important; border-color:#6c5733 !important; }
+html[data-theme="dark"] .radar-detail [class*="text-[#785b24]"] { color:#f4d58a !important; }
+html[data-theme="dark"] .radar-content > div { background:#211d32 !important; border-color:#393149 !important; }
+html[data-theme="dark"] .radar-dashboard .group { background:#211d32 !important; border-color:#393149 !important; }
