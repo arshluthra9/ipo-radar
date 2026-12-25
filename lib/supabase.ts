@@ -8,5 +8,11 @@ export const supabase = createBrowserClient(
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
     },
+    global: {
+      fetch: (input, init) => fetch(input, {
+        ...init,
+        signal: init?.signal ?? AbortSignal.timeout(15000),
+      }),
+    },
   }
 );
