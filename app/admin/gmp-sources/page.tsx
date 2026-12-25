@@ -88,6 +88,20 @@ function dateLabel(value: string | null) {
   return Number.isNaN(date.getTime()) ? 'Unknown' : date.toLocaleString('en-IN');
 }
 
+function sourceHealth(source: GMPSource) {
+  if (!source.enabled) return { label: 'Paused', tone: 'bg-[#efeee8] text-[#77796f]' };
+  if (source.collection_method !== 'html') return { label: 'Manual only', tone: 'bg-[#f4f0e5] text-[#876b2d]' };
+  const status = source.last_check_status || '';
+  if (status.startsWith('Failed:')) return { label: 'Fetch failed', tone: 'bg-[#faece9] text-[#a33d31]' };
+  const match = status.match(/Fetched; (\\d+) rows; (\\d+) matches/);
+  if (!match) return { label: 'Awaiting scan', tone: 'bg-[#efeee8] text-[#77796f]' };
+  const rows = Number(match[1]);
+  const matches = Number(match[2]);
+  if (matches > 0) return { label: `${matches} IPO matches`, tone: 'bg-[#edf6ef] text-[#28734d]' };
+  if (rows > 0) return { label: 'No IPO matches', tone: 'bg-[#f4f0e5] text-[#876b2d]' };
+  return { label: 'No table rows', tone: 'bg-[#efeee8] text-[#77796f]' };
+}
+
 export default function AdminGMPSourcesPage() {
   const [sources, setSources] = useState<GMPSource[]>([]);
   const [cronHealth, setCronHealth] = useState<CronJobHealth | null>(null);
@@ -382,10 +396,10 @@ export default function AdminGMPSourcesPage() {
               {sources.map((source) => (
                 <article key={source.id} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">{source.source_name}</h3><span className={`rounded-full px-2 py-1 text-[10px] font-bold uppercase ${source.enabled ? 'bg-[#edf6ef] text-[#28734d]' : 'bg-[#efeee8] text-[#77796f]'}`}>{source.enabled ? 'Enabled' : 'Paused'}</span></div>
+                    <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">{source.source_name}</h3><span className={`rounded-full px-2 py-1 text-[10px] font-bold uppercase ${source.enabled ? 'bg-[#edf6ef] text-[#28734d]' : 'bg-[#efeee8] text-[#77796f]'}`}>{source.enabled ? 'Enabled' : 'Paused'}</span><span className={`rounded-full px-2 py-1 text-[10px] font-bold uppercase ${sourceHealth(source).tone}`}>{sourceHealth(source).label}</span></div>
                     <a href={source.source_url} target="_blank" rel="noopener noreferrer" className="mt-1 block break-all text-xs text-[#28734d] underline">{source.source_url}</a>
                     <p className="mt-2 text-xs text-[#77796f]">{source.source_type} · {source.collection_method} · Last checked: {dateLabel(source.last_checked_at)}{source.last_check_status ? ` · ${source.last_check_status}` : ''}</p>
-                    {source.notes && <p className="mt-2 text-xs leading-5 text-[#686b62]">{source.notes}</p>}
+                    {source.collection_method === 'html' ? <p className="mt-2 text-xs leading-5 text-[#686b62]">Automatically scanned every four hours. Only matched IPO/GMP rows are saved.</p> : source.notes && <p className="mt-2 text-xs leading-5 text-[#686b62]">{source.notes}</p>}
                   </div>
                   <div className="flex shrink-0 gap-3"><button onClick={() => startEdit(source)} className="text-sm font-semibold text-[#28734d]">Edit</button><button onClick={() => toggleSource(source)} className="text-sm font-semibold text-[#20251f]">{source.enabled ? 'Pause' : 'Enable'}</button></div>
                 </article>
