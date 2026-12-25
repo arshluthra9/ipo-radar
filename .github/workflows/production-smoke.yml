@@ -1,0 +1,23 @@
+name: IPO RADAR production smoke test
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 */6 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@1e60f620b9541d9c7d5b2b1e1a0f9b6d4c6c3a2f # v4.0.3
+        with:
+          node-version: 20
+      - name: Check production routes and security headers
+        run: npm run test:smoke
