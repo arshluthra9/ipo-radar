@@ -195,7 +195,7 @@ Deno.serve(async (req: Request) => {
         const name = row[0];
         const value = parseGMP(row[1]);
         if (!name || value === null) continue;
-        const normalizedName = normalize(name);
+        const normalizedName = normalize(name.replace(/^[A-Z]{2}\\s+(?=[A-Z])/i, ""));
         if (normalizedName.length < 4) continue;
         const possibleMatches = (ipos || []).filter((ipo) => {
           const company = normalize(ipo.company_name || "");
