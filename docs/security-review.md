@@ -9,6 +9,7 @@ Last reviewed: 2026-12-25
 - Admin writes are gated by membership in `admin_users`; the middleware also redirects non-admin users away from `/admin`.
 - The browser client uses only the Supabase public/anonymous key. The service-role key is used only by server-side Edge Functions through environment secrets.
 - Supabase SSR cookies use `Secure` in production and `SameSite=Lax`.
+- Vercel deployment SSO protection is limited to preview deployments; production deployment URLs are public so invited users can open the site without a Vercel account.
 - Vercel responses set `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and HSTS; the framework's powered-by header is disabled.
 - Browser Supabase requests have a 15-second default timeout. GMP source fetches use 12-second timeouts and failures are isolated per source.
 - Database operations use Supabase query-builder parameters rather than string-built SQL statements.
