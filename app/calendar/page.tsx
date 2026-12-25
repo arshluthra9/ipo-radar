@@ -155,11 +155,11 @@ export default function CalendarPage() {
         } else if (status === 'Ongoing') {
           query = query.in('status', ['open', 'ongoing']);
         } else if (status === 'Closed') {
-          query = query.eq('status', 'closed');
+          query = query.eq('status', 'closed').gte('close_date', recentClosedStart());
         } else if (status === 'Listed') {
           query = query.eq('status', 'listed').gte('listing_date', currentYearStart());
         } else {
-          query = query.or(`and(status.eq.listed,listing_date.gte.${currentYearStart()}),status.in.(upcoming,open,ongoing,closed)`);
+          query = query.or(`and(status.eq.listed,listing_date.gte.${currentYearStart()}),and(status.eq.closed,close_date.gte.${recentClosedStart()}),and(status.eq.upcoming,open_date.gte.${indiaToday()}),status.in.(open,ongoing),and(status.eq.unknown,open_date.gte.${indiaToday()})`);
         }
         const term = search.trim().replace(/[,%()]/g, ' ');
         if (term) query = query.or(`company_name.ilike.%${term}%,symbol.ilike.%${term}%`);
