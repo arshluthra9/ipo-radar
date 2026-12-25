@@ -144,7 +144,8 @@ export default function PortfolioPage() {
     const { error: deleteError } = await supabase
       .from('portfolio')
       .delete()
-      .eq('id', id);
+      .eq('id', id)
+      .eq('user_id', userId);
 
     if (deleteError) {
       setError('Unable to remove this holding. Please try again.');
