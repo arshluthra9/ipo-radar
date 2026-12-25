@@ -734,3 +734,28 @@ html[data-theme="dark"] .radar-content tbody tr:nth-child(even) { background:#21
 html[data-theme="dark"] .radar-content tbody tr:hover { background:#2a2440; }
 html[data-theme="dark"] .radar-content [class*="border-dashed"] { background:linear-gradient(135deg,#211d32,#30264a); border-color:#65518a; }
 html[data-theme="dark"] .radar-content [class*="bg-[#fbf7ed]"] { background:#3a3020 !important; border-color:#6c5733 !important; }
+
+
+/* LEARNING, NEWS, ALLOTMENT & ADMIN — consistent cards and useful emphasis */
+.radar-admin [class*="rounded-lg"], .radar-admin [class*="rounded-xl"] { border-radius:16px; }
+.radar-admin [class*="bg-white"] { box-shadow:0 8px 26px #30244d0a; }
+.radar-admin button { border-radius:10px; font-weight:750; }
+.radar-admin [class*="border-b"] { border-color:#e8dfed !important; }
+.radar-content article, .radar-content [class*="bg-white"] { border-radius:18px; }
+.radar-content [class*="bg-[#eeede6]"] { background:#f0ebff !important; border-color:#e4dafa !important; }
+.radar-content h2, .radar-content h3 { letter-spacing:-.035em; }
+.radar-content a { text-underline-offset:4px; }
+.radar-content [class*="border-[#deded4]"] { border-color:#eee5dc !important; }
+.radar-content [class*="border-[#d4d4c9]"] { border-color:#e4dafa !important; }
+.radar-analyzer input, .radar-analyzer select { min-height:46px; border-radius:12px !important; background:#fffdf9 !important; }
+.radar-analyzer button { border-radius:12px; }
+.radar-calendar [class*="bg-[#eeede6]"] { border-radius:14px; }
+html[data-theme="dark"] .radar-admin [class*="bg-white"],
+html[data-theme="dark"] .radar-content article,
+html[data-theme="dark"] .radar-content [class*="bg-white"] { background:#211d32 !important; border-color:#393149 !important; box-shadow:0 8px 26px #0002; }
+html[data-theme="dark"] .radar-admin [class*="border-b"] { border-color:#393149 !important; }
+html[data-theme="dark"] .radar-content [class*="bg-[#eeede6]"],
+html[data-theme="dark"] .radar-calendar [class*="bg-[#eeede6]"] { background:#30264a !important; border-color:#514174 !important; }
+html[data-theme="dark"] .radar-content [class*="border-[#deded4]"],
+html[data-theme="dark"] .radar-content [class*="border-[#d4d4c9]"] { border-color:#393149 !important; }
+html[data-theme="dark"] .radar-analyzer input, html[data-theme="dark"] .radar-analyzer select { background:#171426 !important; color:#f4edff !important; border-color:#51466a !important; }
