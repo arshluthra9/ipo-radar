@@ -91,6 +91,10 @@ function dateLabel(value: string | null) {
 function sourceHealth(source: GMPSource) {
   if (!source.enabled) return { label: 'Paused', tone: 'bg-[#efeee8] text-[#77796f]' };
   if (source.collection_method !== 'html') return { label: 'Manual only', tone: 'bg-[#f4f0e5] text-[#876b2d]' };
+  if (!source.last_checked_at) return { label: 'Awaiting scan', tone: 'bg-[#efeee8] text-[#77796f]' };
+  if (Date.now() - new Date(source.last_checked_at).getTime() > 8 * 60 * 60 * 1000) {
+    return { label: 'Check overdue', tone: 'bg-[#faece9] text-[#a33d31]' };
+  }
   const status = source.last_check_status || '';
   if (status.startsWith('Failed:')) return { label: 'Fetch failed', tone: 'bg-[#faece9] text-[#a33d31]' };
   const match = status.match(/Fetched; (\d+) rows; (\d+) matches/);
