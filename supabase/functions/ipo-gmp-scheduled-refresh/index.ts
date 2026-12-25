@@ -116,6 +116,9 @@ Deno.serve(async (req: Request) => {
   // Keep IPO lifecycle labels aligned with their dates during every scheduled GMP run.
   const notYetListed = `listing_date.is.null,listing_date.gt.${today}`;
   const statusSyncResults = await Promise.all([
+    supabase.from("ipos").update({ status: "unknown", updated_at: checkedAt })
+      .eq("is_duplicate", false).eq("status", "upcoming")
+      .is("open_date", null).is("close_date", null).is("listing_date", null),
     supabase.from("ipos").update({ status: "listed", updated_at: checkedAt })
       .eq("is_duplicate", false).in("status", ["unknown", "open", "upcoming", "closed"])
       .not("listing_date", "is", null).lte("listing_date", today),
@@ -249,13 +252,26 @@ Deno.serve(async (req: Request) => {
           source_url: source.source_url, recorded_at: checkedAt, last_seen_at: checkedAt,
           data_status: "unofficial", verified_at: null,
         });
-        if (!insertError) inserted++;
+        if (insertError) throw new Error(`Could not save GMP observation: ${insertError.message}`);
+        inserted++;
       }
-      await supabase.from("ipo_gmp_sources").update({
+      const { error: sourceStatusError } = await supabase.from("ipo_gmp_sources").update({
         last_checked_at: checkedAt,
         last_check_status: `Fetched; ${tableRows.length} rows; ${candidates.size} matches; ${inserted} new; ${unchanged} unchanged`,
         updated_at: checkedAt,
       }).eq("id", source.id);
+      if (sourceStatusError) throw new Error(`Could not update source health: ${sourceStatusError.message}`);
+
+      console.info(JSON.stringify({
+        level: "info",
+        event: "gmp_source_refresh_complete",
+        source_name: source.source_name,
+        rows_detected: tableRows.length,
+        matches: candidates.size,
+        inserted,
+        unchanged,
+        checked_at: checkedAt,
+      }));
 
       return {
         source_id: source.id,
@@ -273,6 +289,13 @@ Deno.serve(async (req: Request) => {
       };
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown fetch error";
+      console.error(JSON.stringify({
+        level: "error",
+        event: "gmp_source_refresh_failed",
+        source_name: source.source_name,
+        checked_at: checkedAt,
+        message,
+      }));
       await supabase.from("ipo_gmp_sources").update({
         last_checked_at: checkedAt,
         last_check_status: `Failed: ${message.slice(0, 140)}`,
@@ -289,6 +312,16 @@ Deno.serve(async (req: Request) => {
         error: message,
       };
     }
+  }));
+
+  console.info(JSON.stringify({
+    level: "info",
+    event: "gmp_scheduled_refresh_complete",
+    sources_checked: results.length,
+    failed_sources: results.filter((item) => item.status === "failed").length,
+    candidates: results.reduce((total, item) => total + item.candidates.length, 0),
+    inserted: results.reduce((total, item) => total + item.inserted, 0),
+    checked_at: checkedAt,
   }));
 
   return respond({
