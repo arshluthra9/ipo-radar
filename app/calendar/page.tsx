@@ -203,7 +203,7 @@ export default function CalendarPage() {
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
-    <main className="min-h-screen bg-[#f7f6f1] text-[#20251f]">
+    <main className="min-h-screen radar-interior radar-calendar bg-[#f5f5ef] text-[#17271f]">
       <section className="mx-auto max-w-7xl px-6 py-14 sm:py-20">
         <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
           <span>IPO RADAR</span><span className="text-[#aaa99e]">/</span><span>Market calendar</span>
