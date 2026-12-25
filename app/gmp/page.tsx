@@ -193,7 +193,7 @@ export default function GMPPage() {
         const value = Number(record.gmp_value);
         return Number.isFinite(value) && Math.abs(value) <= 10000;
       });
-      const freshSourceQuotes = sourceQuotes.filter((record) => !freshness(record.last_seen_at || record.recorded_at).stale);
+      const freshSourceQuotes = sourceQuotes.filter((record) => !freshness(record.last_seen_at || record.recorded_at).stale && record.data_status !== 'stale' && record.data_status !== 'disputed');
       const numericValues = freshSourceQuotes
         .map((record) => record.gmp_value)
         .filter((value): value is number => value !== null && Number.isFinite(Number(value)))
