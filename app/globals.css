@@ -1009,3 +1009,51 @@ html:has(.immersive-stage) .radar-navbar [data-nav-menu] > div:last-child { back
  .stage-cta,.stage-float { transition:none!important; }
  .stage-cta-primary::after { display:none; }
 }
+
+
+/* IPO RADAR — EMERALD / MINT / CHARCOAL COLOUR GRADE */
+html:has(.immersive-stage) .radar-navbar { color:#F3F4F6; background:linear-gradient(180deg,rgba(14,17,19,.82),transparent); }
+html:has(.immersive-stage) .radar-brand span { color:#6EE7B7; }
+html:has(.immersive-stage) .radar-nav-link,
+html:has(.immersive-stage) .radar-navbar [data-nav-menu] > button { color:#D1D5DB; }
+html:has(.immersive-stage) .radar-nav-link:hover,
+html:has(.immersive-stage) .radar-navbar [data-nav-menu] > button:hover { color:#6EE7B7; }
+html:has(.immersive-stage) .radar-theme-toggle { color:#F3F4F6; border-color:#ffffff24; background:#161B1Eaa; }
+html:has(.immersive-stage) .radar-login-button,
+html:has(.immersive-stage) .radar-auth-button { color:#071b13; background:#10B981; border-color:#10B981; }
+html:has(.immersive-stage) .radar-navbar [data-nav-menu] > div:last-child { background:#161B1E; border-color:#ffffff12; }
+.immersive-stage { color:#F3F4F6; background:#0E1113 !important; }
+.stage-universe { background:
+  radial-gradient(ellipse at 50% 42%,#183c32 0%,#14251f 35%,#0e1415 72%),
+  linear-gradient(135deg,#0E1113,#111b19 58%,#0b1715); }
+.stage-aurora { opacity:.42; }
+.stage-aurora-a { background:radial-gradient(ellipse,#10B981 0%,#176b50 28%,transparent 68%); }
+.stage-aurora-b { background:radial-gradient(ellipse,#6EE7B7 0%,#176b59 30%,transparent 70%); }
+.stage-grid { background-image:linear-gradient(#6EE7B7 1px,transparent 1px),linear-gradient(90deg,#6EE7B7 1px,transparent 1px); opacity:.11; }
+.stage-core { background:radial-gradient(circle,#10B98122 0%,#6EE7B71a 24%,#10B9810b 45%,transparent 70%); }
+.stage-orbit { border-color:#6EE7B722; }
+.stage-orbit-b { border-color:#10B98124; }
+.stage-star { background:#6EE7B7; box-shadow:0 0 17px 5px #10B98177; }
+.stage-star-b { background:#A7F3D0; box-shadow:0 0 20px 5px #6EE7B788; }
+.stage-topline,.stage-bottomline { color:#9CA3AF; }
+.stage-topline i { background:#10B981; box-shadow:0 0 13px #10B981; }
+.stage-center h1 { color:#F3F4F6; text-shadow:0 12px 65px #00000080; }
+.stage-center h1 em { color:#6EE7B7; }
+.stage-center p { color:#9CA3AF; }
+.stage-kicker { color:#D1D5DB; }
+.stage-kicker b,.stage-float-icon,.stage-orbit-label b { color:#6EE7B7; }
+.stage-cta-primary { color:#071b13; background:#10B981; box-shadow:0 0 0 1px #34D399,0 12px 42px #10B98133; }
+.stage-cta-primary:hover { background:#34D399; box-shadow:0 14px 48px #10B98155; }
+.stage-cta-ghost { color:#F3F4F6; border-color:#ffffff2b; background:#161B1E99; }
+.stage-cta-ghost:hover { border-color:#6EE7B799; background:#1b2924; }
+.stage-scroll-cue { color:#9CA3AF; }
+.stage-scroll-cue span { background:linear-gradient(#6EE7B7,transparent); }
+.stage-float { color:#F3F4F6; border-color:rgba(255,255,255,.06); background:linear-gradient(145deg,rgba(22,27,30,.96),rgba(22,27,30,.82)); box-shadow:0 22px 65px #00000066,inset 0 1px rgba(255,255,255,.04); }
+.stage-float:hover { border-color:#10B98188; box-shadow:0 28px 75px #00000088,0 0 35px #10B98118; }
+.stage-float-index,.stage-float small { color:#9CA3AF; }
+.stage-float strong { color:#F3F4F6; }
+.stage-float i { color:#6EE7B7; }
+.stage-label-top,.stage-label-bottom { color:#9CA3AF; }
+@media(max-width:760px) {
+ html:has(.immersive-stage) .radar-navbar { background:#0E1113; }
+}
