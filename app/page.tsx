@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
 function indiaToday() {
@@ -23,6 +23,44 @@ export default function Home() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [feedError, setFeedError] = useState('');
+  const bullMountRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const mount = bullMountRef.current;
+    if (!mount) return;
+    const addBull = () => {
+      if (!mount.isConnected || mount.querySelector('model-viewer')) return;
+      const model = document.createElement('model-viewer');
+      model.setAttribute('src', 'https://cdn.mint.gg/owned-artifacts/ecdd219add6a80c23097696a99456c0d2043af651e1fb0893d1a793ae4d44783');
+      model.setAttribute('alt', 'Realistic three-dimensional bull');
+      model.setAttribute('auto-rotate', '');
+      model.setAttribute('rotation-per-second', '5deg');
+      model.setAttribute('disable-zoom', '');
+      model.setAttribute('shadow-intensity', '0.9');
+      model.setAttribute('exposure', '1.05');
+      model.setAttribute('camera-orbit', '0deg 72deg 105%');
+      model.setAttribute('interaction-prompt', 'none');
+      model.style.width = '100%';
+      model.style.height = '100%';
+      model.style.background = 'transparent';
+      model.style.setProperty('--poster-color', 'transparent');
+      mount.appendChild(model);
+    };
+    if (customElements.get('model-viewer')) addBull();
+    else {
+      let script = document.querySelector<HTMLScriptElement>('script[data-ipo-model-viewer]');
+      if (!script) {
+        script = document.createElement('script');
+        script.type = 'module';
+        script.src = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js';
+        script.dataset.ipoModelViewer = 'true';
+        document.head.appendChild(script);
+      }
+      script.addEventListener('load', addBull, { once: true });
+      customElements.whenDefined('model-viewer').then(addBull);
+    }
+    return () => { mount.replaceChildren(); };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -65,7 +103,7 @@ export default function Home() {
             <div className="depth-market-rise"><span /><span /><span /><span /><span /><span /><span /></div>
           </div>
         </div>
-        <img className="reference-bull" src="https://i2.pickpik.com/photos/284/782/549/charolais-bull-cattle-sky-preview.jpg" alt="" aria-hidden="true" />
+        <div className="reference-bull-stage" ref={bullMountRef} aria-label="Three-dimensional bull visual" />
         <div className="reference-content">
           <div className="reference-pill"><span /> India’s Premier IPO Intelligence Platform</div>
           <h1>IPO <em>RADAR</em></h1>
