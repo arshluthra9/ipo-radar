@@ -50,16 +50,17 @@ export default function Home() {
   return (
     <main className="radar-home">
       <section className="radar-hero">
+        <div className="hero-atmosphere" aria-hidden="true"><span className="hero-orb hero-orb-one" /><span className="hero-orb hero-orb-two" /><span className="hero-orb hero-orb-three" /><span className="hero-ring hero-ring-one" /><span className="hero-ring hero-ring-two" /></div>
         <div className="radar-hero-inner">
           <div className="radar-hero-copy">
-            <div className="eyebrow"><span className="eyebrow-dot" /> INDIA IPO MARKET · YOUR RESEARCH DESK</div>
-            <h1>Make sense of<br /><em>every IPO.</em></h1>
-            <p className="radar-hero-intro">Know what’s opening, what the market is saying, and what deserves a closer look — all in one clear place.</p>
+            <div className="eyebrow"><span className="eyebrow-dot" /> INDIA IPO MARKET <span className="hero-eyebrow-divider">/</span> YOUR RESEARCH DESK</div>
+            <h1>See the market<br /><em>in a new light.</em></h1>
+            <p className="radar-hero-intro">A more beautiful way to follow India’s IPO market. Discover what’s opening, explore the signals, and find the details that matter.</p>
             <div className="radar-hero-actions">
-              <Link href="/calendar" className="button-primary">Explore IPO calendar <span>↗</span></Link>
-              <Link href="/explorer" className="button-secondary">Discover companies</Link>
+              <Link href="/calendar" className="button-primary">Explore the market <span>↗</span></Link>
+              <Link href="/explorer" className="button-secondary">Discover IPOs <span>↗</span></Link>
             </div>
-            <div className="radar-proof"><span>01&nbsp; Discover opportunities</span><span>02&nbsp; Understand the numbers</span><span>03&nbsp; Track the market</span></div>
+            <div className="radar-proof"><span><b>01</b> Discover</span><span><b>02</b> Understand</span><span><b>03</b> Track</span></div>
           </div>
           <div className="radar-hero-art" aria-label="Illustration of IPO market activity">
             <div className="art-topline"><span>THE PRIMARY MARKET</span><span className="art-live"><i /> INDIA</span></div>
