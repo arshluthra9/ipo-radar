@@ -10,11 +10,9 @@ const primaryLinks = [
   { name: 'Explore', href: '/explorer' },
   { name: 'GMP Tracker', href: '/gmp' },
   { name: 'Analyzer', href: '/analyzer' },
-  { name: 'Learn', href: '/learn' },
 ];
 
 const moreLinks = [
-  { name: 'IPO Analyzer', href: '/analyzer' },
   { name: 'Compare IPOs', href: '/compare' },
   { name: 'Subscription', href: '/subscription' },
   { name: 'Allotment', href: '/allotment' },
