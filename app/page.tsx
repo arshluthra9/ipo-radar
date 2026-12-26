@@ -54,7 +54,25 @@ export default function Home() {
           <div className="stage-aurora stage-aurora-a" /><div className="stage-aurora stage-aurora-b" />
           <div className="stage-grid" /><div className="stage-grain" />
           <div className="stage-orbit stage-orbit-a" /><div className="stage-orbit stage-orbit-b" />
-          <div className="stage-core" /><div className="stage-star stage-star-a" /><div className="stage-star stage-star-b" /><div className="stage-star stage-star-c" />
+          <div className="stage-core" />
+          <div className="bull-art" aria-hidden="true">
+            <svg viewBox="0 0 620 430" role="presentation">
+              <defs>
+                <linearGradient id="bull-coat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#477d58"/><stop offset=".55" stopColor="#174b35"/><stop offset="1" stopColor="#0d3025"/></linearGradient>
+                <linearGradient id="bull-horn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fffef0"/><stop offset="1" stopColor="#a8c5a7"/></linearGradient>
+              </defs>
+              <ellipse cx="315" cy="382" rx="230" ry="25" fill="#1c5538" opacity=".12"/>
+              <path d="M103 180 C75 157 55 128 61 95 C77 124 96 133 119 136 C126 103 146 80 172 65 C154 102 155 126 174 145 C218 120 284 117 337 138 C378 154 407 173 440 181 L487 165 L518 181 L542 174 L566 195 L552 226 L523 242 L488 238 L467 267 L452 350 L421 350 L419 270 L366 280 L348 355 L317 355 L319 273 L246 267 L225 353 L193 353 L195 258 L151 240 L132 284 L105 274 L121 220 Z" fill="url(#bull-coat)" stroke="#174b35" strokeWidth="5" strokeLinejoin="round"/>
+              <path d="M477 171 C481 143 500 125 526 120 C512 140 510 153 521 167 M493 174 C510 147 535 139 559 147 C538 155 526 169 525 189" fill="none" stroke="url(#bull-horn)" strokeWidth="12" strokeLinecap="round"/>
+              <path d="M523 202 Q545 193 560 205 Q546 225 522 223" fill="#d7e8d3" stroke="#174b35" strokeWidth="4"/>
+              <circle cx="511" cy="190" r="5" fill="#f5f8e9"/>
+              <path d="M139 164 Q110 119 84 115 M146 168 Q120 132 108 130" fill="none" stroke="#0d3025" strokeWidth="9" strokeLinecap="round"/>
+              <path d="M195 351 L190 379 L167 383 M224 351 L229 378 L251 382 M319 353 L313 379 L290 383 M420 349 L425 378 L448 382" fill="none" stroke="#174b35" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="M153 232 Q115 254 95 226 Q87 214 91 197" fill="none" stroke="#174b35" strokeWidth="9" strokeLinecap="round"/>
+              <path d="M166 151 Q210 110 277 133" fill="none" stroke="#8dbb91" strokeWidth="7" opacity=".5" strokeLinecap="round"/>
+            </svg>
+          </div>
+          <div className="stage-star stage-star-a" /><div className="stage-star stage-star-b" /><div className="stage-star stage-star-c" />
         </div>
         <div className="stage-topline"><span><i /> THE INDIAN IPO UNIVERSE</span><span>RESEARCH / UNDERSTAND / TRACK</span></div>
         <div className="stage-center">
