@@ -18,7 +18,7 @@ const steps = [
     description:
       'Understand the business, issue size, price band, financial performance, strengths and risks.',
     links: [
-      { label: 'IPO Details', href: '/ipo' },
+      { label: 'Browse IPO details', href: '/explorer' },
       { label: 'Learning Centre', href: '/learn' },
     ],
   },
@@ -122,24 +122,24 @@ export default function HowItWorksPage() {
             <div className="border-l-2 border-[#28734d] pl-5">
               <h3 className="font-bold">GMP collection · every 4 hours</h3>
               <p className="mt-2 text-sm leading-6 text-[#77786f]">
-                The collector checks 19 enabled automatic website sources, matches IPO names and stores changed quotes. The tracker shows the last checked time and compares fresh source values.
+                The collector checks the currently enabled automatic sources, matches IPO names and stores changed quotes. Eight sources are currently treated as reliable automatic sources; other sources may be paused or manual-only. The tracker shows source timestamps and freshness.
               </p>
             </div>
             <div className="border-l-2 border-[#28734d] pl-5">
               <h3 className="font-bold">IPO master refresh · daily</h3>
               <p className="mt-2 text-sm leading-6 text-[#77786f]">
-                The daily import looks for newly discovered IPO records and refreshes eligible unverified records without overwriting protected records.
+                Scheduled discovery checks for newly announced Indian IPOs and refreshes eligible records. Newly found information may remain unverified until it can be checked against a reliable source.
               </p>
             </div>
             <div className="border-l-2 border-[#28734d] pl-5">
               <h3 className="font-bold">Subscription refresh · every 2 minutes</h3>
               <p className="mt-2 text-sm leading-6 text-[#77786f]">
-                Subscription figures are refreshed automatically during the configured daily collection window when active IPOs are available.
+                Subscription figures are refreshed when current issue data is available from monitored sources. Values can be delayed, so check the source and timestamp before relying on them.
               </p>
             </div>
           </div>
           <p className="mt-7 text-xs leading-6 text-[#77786f]">
-            One additional source is currently manual-only. Routine daily uploads are not required, but an administrator can review source failures, unmatched IPO names and large differences between quotes.
+            Some sources remain paused or manual-only. Routine daily uploads are not required, but an administrator can review source failures, unmatched IPO names and large differences between quotes.
           </p>
         </div>
       </section>
