@@ -6,9 +6,11 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
 const primaryLinks = [
-  { name: 'IPO Calendar', href: '/calendar' },
-  { name: 'Explore IPOs', href: '/explorer' },
+  { name: 'Home', href: '/' },
+  { name: 'Explorer', href: '/explorer' },
   { name: 'GMP Tracker', href: '/gmp' },
+  { name: 'Analyzer', href: '/analyzer' },
+  { name: 'Learn', href: '/learn' },
 ];
 
 const moreLinks = [
@@ -126,13 +128,11 @@ export default function Navbar() {
   return (
     <header className="radar-navbar sticky top-0 z-50">
       <div className="radar-navbar-inner mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 py-3.5">
-        <Link href="/" className="radar-brand shrink-0 text-[23px] font-black tracking-[-1.5px]">IPO<span>RADAR</span></Link>
+        <Link href="/" className="radar-brand shrink-0 text-[23px] font-black tracking-[-1.5px]"><span className="radar-brand-mark" aria-hidden="true"><i /><i /><i /></span>IPO RADAR</Link>
         <nav aria-label="Main navigation" className="radar-nav flex flex-1 flex-wrap items-center justify-center gap-x-7 gap-y-3">
           {primaryLinks.map((link) => <Link key={link.href} href={link.href} className={linkClass(link.href)}>{link.name}</Link>)}
-          {dropdown('More', moreLinks)}
         </nav>
         <div className="radar-nav-actions flex shrink-0 items-center gap-3">
-          <button type="button" onClick={toggleTheme} className="radar-theme-toggle" aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}>{theme === 'light' ? '☾' : '☀'}<span>{theme === 'light' ? 'Dark' : 'Light'}</span></button>
           {isAdmin && <Link href="/admin" className={linkClass('/admin')}>Admin</Link>}
           {isLoggedIn && dropdown('My Space', workspaceLinks, 'right')}
           {isLoggedIn ? <button type="button" onClick={handleSignOut} disabled={loggingOut} className="radar-auth-button disabled:opacity-60">{loggingOut ? 'Signing out…' : 'Sign out'}</button> : <Link href="/login" className="radar-login-button">Login</Link>}
