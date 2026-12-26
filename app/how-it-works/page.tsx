@@ -6,7 +6,7 @@ const steps = [
     number: '01',
     title: 'Discover upcoming IPOs',
     description:
-      'Browse IPO listings, explore different markets and review important issue dates.',
+      'Browse Indian IPO listings and review important issue dates, issue details and current market activity.',
     links: [
       { label: 'IPO Calendar', href: '/calendar' },
       { label: 'IPO Explorer', href: '/explorer' },
