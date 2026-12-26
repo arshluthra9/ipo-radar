@@ -1546,3 +1546,24 @@ main.radar-interior ::selection { background:rgba(22,163,74,.18); color:var(--ra
   main.radar-interior a,
   main.radar-interior [class*="transition"] { transition:none!important; }
 }
+
+
+/* Admin and detail-page legacy tokens: preserve meaning while aligning the palette. */
+[class*="bg-[#fafaf7]"] { background-color:#EDF5EF!important; }
+[class*="border-[#e4e3da]"],
+[class*="border-[#deded5]"],
+[class*="border-[#efeee8]"] { border-color:var(--radar-border)!important; }
+[class*="text-[#73766e]"],
+[class*="text-[#73766e]"],
+[class*="text-[#92938a]"] { color:var(--radar-muted)!important; }
+/* Keep caution / due-diligence notices visibly distinct from ordinary surfaces. */
+[class*="bg-[#fbf7ed]"] { background-color:#FFF8E8!important; }
+[class*="border-[#d8c9a9]"] { border-color:#E8D5A9!important; }
+main.radar-admin [class*="rounded-xl"][class*="bg-white"] {
+  border-radius:16px;
+  box-shadow:0 5px 18px rgba(30,75,44,.045);
+}
+main.radar-detail [class*="bg-white"][class*="border"],
+main.radar-content [class*="bg-white"][class*="border"] {
+  border-radius:18px;
+}
