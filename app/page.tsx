@@ -90,7 +90,7 @@ export default function Home() {
       <section className="radar-hero reference-hero">
         <div className="reference-sky" aria-hidden="true">
           <div className="reference-sun-glow" />
-          <div className="reference-chartline"><span /><span /><span /><span /><span /><span /><span /><span /><span /></div>
+          <div className="reference-chartline"><span /><span /><span /><span /><span /><span /><span /><span /><span /></div><div className="reference-growth-arrow" aria-hidden="true"><svg viewBox="0 0 220 240"><path d="M18 210 C70 166 102 132 185 34" fill="none" stroke="#35bd77" strokeWidth="15" strokeLinecap="round"/><path d="M139 35 L190 20 L188 76" fill="none" stroke="#35bd77" strokeWidth="15" strokeLinecap="round" strokeLinejoin="round"/></svg></div>
           <div className="reference-city">
             <i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i />
           </div>
@@ -103,7 +103,7 @@ export default function Home() {
             <div className="depth-market-rise"><span /><span /><span /><span /><span /><span /><span /></div>
           </div>
         </div>
-        <div className="reference-bull-stage" ref={bullMountRef} aria-label="Three-dimensional bull visual" />
+        <div className="reference-rock" aria-hidden="true" /><div className="reference-bull-stage" ref={bullMountRef} aria-label="Three-dimensional bull visual" />
         <div className="reference-content">
           <div className="reference-pill"><span /> India’s Premier IPO Intelligence Platform</div>
           <h1>IPO <em>RADAR</em></h1>
