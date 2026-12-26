@@ -60,11 +60,11 @@ export default function Home() {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 15l4-5 3 3 5-6m-4 0h4v4" /></svg> Track GMP
         </Link>
         <div className="lg-card lg-ipo">
-          <strong>Lal Baba Engineering</strong><b>₹400 - 422</b><i>Upcoming</i><small>GMB - 422</small>
+          <strong>IPO Snapshot</strong><b>Price band</b><i>Upcoming</i><small>Details from available records</small>
           <u>Illustrative</u>
         </div>
         <div className="lg-card lg-cmp">
-          <strong>GMP</strong><b>+36.47%</b>
+          <strong>GMP Watch</strong><b>Unofficial</b>
           <svg viewBox="0 0 54 46" aria-hidden="true"><path d="M3 43C9 39 11 25 18 25s7 9 13 7S44 12 51 4m-10 2 10-2-1 11" /></svg>
           <u>Illustrative</u>
         </div>
