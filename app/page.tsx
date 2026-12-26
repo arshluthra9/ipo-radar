@@ -50,7 +50,7 @@ export default function Home() {
   return (
     <main className="radar-home">
       <section className="radar-hero">
-        <div className="hero-atmosphere" aria-hidden="true"><span className="hero-orb hero-orb-one" /><span className="hero-orb hero-orb-two" /><span className="hero-orb hero-orb-three" /><span className="hero-ring hero-ring-one" /><span className="hero-ring hero-ring-two" /></div>
+        <div className="hero-atmosphere" aria-hidden="true"><span className="hero-orb hero-orb-one" /><span className="hero-orb hero-orb-two" /><span className="hero-orb hero-orb-three" /><span className="hero-ring hero-ring-one" /><span className="hero-ring hero-ring-two" /><span className="hero-beam" /><span className="hero-particles" /><span className="hero-orbit-dot hero-orbit-dot-one" /><span className="hero-orbit-dot hero-orbit-dot-two" /></div>
         <div className="radar-hero-inner">
           <div className="radar-hero-copy">
             <div className="eyebrow"><span className="eyebrow-dot" /> INDIA IPO MARKET <span className="hero-eyebrow-divider">/</span> YOUR RESEARCH DESK</div>
@@ -63,14 +63,14 @@ export default function Home() {
             <div className="radar-proof"><span><b>01</b> Discover</span><span><b>02</b> Understand</span><span><b>03</b> Track</span></div>
           </div>
           <div className="radar-hero-art" aria-label="Illustration of IPO market activity">
-            <div className="art-topline"><span>THE PRIMARY MARKET</span><span className="art-live"><i /> INDIA</span></div>
+            <div className="art-topline"><span>THE PRIMARY MARKET</span><span className="art-live"><i /> INDIA</span></div><div className="art-floating-label art-label-one"><span>LIVE RADAR</span><b>●</b></div>
             <div className="art-heading">A clearer view<br />of the market.</div>
             <div className="art-chart">
               <div className="chart-grid"><i /><i /><i /><i /></div>
               <svg viewBox="0 0 440 150" role="img" aria-label="Illustrative rising market line"><defs><linearGradient id="radar-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#a8c7a9" stopOpacity=".42"/><stop offset="1" stopColor="#a8c7a9" stopOpacity="0"/></linearGradient></defs><path d="M0 124 C28 116 35 104 63 110 S103 90 130 98 S170 74 196 84 S235 65 258 70 S300 40 327 53 S370 25 395 34 S420 15 440 8 L440 150 L0 150Z" fill="url(#radar-fill)"/><path d="M0 124 C28 116 35 104 63 110 S103 90 130 98 S170 74 196 84 S235 65 258 70 S300 40 327 53 S370 25 395 34 S420 15 440 8" fill="none" stroke="#b6d7b5" strokeWidth="3" strokeLinecap="round"/></svg>
             </div>
             <div className="art-bottom"><span>RESEARCH WITH CONTEXT</span><span>IPO RADAR / 2026</span></div>
-            <div className="art-stamp">IN<br />FOCUS</div>
+            <div className="art-stamp">IN<br />FOCUS</div><div className="art-float-card art-float-card-one"><small>MARKET PULSE</small><strong>On the move <i>↗</i></strong><span>Follow IPO activity</span></div><div className="art-float-card art-float-card-two"><small>YOUR RESEARCH DESK</small><strong>Discover <em>what matters.</em></strong></div>
           </div>
         </div>
         <div className="radar-ticker"><span>BUILT FOR THE INDIAN IPO MARKET</span><span>Clear data. Useful context. Better questions.</span><span>RESEARCH · UNDERSTAND · TRACK</span></div>
