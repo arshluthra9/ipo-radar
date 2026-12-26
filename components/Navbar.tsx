@@ -13,6 +13,7 @@ const primaryLinks = [
 ];
 
 const moreLinks = [
+  { name: 'IPO Calendar', href: '/calendar' },
   { name: 'Compare IPOs', href: '/compare' },
   { name: 'Subscription', href: '/subscription' },
   { name: 'Allotment', href: '/allotment' },
