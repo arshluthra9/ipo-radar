@@ -362,7 +362,7 @@ export default function AdminGMPSourcesPage() {
             </button>
           </div>
           {scan && (
-            <div className="mt-5 border-t border-[#eeeDE5] pt-5">
+            <div className="mt-5 border-t border-[#eeede5] pt-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-sm font-semibold">{scan.sources_checked} websites checked · {scan.candidate_count} candidate rows · {dateLabel(scan.checked_at)}</p>
                 <button type="button" onClick={copyCandidates} disabled={scan.candidate_count === 0} className="rounded-lg border border-[#28734d] px-4 py-2 text-sm font-semibold text-[#28734d] disabled:opacity-40">Copy candidates as CSV</button>
@@ -396,7 +396,7 @@ export default function AdminGMPSourcesPage() {
             <div><h2 className="font-semibold">Registered sources</h2><p className="mt-1 text-xs text-[#77796f]">{sources.length} sources · {sources.filter((source) => source.enabled).length} enabled</p></div>
           </div>
           {loading ? <p className="p-8 text-sm text-[#77796f]">Loading sources…</p> : sources.length === 0 ? <p className="p-8 text-sm text-[#77796f]">No sources added yet. Add the websites you want to compare.</p> : (
-            <div className="divide-y divide-[#eeeDE5]">
+            <div className="divide-y divide-[#eeede5]">
               {sources.map((source) => (
                 <article key={source.id} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">

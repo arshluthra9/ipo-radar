@@ -1,0 +1,78 @@
+/* Light Green design. Desktop sizes are the 1344px-wide reference, scaled with the screen. */
+:root { --background:#f4f8f5; --foreground:#17231d; --muted:#65736b; --border:#dce8df; --green:#16a34a; --green-dark:#08783a; }
+html, body { background:var(--background); }
+body { font-family:'Inter Variable',Inter,system-ui,sans-serif; }
+
+.radar-navbar { container-type:inline-size; background:#f4f8f5f5; border:0; }
+.radar-navbar .radar-navbar-inner { max-width:1344px; min-height:88px; padding:0 108px 0 86px; flex-wrap:nowrap; gap:24px; }
+.radar-navbar .radar-brand { display:flex; align-items:center; gap:12px; color:#101828; font-size:25px; font-weight:800; letter-spacing:-1px; white-space:nowrap; transform:scaleY(1.08); }
+.radar-navbar .radar-brand-mark { width:39px; height:39px; }
+.radar-navbar .radar-nav { flex-wrap:nowrap; gap:43px; }
+.radar-navbar .radar-nav-link { padding:8px 0; background:none; color:#35423d; font-size:19px; font-weight:450; white-space:nowrap; }
+.radar-navbar .radar-nav-link:hover, .radar-navbar .radar-nav-link.active { color:#15803d; }
+.radar-navbar .radar-login-button, .radar-navbar .radar-auth-button { display:inline-flex; align-items:center; justify-content:center; min-width:104px; height:50px; padding:0 22px; border:2px solid #273447; border-radius:40px; background:none; color:#1c2735; font-size:19px; font-weight:600; box-shadow:none; white-space:nowrap; }
+.radar-navbar.on-home { position:absolute; top:0; left:0; right:0; background:transparent !important; border:0 !important; box-shadow:none !important; backdrop-filter:none !important; }
+
+.lg-hero { --u:calc(100cqw / 1344); container-type:inline-size; position:relative; width:100%; aspect-ratio:1344/756; overflow:hidden; color:#111827; }
+.lg-hero > * { position:absolute; margin:0; white-space:nowrap; }
+.lg-hero { --u:0.0744047cqw; }
+.lg-art { inset:0; background:url('/hero/hero-art.jpg') center/cover; }
+.lg-pill { left:calc(100*var(--u)); top:calc(147*var(--u)); width:calc(405*var(--u)); height:calc(48*var(--u)); display:flex; align-items:center; gap:calc(10*var(--u)); padding-left:calc(18*var(--u)); border:1px solid #e3ebe6; border-radius:99px; background:#ffffffb3; box-shadow:0 4px 14px #1b3a2810; color:#178546; font-size:calc(19*var(--u)); }
+.lg-pill span { width:calc(12*var(--u)); height:calc(12*var(--u)); border-radius:50%; background:#178546; box-shadow:0 0 0 calc(4*var(--u)) #17854622; }
+.lg-title { left:calc(97*var(--u)); top:calc(217*var(--u)); font-size:calc(112*var(--u)); line-height:calc(112*var(--u)); font-weight:850; letter-spacing:-.034em; }
+.lg-title em { font-style:normal; color:#179548; }
+.lg-tagline { left:calc(100*var(--u)); top:calc(334*var(--u)); font-size:calc(40*var(--u)); line-height:calc(51*var(--u)); font-weight:750; letter-spacing:-.014em; }
+.lg-intro { left:calc(101*var(--u)); top:calc(449*var(--u)); color:#4b5563; font-size:calc(21.5*var(--u)); line-height:calc(30*var(--u)); }
+.lg-explore, .lg-track { display:flex; align-items:center; justify-content:center; gap:calc(12*var(--u)); border-radius:99px; font-weight:650; font-size:calc(22*var(--u)); transition:filter .2s, transform .2s; }
+.lg-explore { left:calc(101*var(--u)); top:calc(544*var(--u)); width:calc(238*var(--u)); height:calc(65*var(--u)); background:#179548; color:#fff; box-shadow:0 8px 20px #17954833; }
+.lg-track { left:calc(359*var(--u)); top:calc(551*var(--u)); width:calc(184*var(--u)); height:calc(58*var(--u)); border:1.5px solid #4b5a68; background:#ffffff80; color:#1c2735; font-size:calc(20*var(--u)); }
+.lg-explore:hover, .lg-track:hover { filter:brightness(.94); transform:translateY(-2px); }
+.lg-track svg { width:calc(22*var(--u)); height:calc(22*var(--u)); fill:none; stroke:currentColor; stroke-width:2; }
+
+.lg-card { border:1px solid #fff; border-radius:calc(14*var(--u)); background:#f8fbf9e6; box-shadow:0 calc(10*var(--u)) calc(30*var(--u)) #2d4f3a1f; backdrop-filter:blur(12px); }
+.lg-card > * { position:absolute; margin:0; white-space:nowrap; line-height:1; font-style:normal; text-decoration:none; }
+.lg-card u { right:calc(10*var(--u)); bottom:calc(6*var(--u)); color:#8a958f; font-size:calc(9*var(--u)); }
+.lg-ipo { left:calc(786*var(--u)); top:calc(162*var(--u)); width:calc(284*var(--u)); height:calc(133*var(--u)); transform:rotate(-3deg); }
+.lg-ipo strong { left:calc(19*var(--u)); top:calc(24*var(--u)); font-size:calc(22*var(--u)); }
+.lg-ipo b { left:calc(19*var(--u)); top:calc(60*var(--u)); font-size:calc(27*var(--u)); }
+.lg-ipo i { left:calc(179*var(--u)); top:calc(70*var(--u)); padding:calc(6*var(--u)) calc(9*var(--u)); border-radius:99px; background:#6cc391; color:#fff; font-size:calc(14*var(--u)); }
+.lg-ipo small { left:calc(19*var(--u)); top:calc(102*var(--u)); color:#5f6b72; font-size:calc(15*var(--u)); }
+.lg-cmp { left:calc(721*var(--u)); top:calc(352*var(--u)); width:calc(211*var(--u)); height:calc(111*var(--u)); transform:rotate(-1deg); }
+.lg-cmp strong { left:calc(18*var(--u)); top:calc(27*var(--u)); font-size:calc(22*var(--u)); }
+.lg-cmp b { left:calc(18*var(--u)); top:calc(62*var(--u)); color:#179548; font-size:calc(27*var(--u)); }
+.lg-cmp svg { left:calc(142*var(--u)); top:calc(40*var(--u)); width:calc(54*var(--u)); height:calc(46*var(--u)); fill:none; stroke:#179548; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+
+@media (min-width:900px) {
+  .radar-navbar .radar-navbar-inner { max-width:none; min-height:calc(118*100cqw/1344); padding:0 calc(108*100cqw/1344) 0 calc(86*100cqw/1344); }
+  .radar-navbar.on-home .radar-brand { font-size:calc(25*100cqw/1344); }
+  .radar-navbar.on-home .radar-brand-mark { width:calc(39*100cqw/1344); height:calc(39*100cqw/1344); }
+  .radar-navbar.on-home .radar-nav { gap:calc(43*100cqw/1344); }
+  .radar-navbar.on-home .radar-nav-link, .radar-navbar.on-home .radar-login-button, .radar-navbar.on-home .radar-auth-button { font-size:calc(19*100cqw/1344); }
+  .radar-navbar.on-home .radar-login-button { min-width:calc(104*100cqw/1344); height:calc(50*100cqw/1344); }
+  .radar-navbar:not(.on-home) .radar-navbar-inner { min-height:88px; }
+}
+@media (max-width:899px) {
+  .radar-navbar .radar-navbar-inner { flex-wrap:wrap; min-height:72px; padding:12px 18px; gap:12px; }
+  .radar-navbar .radar-nav { order:3; flex-basis:100%; justify-content:space-between; gap:10px; overflow-x:auto; }
+  .radar-navbar .radar-nav-link { font-size:13px; }
+  .radar-navbar .radar-login-button, .radar-navbar .radar-auth-button { min-width:78px; height:40px; font-size:14px; }
+  .radar-navbar.on-home { position:relative; }
+  .lg-hero { aspect-ratio:auto; display:flex; flex-direction:column; align-items:flex-start; gap:16px; padding:24px 20px 0; }
+  .lg-hero > * { position:static; white-space:normal; transform:none; }
+  .lg-pill { width:auto; height:auto; padding:9px 14px; gap:9px; font-size:13px; }
+  .lg-pill span { flex:none; width:9px; height:9px; }
+  .lg-title { font-size:clamp(46px,15vw,100px); line-height:1; }
+  .lg-tagline { font-size:clamp(25px,7vw,40px); line-height:1.25; }
+  .lg-intro { font-size:16px; line-height:1.6; } .lg-intro br { display:none; }
+  .lg-explore, .lg-track { width:100%; min-height:54px; font-size:17px; }
+  .lg-track svg { width:20px; height:20px; }
+  .lg-hero .lg-card { --u:1px; position:relative; left:0; top:0; width:100%; }
+  .lg-ipo { height:133px; } .lg-cmp { height:111px; }
+  .lg-hero .lg-art { order:9; position:relative; inset:auto; width:calc(100% + 40px); margin:0 -20px; height:68vw; background-position:right bottom; }
+}
+@media (min-width:900px) {
+  .radar-navbar.on-home .radar-brand { letter-spacing:0; }
+  .radar-navbar.on-home .radar-nav { position:absolute; left:calc(494*100cqw/1344); top:50%; transform:translateY(-50%); gap:calc(43.5*100cqw/1344); }
+  .radar-navbar.on-home .radar-nav-link[href="/gmp"] { margin-left:calc(7*100cqw/1344); }
+  .radar-navbar.on-home .radar-nav-actions { margin-left:auto; }
+}

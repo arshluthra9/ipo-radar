@@ -177,12 +177,12 @@ export default function ComparePage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {fields.map((field) => <tr key={field.label} className="border-b border-[#eeeDE5]">
+                  {fields.map((field) => <tr key={field.label} className="border-b border-[#eeede5]">
                     <th className="py-4 pr-4 text-xs font-semibold text-[#77796f]">{field.label}</th>
                     {selected.map((ipo) => <td key={ipo.id} className="px-4 py-4 align-top font-medium">{field.value(ipo)}</td>)}
                     {selected.length < 3 && <td className="px-4 py-4 text-xs text-[#b0b0a6]">—</td>}
                   </tr>)}
-                  <tr className="border-b border-[#eeeDE5]">
+                  <tr className="border-b border-[#eeede5]">
                     <th className="py-4 pr-4 text-xs font-semibold text-[#77796f]">Recorded source</th>
                     {selected.map((ipo) => <td key={ipo.id} className="px-4 py-4 align-top text-xs">{ipo.source_url ? <a href={ipo.source_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#28734d] underline">{ipo.source_name || 'Open source'}</a> : ipo.source_name || 'Not recorded'}</td>)}
                     {selected.length < 3 && <td className="px-4 py-4">—</td>}

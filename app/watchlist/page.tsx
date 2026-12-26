@@ -462,7 +462,7 @@ export default function WatchlistPage() {
                 {items.map((item) => (
                   <div
                     key={item.id}
-                    className="border-b border-[#eeeDE5] py-5"
+                    className="border-b border-[#eeede5] py-5"
                   >
                     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                       <div className="min-w-0">

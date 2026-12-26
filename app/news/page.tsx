@@ -154,7 +154,7 @@ export default function NewsPage() {
                   </div>
                   <span className="shrink-0 border border-[#deded4] px-2 py-1 text-[10px] font-bold uppercase tracking-wide">{stage(ipo)}</span>
                 </div>
-                <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[#eeeDE5] pt-4 text-sm">
+                <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[#eeede5] pt-4 text-sm">
                   <div><p className="text-[10px] font-bold uppercase tracking-wider text-[#999a91]">Issue period</p><p className="mt-1">{dateLabel(ipo.open_date)}{ipo.close_date ? ` – ${dateLabel(ipo.close_date)}` : ''}</p></div>
                   <div><p className="text-[10px] font-bold uppercase tracking-wider text-[#999a91]">Price band</p><p className="mt-1">{ipo.price_band || 'Not available'}</p></div>
                 </div>

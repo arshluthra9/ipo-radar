@@ -2,7 +2,9 @@
 import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import '@fontsource-variable/inter';
 import './globals.css';
+import './landing.css';
 
 export const metadata: Metadata = {
   title: 'IPO RADAR | IPO Research & Market Intelligence',

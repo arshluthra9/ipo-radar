@@ -281,7 +281,7 @@ export default function AdminControlCentrePage() {
                     const total = doc.pdf_page_count || 0;
                     const progress = total > 0 ? Math.min(100, Math.round(((nextPage - 1) / total) * 100)) : 0;
                     const done = doc.extraction_status === 'text_extracted';
-                    return <tr key={doc.id} className="border-t border-[#eeeDE5]">
+                    return <tr key={doc.id} className="border-t border-[#eeede5]">
                       <td className="px-4 py-3 font-semibold">{doc.issuer_name || 'Unknown issuer'}</td>
                       <td className="px-4 py-3"><span className="block">{doc.document_status || '—'}</span><span className="text-xs text-[#77796f]">{doc.extraction_status || 'not started'}</span></td>
                       <td className="px-4 py-3">{done ? 'Complete' : total ? ((nextPage - 1).toLocaleString('en-IN') + ' / ' + total.toLocaleString('en-IN') + ' pages') : 'Waiting for PDF details'}<div className="mt-1 h-1.5 w-36 bg-[#ecece6]"><div className="h-1.5 bg-[#28734d]" style={{ width: (done ? 100 : progress) + '%' }} /></div></td>

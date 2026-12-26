@@ -274,7 +274,7 @@ export default function LearnPage() {
                   {lesson.title}
                 </h3>
 
-                <div className="mt-5 flex items-center justify-between border-t border-[#eeeDE5] pt-4">
+                <div className="mt-5 flex items-center justify-between border-t border-[#eeede5] pt-4">
                   <span className="text-xs text-[#686b62]">
                     {lesson.level}
                   </span>

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
 function indiaToday() {
@@ -23,44 +23,6 @@ export default function Home() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [feedError, setFeedError] = useState('');
-  const bullMountRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const mount = bullMountRef.current;
-    if (!mount) return;
-    const addBull = () => {
-      if (!mount.isConnected || mount.querySelector('model-viewer')) return;
-      const model = document.createElement('model-viewer');
-      model.setAttribute('src', 'https://cdn.mint.gg/owned-artifacts/ecdd219add6a80c23097696a99456c0d2043af651e1fb0893d1a793ae4d44783');
-      model.setAttribute('alt', 'Realistic three-dimensional bull');
-      model.setAttribute('auto-rotate', '');
-      model.setAttribute('rotation-per-second', '5deg');
-      model.setAttribute('disable-zoom', '');
-      model.setAttribute('shadow-intensity', '0.9');
-      model.setAttribute('exposure', '1.05');
-      model.setAttribute('camera-orbit', '0deg 72deg 105%');
-      model.setAttribute('interaction-prompt', 'none');
-      model.style.width = '100%';
-      model.style.height = '100%';
-      model.style.background = 'transparent';
-      model.style.setProperty('--poster-color', 'transparent');
-      mount.appendChild(model);
-    };
-    if (customElements.get('model-viewer')) addBull();
-    else {
-      let script = document.querySelector<HTMLScriptElement>('script[data-ipo-model-viewer]');
-      if (!script) {
-        script = document.createElement('script');
-        script.type = 'module';
-        script.src = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js';
-        script.dataset.ipoModelViewer = 'true';
-        document.head.appendChild(script);
-      }
-      script.addEventListener('load', addBull, { once: true });
-      customElements.whenDefined('model-viewer').then(addBull);
-    }
-    return () => { mount.replaceChildren(); };
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -87,35 +49,25 @@ export default function Home() {
 
   return (
     <main className="radar-home">
-      <section className="radar-hero reference-hero">
-        <div className="reference-sky" aria-hidden="true">
-          <div className="reference-sun-glow" />
-          <div className="reference-chartline"><span /><span /><span /><span /><span /><span /><span /><span /><span /></div><div className="reference-growth-arrow" aria-hidden="true"><svg viewBox="0 0 220 240"><path d="M18 210 C70 166 102 132 185 34" fill="none" stroke="#35bd77" strokeWidth="15" strokeLinecap="round"/><path d="M139 35 L190 20 L188 76" fill="none" stroke="#35bd77" strokeWidth="15" strokeLinecap="round" strokeLinejoin="round"/></svg></div>
-          <div className="reference-city">
-            <i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i />
-          </div>
-          <div className="reference-depth" aria-hidden="true">
-            <div className="depth-haze" />
-            <div className="depth-ridge depth-ridge-back" />
-            <div className="depth-ridge depth-ridge-mid" />
-            <div className="depth-ridge depth-ridge-front" />
-            <div className="depth-ground" />
-            <div className="depth-market-rise"><span /><span /><span /><span /><span /><span /><span /></div>
-          </div>
+      <section className="lg-hero" aria-label="IPO RADAR">
+        <div className="lg-art" aria-hidden="true" />
+        <div className="lg-pill"><span /> India&rsquo;s Premier IPO Intelligence Platform</div>
+        <h1 className="lg-title">IPO <em>RADAR</em></h1>
+        <h2 className="lg-tagline">See the opportunity.<br />Understand the risk.</h2>
+        <p className="lg-intro">Track upcoming IPOs, monitor GMP, analyse listing<br /> performance and make informed decisions.</p>
+        <Link href="/explorer" className="lg-explore">Explore IPOs <span aria-hidden="true">→</span></Link>
+        <Link href="/gmp" className="lg-track">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 15l4-5 3 3 5-6m-4 0h4v4" /></svg> Track GMP
+        </Link>
+        <div className="lg-card lg-ipo">
+          <strong>Lalsaba Engineering</strong><b>₹400 - 422</b><i>Upcoming</i><small>GMB - 422</small>
+          <u>Illustrative</u>
         </div>
-        <div className="reference-rock" aria-hidden="true" /><div className="reference-bull-stage" ref={bullMountRef} aria-label="Three-dimensional bull visual" />
-        <div className="reference-content">
-          <div className="reference-pill"><span /> India’s Premier IPO Intelligence Platform</div>
-          <h1>IPO <em>RADAR</em></h1>
-          <h2>See the opportunity.<br /><span>Understand the risk.</span></h2>
-          <p>Track upcoming IPOs, monitor GMP, analyse listing performance and make informed decisions.</p>
-          <div className="reference-actions">
-            <Link href="/explorer" className="reference-primary">Explore IPOs <span>→</span></Link>
-            <Link href="/gmp" className="reference-secondary"><span>▥</span> Track GMP</Link>
-          </div>
+        <div className="lg-card lg-cmp">
+          <strong>CMP</strong><b>+36.47%</b>
+          <svg viewBox="0 0 54 46" aria-hidden="true"><path d="M3 43C9 39 11 25 18 25s7 9 13 7S44 12 51 4m-10 2 10-2-1 11" /></svg>
+          <u>Illustrative</u>
         </div>
-        <div className="reference-card reference-ipo"><strong>Lalsaba Engineering</strong><div className="reference-ipo-price"><b>₹400–422</b><i>Upcoming</i></div><small>Illustrative IPO price band</small></div>
-        <div className="reference-card reference-gmp"><strong>GMP</strong><b>+36.47%</b><small>Illustrative example · Unofficial</small><span aria-hidden="true">↗</span></div>
       </section>
 
       <section className="radar-market" id="ipo-market">

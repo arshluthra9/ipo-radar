@@ -223,7 +223,7 @@ export default function AdminSourcesPage() {
                     </thead>
                     <tbody>
                       {result.records.map((item, index) => (
-                        <tr key={item.slug || item.symbol || index} className="border-t border-[#eeeDE5] align-top">
+                        <tr key={item.slug || item.symbol || index} className="border-t border-[#eeede5] align-top">
                           <td className="px-4 py-3 font-semibold">{item.company_name || item.slug || '—'}</td>
                           <td className="px-4 py-3">{item.symbol || '—'}</td>
                           <td className="px-4 py-3">{item.year || '—'}</td>
@@ -260,7 +260,7 @@ export default function AdminSourcesPage() {
                     </thead>
                     <tbody>
                       {categories.map((category) => (
-                        <tr key={category.category} className="border-b border-[#eeeDE5]">
+                        <tr key={category.category} className="border-b border-[#eeede5]">
                           <td className="py-3 pr-4 font-semibold">{category.category}</td>
                           <td className="py-3 pr-4">{category.times.toFixed(2)}×</td>
                           <td className="py-3 pr-4">{category.bid_count?.toLocaleString('en-IN') ?? '—'}</td>

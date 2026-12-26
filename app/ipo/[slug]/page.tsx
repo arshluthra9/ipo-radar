@@ -486,7 +486,7 @@ export default function IPOPage() {
                     {issueDetails.map(([label, value]) => (
                       <div
                         key={label}
-                        className="border-b border-[#eeeDE5] py-3"
+                        className="border-b border-[#eeede5] py-3"
                       >
                         <p className="text-xs text-[#77796f]">{label}</p>
                         <p className="mt-1 font-semibold">
@@ -527,7 +527,7 @@ export default function IPOPage() {
                                 .map(([key, value]) => (
                                   <div
                                     key={key}
-                                    className="border-b border-[#eeeDE5] py-2"
+                                    className="border-b border-[#eeede5] py-2"
                                   >
                                     <p className="text-xs text-[#77796f]">
                                       {formatLabel(key)}
@@ -578,7 +578,7 @@ export default function IPOPage() {
                             {subscriptions.map((record, index) => (
                               <tr
                                 key={String(record.id || index)}
-                                className="border-b border-[#eeeDE5]"
+                                className="border-b border-[#eeede5]"
                               >
                                 <td className="py-4 pr-4 font-semibold">
                                   {formatValue(record.category)}
@@ -630,7 +630,7 @@ export default function IPOPage() {
                             {gmpRecords.map((record, index) => (
                               <tr
                                 key={String(record.id || index)}
-                                className="border-b border-[#eeeDE5]"
+                                className="border-b border-[#eeede5]"
                               >
                                 <td className="py-4 pr-4 font-semibold">
                                   {record.gmp_value == null
@@ -670,7 +670,7 @@ export default function IPOPage() {
                     {dates.map(([label, value]) => (
                       <div
                         key={label}
-                        className="flex flex-col justify-between gap-1 border-b border-[#eeeDE5] pb-3 sm:flex-row"
+                        className="flex flex-col justify-between gap-1 border-b border-[#eeede5] pb-3 sm:flex-row"
                       >
                         <span className="text-[#686b62]">{label}</span>
                         <span className="font-semibold">
