@@ -1480,3 +1480,16 @@ main.radar-interior button[class*="bg-[#16a34a]"]:hover {
 @media(prefers-reduced-motion:reduce) {
   .radar-home .lg-card { animation:none; }
 }
+
+
+/* Shared footer finish */
+.radar-footer {
+  border-color:var(--radar-border)!important;
+  background:linear-gradient(180deg,#f4f8f5 0%,#edf5ef 100%)!important;
+  color:var(--radar-ink)!important;
+}
+.radar-footer > div { max-width:1344px; }
+.radar-footer h3 { color:#315b40; letter-spacing:.12em; }
+.radar-footer a:not(:first-child) { transition:color .18s ease,transform .18s ease; }
+.radar-footer a:hover { color:#08783a!important; }
+.radar-footer > div > div:last-child { border-color:var(--radar-border)!important; }
