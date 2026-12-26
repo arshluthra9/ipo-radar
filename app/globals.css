@@ -1669,3 +1669,28 @@ main.radar-admin button[class*="bg-[#20251f]"]:hover {
   background:var(--radar-green-deep)!important;
   transform:translateY(-1px);
 }
+
+
+/* Legal and disclosure pages: readable long-form hierarchy without changing wording. */
+main.radar-legal > div { max-width: 900px; }
+main.radar-legal > div > div[class*="border-l-4"] {
+  border:1px solid var(--radar-border);
+  border-left:4px solid var(--radar-green);
+  border-radius:0 16px 16px 0;
+  background:#fff;
+  box-shadow:0 6px 20px rgba(30,75,44,.04);
+}
+main.radar-legal > div > div[class*="space-y-10"] > section {
+  padding-bottom:26px;
+  border-bottom:1px solid var(--radar-border);
+}
+main.radar-legal > div > div[class*="space-y-10"] > section:last-child {
+  border-bottom:0;
+}
+main.radar-legal h2 { letter-spacing:-.025em; }
+main.radar-legal p { text-wrap:pretty; }
+main.radar-legal a:focus-visible {
+  outline:3px solid rgba(22,163,74,.2);
+  outline-offset:3px;
+  border-radius:6px;
+}
