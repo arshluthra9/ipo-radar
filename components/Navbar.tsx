@@ -98,7 +98,7 @@ export default function Navbar() {
     const active = links.some((item) => isActive(item.href));
     return (
       <div className="relative" data-nav-menu>
-        <button type="button" aria-expanded={openMenu === name} aria-haspopup="true" onClick={() => setOpenMenu((current) => current === name ? null : name)} className={`flex items-center gap-1 border-b-2 pb-1 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d] ${active ? 'border-[#15803d] text-[#15803d]' : 'border-transparent text-[#686b62] hover:text-[#15803d]'}`}>
+        <button type="button" aria-expanded={openMenu === name} aria-haspopup="true" onClick={() => setOpenMenu((current) => current === name ? null : name)} className={`radar-nav-link flex items-center gap-1 border-b-2 pb-1 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d] ${active ? 'border-[#15803d] text-[#15803d]' : 'border-transparent text-[#686b62] hover:text-[#15803d]'}`}>
           {name}<span aria-hidden="true" className="text-xs">⌄</span>
         </button>
         {openMenu === name && <div className={`absolute ${align === 'right' ? 'right-0' : 'left-0'} top-full z-50 mt-3 min-w-48 rounded-xl border border-[#deded4] bg-white p-2 shadow-xl`}>
@@ -114,6 +114,7 @@ export default function Navbar() {
         <Link href="/" className="radar-brand shrink-0 text-[23px] font-black tracking-[-1.5px]"><svg className="radar-brand-mark" viewBox="0 0 38 38" aria-hidden="true"><path fill="#16a34a" d="M2 26h7v12H2zM12 21h7v17h-7zM22 25h6v13h-6zM31 15h7v23h-7z" /><path fill="none" stroke="#0f8a3c" strokeWidth="3.5" d="m3 20 11-10 7 6L34 4m-9-1h10v10" /></svg>IPO RADAR</Link>
         <nav aria-label="Main navigation" className="radar-nav flex flex-1 flex-wrap items-center justify-center gap-x-7 gap-y-3">
           {primaryLinks.map((link) => <Link key={link.href} href={link.href} className={linkClass(link.href)}>{link.name}</Link>)}
+          {dropdown('More', moreLinks)}
         </nav>
         <div className="radar-nav-actions flex shrink-0 items-center gap-3">
           {isAdmin && <Link href="/admin" className={linkClass('/admin')}>Admin</Link>}
