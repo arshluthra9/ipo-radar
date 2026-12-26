@@ -12,7 +12,7 @@ const footerLinks = [
 
 export default function Footer() {
   return (
-    <footer className="border-t border-[#deded4] bg-[#f7f6f1] text-[#20251f]">
+    <footer className="radar-footer border-t border-[#deded4] bg-[#f7f6f1] text-[#20251f]">
       <div className="mx-auto max-w-7xl px-6 py-12">
         <div className="flex flex-col justify-between gap-8 md:flex-row">
           <div className="max-w-sm">
