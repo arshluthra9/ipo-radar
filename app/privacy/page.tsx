@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 export default function PrivacyPage() {
   return (
-    <main className="min-h-screen radar-interior radar-content bg-[#f7f6f1] px-6 py-16 text-[#20251f]">
+    <main className="min-h-screen radar-interior radar-legal radar-content bg-[#f7f6f1] px-6 py-16 text-[#20251f]">
       <div className="mx-auto max-w-4xl">
         <p className="text-xs font-bold uppercase tracking-[3px] text-[#28734d]">
           Legal information
