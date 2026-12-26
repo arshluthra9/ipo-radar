@@ -1655,3 +1655,17 @@ main.radar-signup button[type="submit"]:hover {
 @media(max-width:767px) {
   main.radar-signup > div { border-radius:18px; }
 }
+
+
+/* Bring remaining admin import actions and legacy table surfaces into the palette. */
+[class*="bg-[#f1f1e9]"],
+[class*="bg-[#eeeee7]"],
+[class*="bg-[#e8e8df]"] { background-color:#EDF5EF!important; }
+main.radar-admin button[class*="bg-[#20251f]"] {
+  background:var(--radar-green)!important;
+  box-shadow:0 7px 18px rgba(22,163,74,.15);
+}
+main.radar-admin button[class*="bg-[#20251f]"]:hover {
+  background:var(--radar-green-deep)!important;
+  transform:translateY(-1px);
+}
