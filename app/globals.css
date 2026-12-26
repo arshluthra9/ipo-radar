@@ -1508,3 +1508,41 @@ main.radar-legal > div > div.mt-10.border-l-4 {
   border-radius:0 18px 18px 0;
   box-shadow:0 8px 24px rgba(28,72,43,.05);
 }
+
+
+/* Final cross-page usability polish: consistent controls, keyboard focus and feedback. */
+main.radar-interior input:not([type="checkbox"]):not([type="radio"]),
+main.radar-interior select,
+main.radar-interior textarea {
+  min-height:46px;
+  padding-inline:14px;
+  background-color:#fff;
+  color:var(--radar-ink);
+  box-shadow:0 1px 2px rgba(20,50,30,.025);
+}
+main.radar-interior textarea { padding-block:12px; }
+main.radar-interior input::placeholder,
+main.radar-interior textarea::placeholder { color:#91a097; opacity:1; }
+main.radar-interior input[type="checkbox"],
+main.radar-interior input[type="radio"] { accent-color:var(--radar-green); }
+main.radar-interior button:focus-visible,
+main.radar-interior a:focus-visible,
+main.radar-interior input:focus-visible,
+main.radar-interior select:focus-visible,
+main.radar-interior textarea:focus-visible {
+  outline:3px solid rgba(22,163,74,.2);
+  outline-offset:2px;
+}
+main.radar-interior button:disabled {
+  cursor:not-allowed;
+  box-shadow:none!important;
+  transform:none!important;
+}
+main.radar-interior [class*="border-y"] { border-color:var(--radar-border); }
+main.radar-interior hr { border-color:var(--radar-border); }
+main.radar-interior ::selection { background:rgba(22,163,74,.18); color:var(--radar-ink); }
+@media(prefers-reduced-motion:reduce) {
+  main.radar-interior button,
+  main.radar-interior a,
+  main.radar-interior [class*="transition"] { transition:none!important; }
+}
