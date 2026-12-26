@@ -1590,3 +1590,21 @@ main.radar-admin [class*="mb-6"][class*="border-b"][class*="flex"] > button[clas
 }
 main.radar-admin table { font-size:13px; }
 main.radar-admin th { white-space:nowrap; }
+
+
+/* Soft-surface cards and empty states used by portfolio, allotment and research tools. */
+main.radar-interior [class*="bg-[#eeede6]"][class*="border"],
+main.radar-interior [class*="bg-[#efede5]"][class*="border"],
+main.radar-interior [class*="bg-[#e8eee7]"][class*="border"] {
+  border-color:var(--radar-border)!important;
+  border-radius:18px;
+  box-shadow:0 5px 18px rgba(30,75,44,.04);
+}
+main.radar-interior [class*="border-dashed"] {
+  border-radius:18px;
+  background:rgba(255,255,255,.58);
+}
+main.radar-interior [class*="border-dashed"]:hover {
+  border-color:#b9d6c1;
+  background:#fbfdfb;
+}
