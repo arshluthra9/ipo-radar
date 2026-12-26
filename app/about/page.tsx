@@ -4,7 +4,7 @@ import Link from 'next/link';
 export default function AboutPage() {
   return (
     <main className="min-h-screen radar-interior radar-content bg-[#f7f6f1] text-[#20251f]">
-      <section className="mx-auto max-w-7xl px-6 py-20 md:py-28">
+      <section className="mx-auto max-w-7xl px-6 py-16 md:py-24">
         <p className="text-xs font-bold uppercase tracking-[3px] text-[#28734d]">
           About IPO RADAR
         </p>
@@ -25,13 +25,13 @@ export default function AboutPage() {
         <div className="mt-10 flex flex-wrap gap-4">
           <Link
             href="/calendar"
-            className="bg-[#28734d] px-7 py-4 text-sm font-bold text-white hover:bg-[#1e5c3c]"
+            className="rounded-full bg-[#16a34a] px-7 py-4 text-sm font-bold text-white shadow-[0_8px_20px_rgba(22,163,74,0.18)] transition hover:-translate-y-0.5 hover:bg-[#08783a]"
           >
             Explore IPO Calendar →
           </Link>
           <Link
             href="/learn"
-            className="border border-[#deded4] px-7 py-4 text-sm font-bold hover:border-[#28734d]"
+            className="rounded-full border border-[#dce8df] bg-white px-7 py-4 text-sm font-bold text-[#24583a] transition hover:border-[#16a34a] hover:bg-[#edf5ef]"
           >
             Learn about IPOs
           </Link>
@@ -60,7 +60,7 @@ export default function AboutPage() {
                 'Organise your watchlist, applications and investment records in one workspace.',
             },
           ].map((item) => (
-            <div key={item.number}>
+            <div key={item.number} className="rounded-2xl border border-[#dce8df] bg-[#fbfdfb] p-7 shadow-[0_8px_28px_rgba(30,75,44,0.045)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(30,75,44,0.09)]">
               <p className="text-sm font-black text-[#28734d]">{item.number}</p>
               <h2 className="mt-4 text-2xl font-black">{item.title}</h2>
               <p className="mt-4 leading-7 text-[#77786f]">
@@ -112,7 +112,7 @@ export default function AboutPage() {
               Founder &amp; Creator
             </h2>
 
-            <div className="mt-8 border-l-4 border-[#28734d] pl-6">
+            <div className="mt-8 rounded-2xl border border-[#dce8df] bg-[#f4f8f5] p-6">
               <h3 className="text-2xl font-black md:text-3xl">
                 Arshpreet Singh Luthra
               </h3>
