@@ -1351,22 +1351,22 @@ main button[class*="bg-[#28734d]"]:hover,main a[class*="bg-[#28734d]"]:hover {
 
 
 /* Claude-system finishing pass: auth screens */
-main.radar-interior > div {
+main.radar-login > div {
   overflow: hidden;
   border: 1px solid var(--radar-border);
   border-radius: 24px;
   background: var(--radar-surface);
   box-shadow: 0 22px 60px rgba(28, 72, 43, .09);
 }
-main.radar-interior > div > div:first-child {
+main.radar-login > div > div:first-child {
   background: linear-gradient(145deg, #174b35 0%, #123b2b 100%) !important;
 }
-main.radar-interior > div > div:last-child {
+main.radar-login > div > div:last-child {
   background: #fff !important;
 }
-main.radar-interior input:not([type="checkbox"]):not([type="radio"]),
-main.radar-interior select,
-main.radar-interior textarea {
+main.radar-login input:not([type="checkbox"]):not([type="radio"]),
+main.radar-login select,
+main.radar-login textarea {
   min-height: 48px;
   border: 1px solid var(--radar-border);
   border-radius: 12px;
@@ -1374,27 +1374,27 @@ main.radar-interior textarea {
   color: var(--radar-ink);
   padding: 0 14px;
 }
-main.radar-interior input:focus,
-main.radar-interior select:focus,
-main.radar-interior textarea:focus {
+main.radar-login input:focus,
+main.radar-login select:focus,
+main.radar-login textarea:focus {
   border-color: var(--radar-green);
   outline: 3px solid rgba(22, 163, 74, .12);
   outline-offset: 0;
 }
-main.radar-interior button[type="submit"] {
+main.radar-login button[type="submit"] {
   min-height: 48px;
   border-radius: 999px;
   background: var(--radar-green) !important;
   box-shadow: 0 8px 18px rgba(22, 163, 74, .18);
   transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
 }
-main.radar-interior button[type="submit"]:hover {
+main.radar-login button[type="submit"]:hover {
   background: var(--radar-green-deep) !important;
   box-shadow: 0 10px 22px rgba(22, 163, 74, .24);
   transform: translateY(-1px);
 }
 @media (max-width: 767px) {
-  main.radar-interior > div { border-radius: 18px; }
+  main.radar-login > div { border-radius: 18px; }
 }
 
 
@@ -1415,9 +1415,9 @@ main.radar-interior h1 {
 }
 main.radar-interior h2,
 main.radar-interior h3 { letter-spacing:-.025em; }
-main.radar-interior input:not([type="checkbox"]):not([type="radio"]),
-main.radar-interior select,
-main.radar-interior textarea {
+main.radar-login input:not([type="checkbox"]):not([type="radio"]),
+main.radar-login select,
+main.radar-login textarea {
   min-height:46px;
   background-color:#fff;
   box-shadow:0 1px 2px rgba(20,50,30,.025);
