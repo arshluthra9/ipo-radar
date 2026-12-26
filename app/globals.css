@@ -1567,3 +1567,26 @@ main.radar-detail [class*="bg-white"][class*="border"],
 main.radar-content [class*="bg-white"][class*="border"] {
   border-radius:18px;
 }
+
+
+/* Admin control-room tabs: clearer selected state and calmer inactive controls. */
+[class*="bg-[#eaeae2]"] { background-color:#EDF5EF!important; }
+[class*="text-[#62665e]"] { color:var(--radar-muted)!important; }
+main.radar-admin [class*="mb-6"][class*="border-b"][class*="flex"] > button {
+  border:1px solid transparent;
+  border-radius:999px;
+  padding:10px 16px;
+}
+main.radar-admin [class*="mb-6"][class*="border-b"][class*="flex"] > button:hover {
+  border-color:var(--radar-border);
+  background:#EDF5EF;
+  color:var(--radar-green-deep);
+}
+main.radar-admin [class*="mb-6"][class*="border-b"][class*="flex"] > button[class*="bg-[#28734d]"] {
+  border-color:var(--radar-green);
+  background:var(--radar-green)!important;
+  color:#fff!important;
+  box-shadow:0 6px 16px rgba(22,163,74,.16);
+}
+main.radar-admin table { font-size:13px; }
+main.radar-admin th { white-space:nowrap; }
