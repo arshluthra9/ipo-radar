@@ -16,13 +16,13 @@ const footerLinks = [
 
 export default function Footer() {
   return (
-    <footer className="radar-footer border-t border-[#deded4] bg-[#f7f6f1] text-[#20251f]">
+    <footer className="radar-footer border-t border-[#dce8df] bg-[#f4f8f5] text-[#17231d]">
       <div className="mx-auto max-w-7xl px-6 py-12">
         <div className="flex flex-col justify-between gap-8 md:flex-row">
           <div className="max-w-sm">
             <Link
               href="/"
-              className="text-2xl font-black tracking-[-1.5px]"
+              className="inline-flex items-center rounded-xl border border-[#dce8df] bg-white px-4 py-2 text-2xl font-black tracking-[-1.5px] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
             >
               IPO<span className="text-[#28734d]">RADAR</span>
             </Link>
@@ -44,7 +44,7 @@ export default function Footer() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="text-sm text-[#686b62] transition hover:text-[#28734d]"
+                  className="rounded-lg px-2 py-1.5 text-sm text-[#64736a] transition duration-150 hover:bg-[#edf5ef] hover:text-[#08783a]"
                 >
                   {link.name}
                 </Link>
@@ -53,7 +53,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 border-t border-[#deded4] pt-6">
+        <div className="mt-10 border-t border-[#dce8df] pt-6">
           <p className="text-xs leading-5 text-[#77796f]">
             IPO RADAR is an independent IPO research and
             information platform. Information is provided
