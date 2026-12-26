@@ -100,7 +100,7 @@ function dateLabel(value: string | null) {
 
 function Metric({ label, value, note }: { label: string; value: string; note: string }) {
   return (
-    <div className="border border-[#deded4] bg-white p-5">
+    <div className="rounded-2xl border border-[#dce8df] bg-white p-5 shadow-[0_6px_20px_rgba(30,75,44,0.04)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(30,75,44,0.08)]">
       <p className="text-xs font-bold uppercase tracking-[1.3px] text-[#77796f]">{label}</p>
       <p className="mt-3 text-3xl font-black tracking-tight text-[#20251f]">{value}</p>
       <p className="mt-2 text-xs leading-5 text-[#77796f]">{note}</p>
@@ -172,7 +172,7 @@ export default function DataSourcesPage() {
           See where IPO RADAR data comes from, how much is currently available, and what has or has not been independently verified.
         </p>
 
-        <div className="mt-9 border-l-4 border-[#28734d] bg-[#edf1e9] p-5">
+        <div className="mt-9 rounded-2xl border border-[#dce8df] bg-[#edf5ef] p-6">
           <p className="font-bold">Important: coverage is not the same as verification.</p>
           <p className="mt-2 text-sm leading-6 text-[#555b51]">
             A record can be present in our database while still awaiting a check against an official filing or exchange disclosure. Unverified figures are labelled and should not be treated as confirmed facts or investment recommendations.
@@ -202,7 +202,7 @@ export default function DataSourcesPage() {
           <h2 className="mt-2 text-2xl font-black">Where information comes from</h2>
           <div className="mt-5 grid gap-4 md:grid-cols-2">
             {sources.map((source) => (
-              <article key={source.name} className="border border-[#deded4] bg-white p-6">
+              <article key={source.name} className="rounded-2xl border border-[#dce8df] bg-white p-6 shadow-[0_6px_20px_rgba(30,75,44,0.035)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(30,75,44,0.075)]">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h3 className="text-lg font-bold">{source.name}</h3>
                   <span className="bg-[#edf1e9] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#28734d]">{source.type}</span>
@@ -226,15 +226,15 @@ export default function DataSourcesPage() {
               <li>• GMP is unofficial market chatter, not an exchange-confirmed price or a reliable prediction of listing performance.</li>
             </ul>
           </div>
-          <div className="border border-[#deded4] bg-white p-6">
+          <div className="rounded-2xl border border-[#dce8df] bg-white p-6 shadow-[0_6px_20px_rgba(30,75,44,0.04)]">
             <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">Using IPO RADAR</p>
             <h2 className="mt-2 text-2xl font-black">Research, then verify</h2>
             <p className="mt-4 text-sm leading-6 text-[#686b62]">
               Use the platform to organise IPO information and compare disclosed data. Before making a decision, read the latest official offer document and understand the risks described by the issuer.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/explorer" className="bg-[#28734d] px-5 py-3 text-sm font-bold text-white hover:bg-[#205d3e]">Explore IPOs</Link>
-              <Link href="/compare" className="border border-[#28734d] px-5 py-3 text-sm font-bold text-[#28734d] hover:bg-[#edf1e9]">Compare IPOs</Link>
+              <Link href="/explorer" className="rounded-full bg-[#16a34a] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#08783a]">Explore IPOs</Link>
+              <Link href="/compare" className="rounded-full border border-[#dce8df] bg-white px-5 py-3 text-sm font-bold text-[#24583a] transition hover:border-[#16a34a] hover:bg-[#edf5ef]">Compare IPOs</Link>
             </div>
           </div>
         </section>
