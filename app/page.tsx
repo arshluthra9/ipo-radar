@@ -114,8 +114,8 @@ export default function Home() {
             <Link href="/gmp" className="reference-secondary"><span>▥</span> Track GMP</Link>
           </div>
         </div>
-        <div className="reference-card reference-ipo"><small>BUILT FOR INDIAN MARKETS</small><strong>IPO intelligence</strong><span>Upcoming · Ongoing · Listed</span></div>
-        <div className="reference-card reference-gmp"><small>MARKET SIGNALS</small><b>GMP tracker</b><span>Multi-source · Unofficial</span></div>
+        <div className="reference-card reference-ipo"><strong>Lalsaba Engineering</strong><div className="reference-ipo-price"><b>₹400–422</b><i>Upcoming</i></div><small>Illustrative IPO price band</small></div>
+        <div className="reference-card reference-gmp"><strong>GMP</strong><b>+36.47%</b><small>Illustrative example · Unofficial</small><span aria-hidden="true">↗</span></div>
       </section>
 
       <section className="radar-market" id="ipo-market">
