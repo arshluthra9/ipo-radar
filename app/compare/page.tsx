@@ -140,7 +140,7 @@ export default function ComparePage() {
                       <p className="font-semibold">{ipo.company_name}</p>
                       <p className="mt-1 text-xs text-[#77796f]">{[ipo.symbol, ipo.ipo_type, ipo.status].filter(Boolean).join(' · ') || 'Indian IPO'}</p>
                     </div>
-                    <button type="button" onClick={() => addIPO(ipo)} disabled={alreadyAdded || selected.length >= 3} className="border border-[#28734d] px-4 py-2 text-xs font-bold text-[#28734d] hover:bg-[#e8eee7] disabled:cursor-not-allowed disabled:opacity-40">{alreadyAdded ? 'Added' : selected.length >= 3 ? 'Limit reached' : 'Add to comparison'}</button>
+                    <button type="button" onClick={() => addIPO(ipo)} disabled={alreadyAdded || selected.length >= 3} className="border border-[#28734d] px-4 py-2 text-xs font-bold text-[#08783a] hover:bg-[#edf5ef] disabled:cursor-not-allowed disabled:opacity-40">{alreadyAdded ? 'Added' : selected.length >= 3 ? 'Limit reached' : 'Add to comparison'}</button>
                   </div>
                 );
               }) : <p className="py-6 text-sm text-[#77796f]">No matching Indian IPOs found. Try another company name.</p>}
