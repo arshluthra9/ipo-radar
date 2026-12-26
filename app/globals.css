@@ -1291,3 +1291,60 @@ html,body { background:#f4f8f3; color:#111c16; }
 @media(max-width:650px) { .reference-hero { height:auto; min-height:800px; } .reference-bull-stage { right:-15%; bottom:0; width:100vw; height:50%; } .reference-content { width:auto; padding-top:66px; } }
 
 
+
+
+/* =========================================================
+   IPO RADAR — unified Claude visual system for ALL pages
+   Visual-only overrides: preserve page structure and behaviour.
+   ========================================================= */
+:root {
+  --radar-bg: #F4F8F5;
+  --radar-surface: #FFFFFF;
+  --radar-surface-soft: #EDF5EF;
+  --radar-green: #16A34A;
+  --radar-green-deep: #08783A;
+  --radar-ink: #17231D;
+  --radar-muted: #64736A;
+  --radar-border: #DCE8DF;
+}
+html, body { background:var(--radar-bg); color:var(--radar-ink); }
+body { font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+main { color:var(--radar-ink); }
+/* Normalize old neutral palette tokens used by existing pages. */
+[class*="bg-[#f7f6f1]"],[class*="bg-[#f5f5ef]"] { background-color:var(--radar-bg)!important; }
+[class*="bg-[#eeede6]"],[class*="bg-[#eeeee6]"],[class*="bg-[#e8eee7]"],[class*="bg-[#e8e7df]"],[class*="bg-[#efede5]"] { background-color:var(--radar-surface-soft)!important; }
+[class*="bg-[#fbf7ed]"] { background-color:#F2F7F0!important; }
+[class*="text-[#20251f]"],[class*="text-[#17271f]"] { color:var(--radar-ink)!important; }
+[class*="text-[#686b62]"],[class*="text-[#68746c]"],[class*="text-[#77796f]"],[class*="text-[#55594f]"] { color:var(--radar-muted)!important; }
+[class*="text-[#28734d]"],[class*="text-[#176b3b]"] { color:var(--radar-green-deep)!important; }
+[class*="border-[#deded4]"],[class*="border-[#d8d8cc]"],[class*="border-[#d5d5ca]"],[class*="border-[#d2d2c7]"],[class*="border-[#d0d0c5]"],[class*="border-[#eeede5]"] { border-color:var(--radar-border)!important; }
+/* Consistent white cards and panels without flattening semantic status colours. */
+main [class*="rounded-xl"],main [class*="rounded-2xl"],main [class*="rounded-3xl"] {
+  scroll-margin-top:100px;
+}
+main [class*="border"][class*="rounded"] {
+  border-color:var(--radar-border);
+}
+main [class*="shadow-sm"][class*="rounded"],main [class*="shadow-md"][class*="rounded"] {
+  box-shadow:0 5px 18px rgba(30,75,44,.055);
+}
+main input:not([type="checkbox"]):not([type="radio"]),main select,main textarea {
+  border-color:var(--radar-border);
+  border-radius:12px;
+}
+main input:focus,main select:focus,main textarea:focus {
+  outline-color:#16A34A;
+  border-color:#16A34A;
+}
+main button,main a[class*="rounded-full"] {
+  transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+main button[class*="bg-[#28734d]"],main a[class*="bg-[#28734d]"] {
+  background-color:var(--radar-green)!important;
+}
+main button[class*="bg-[#28734d]"]:hover,main a[class*="bg-[#28734d]"]:hover {
+  background-color:var(--radar-green-deep)!important;
+}
+@media(prefers-reduced-motion:reduce) {
+  main *,main *::before,main *::after { scroll-behavior:auto!important;transition-duration:.01ms!important; }
+}
