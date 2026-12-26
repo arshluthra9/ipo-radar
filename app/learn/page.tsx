@@ -128,7 +128,7 @@ export default function LearnPage() {
         </div>
 
         <section className="mb-10 grid gap-5 md:grid-cols-3">
-          <div className="border border-[#deded4] bg-white p-6">
+          <div className="rounded-2xl border border-[#dce8df] bg-white p-6 shadow-[0_6px_20px_rgba(30,75,44,0.04)]">
             <p className="text-xs font-bold uppercase tracking-wider text-[#28734d]">
               Learning paths
             </p>
@@ -136,7 +136,7 @@ export default function LearnPage() {
             <p className="mt-1 text-sm text-[#686b62]">Core subjects</p>
           </div>
 
-          <div className="border border-[#deded4] bg-white p-6">
+          <div className="rounded-2xl border border-[#dce8df] bg-white p-6 shadow-[0_6px_20px_rgba(30,75,44,0.04)]">
             <p className="text-xs font-bold uppercase tracking-wider text-[#28734d]">
               Available lessons
             </p>
@@ -146,7 +146,7 @@ export default function LearnPage() {
             </p>
           </div>
 
-          <div className="border border-[#deded4] bg-white p-6">
+          <div className="rounded-2xl border border-[#dce8df] bg-white p-6 shadow-[0_6px_20px_rgba(30,75,44,0.04)]">
             <p className="text-xs font-bold uppercase tracking-wider text-[#28734d]">
               Learning level
             </p>
@@ -180,7 +180,7 @@ export default function LearnPage() {
               className={`border px-4 py-2 text-sm font-semibold transition ${
                 category === item
                   ? 'border-[#28734d] bg-[#28734d] text-white'
-                  : 'border-[#deded4] bg-white text-[#686b62] hover:border-[#28734d]'
+                  : 'border-[#deded4] bg-white text-[#686b62] hover:border-[#16a34a]'
               }`}
             >
               {item}
@@ -189,7 +189,7 @@ export default function LearnPage() {
         </div>
 
         {activeLesson && selected !== null ? (
-          <section className="border border-[#deded4] bg-white p-7 md:p-10">
+          <section className="rounded-2xl border border-[#dce8df] bg-white p-7 shadow-[0_8px_28px_rgba(30,75,44,0.05)] md:p-10">
             <button
               type="button"
               onClick={closeLesson}
@@ -230,7 +230,7 @@ export default function LearnPage() {
                   type="button"
                   onClick={() => changeLesson(-1)}
                   disabled={currentPosition <= 0}
-                  className="border border-[#deded4] px-5 py-3 text-sm font-semibold transition hover:border-[#28734d] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="rounded-full border border-[#dce8df] bg-white px-5 py-3 text-sm font-semibold text-[#24583a] transition hover:border-[#16a34a] hover:bg-[#edf5ef] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   ← Previous lesson
                 </button>
@@ -258,7 +258,7 @@ export default function LearnPage() {
                 key={lesson.index}
                 type="button"
                 onClick={() => openLesson(lesson.index)}
-                className="border border-[#deded4] bg-white p-6 text-left transition hover:border-[#28734d]"
+                className="rounded-2xl border border-[#dce8df] bg-white p-6 shadow-[0_6px_20px_rgba(30,75,44,0.04)] text-left transition hover:border-[#16a34a]"
               >
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-xs font-bold uppercase tracking-wider text-[#28734d]">
