@@ -56,41 +56,14 @@ export default function Home() {
           <div className="reference-city">
             <i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i />
           </div>
-          <svg className="reference-landscape" viewBox="0 0 1600 570" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-            <defs>
-              <linearGradient id="mountain-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8ba99b"/><stop offset=".38" stopColor="#456b5b"/><stop offset="1" stopColor="#173d2d"/></linearGradient>
-              <linearGradient id="cloud-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff"/><stop offset="1" stopColor="#d8e9e1"/></linearGradient>
-              <linearGradient id="bull-fill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#6d8d7c"/><stop offset=".38" stopColor="#294c3d"/><stop offset="1" stopColor="#102b21"/></linearGradient>
-              <linearGradient id="horn-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fffef2"/><stop offset="1" stopColor="#b9cbbd"/></linearGradient>
-            </defs>
-            <path d="M0 430 Q180 340 340 385 T700 350 T1060 370 T1600 310 V570 H0Z" fill="#b6d0c2" opacity=".5"/>
-            <path d="M0 500 L250 410 410 445 640 350 800 415 1030 320 1240 380 1450 270 1600 320 V570 H0Z" fill="url(#mountain-fill)" opacity=".55"/>
-            <path d="M0 510 Q250 420 440 458 Q650 370 835 440 Q1050 350 1230 420 Q1410 320 1600 380 V570 H0Z" fill="#315b48"/>
-            <path d="M0 530 Q250 455 450 490 Q700 405 920 480 Q1140 390 1330 455 Q1490 400 1600 430 V570 H0Z" fill="#183e2d"/>
-            <g fill="url(#cloud-fill)" opacity=".94">
-              <path d="M0 475 Q30 425 82 448 Q104 390 166 423 Q206 380 255 428 Q315 414 337 470 Q380 485 384 530 H0Z"/>
-              <path d="M1000 490 Q1030 440 1080 465 Q1110 400 1170 440 Q1220 385 1275 435 Q1335 410 1360 470 Q1430 445 1465 490 Q1530 465 1600 500 V570 H1000Z"/>
-              <path d="M440 530 Q475 480 530 505 Q575 450 640 500 Q700 465 750 520 Q810 500 840 545 H400Z"/>
-            </g>
-            <g fill="#8fc7a5" opacity=".9">
-              <path d="M180 435 V340 H205 V435 M222 430 V300 H250 V430 M270 430 V365 H290 V430 M315 435 V280 H345 V435 M365 440 V325 H385 V440 M420 440 V250 H450 V440 M470 445 V330 H490 V445 M520 450 V290 H550 V450 M580 450 V360 H600 V450 M630 445 V315 H650 V445 M690 450 V275 H720 V450 M760 455 V340 H780 V455 M820 450 V300 H850 V450 M900 450 V250 H930 V450 M970 450 V330 H995 V450 M1040 450 V280 H1070 V450 M1120 455 V345 H1140 V455 M1190 450 V300 H1220 V450 M1270 455 V255 H1300 V455 M1350 455 V330 H1370 V455" />
-            </g>
-            <path d="M1260 330 L1460 90" fill="none" stroke="#3fc879" strokeWidth="22" strokeLinecap="round" opacity=".85"/>
-            <path d="M1400 92 L1485 58 L1474 151Z" fill="#3fc879"/>
-            <g transform="translate(775 112)">
-              <ellipse cx="230" cy="370" rx="245" ry="34" fill="#0d2b20" opacity=".24"/>
-              <path d="M62 173 C34 149 21 116 35 81 C56 113 77 122 102 124 C108 89 131 57 163 43 C147 81 151 111 174 132 C229 103 307 108 362 135 C401 154 425 177 462 183 L510 158 L550 171 L578 199 L560 238 L525 257 L485 244 L465 284 L449 363 L414 363 L411 285 L357 295 L340 370 L306 370 L310 288 L235 278 L215 367 L179 367 L185 269 L136 247 L117 296 L82 286 L94 220Z" fill="url(#bull-fill)" stroke="#183c2c" strokeWidth="8" strokeLinejoin="round"/>
-              <path d="M478 175 C482 135 510 108 547 102 C527 128 524 148 538 169 M497 178 C520 143 553 133 586 146 C556 158 541 179 540 202" fill="none" stroke="url(#horn-fill)" strokeWidth="17" strokeLinecap="round"/>
-              <path d="M535 218 Q566 202 589 222 Q569 249 536 244" fill="#cbd8ce" stroke="#173b2b" strokeWidth="6"/>
-              <path d="M512 190 L525 188" stroke="#e8f2e8" strokeWidth="7" strokeLinecap="round"/>
-              <circle cx="516" cy="190" r="5" fill="#142a20"/>
-              <path d="M120 149 Q82 102 50 105 M128 153 Q100 115 84 120" fill="none" stroke="#173a2b" strokeWidth="14" strokeLinecap="round"/>
-              <path d="M181 365 L174 400 L146 407 M215 366 L222 400 L252 407 M309 369 L301 403 L274 410 M416 364 L424 400 L454 406" fill="none" stroke="#183c2c" strokeWidth="21" strokeLinecap="round" strokeLinejoin="round"/>
-              <path d="M96 217 Q62 258 35 228 Q21 211 31 185" fill="none" stroke="#183c2c" strokeWidth="12" strokeLinecap="round"/>
-              <path d="M171 139 Q240 95 315 130" fill="none" stroke="#9db8a6" strokeWidth="10" opacity=".38" strokeLinecap="round"/>
-              <path d="M240 148 Q295 125 346 158 M198 174 Q255 152 291 171" fill="none" stroke="#0e2e22" strokeWidth="8" opacity=".5" strokeLinecap="round"/>
-            </g>
-          </svg>
+          <div className="reference-depth" aria-hidden="true">
+            <div className="depth-haze" />
+            <div className="depth-ridge depth-ridge-back" />
+            <div className="depth-ridge depth-ridge-mid" />
+            <div className="depth-ridge depth-ridge-front" />
+            <div className="depth-ground" />
+            <div className="depth-market-rise"><span /><span /><span /><span /><span /><span /><span /></div>
+          </div>
         </div>
         <div className="reference-content">
           <div className="reference-pill"><span /> India’s Premier IPO Intelligence Platform</div>
@@ -102,9 +75,8 @@ export default function Home() {
             <Link href="/gmp" className="reference-secondary"><span>▥</span> Track GMP</Link>
           </div>
         </div>
-        <div className="reference-card reference-ipo"><strong>Lalbaba Engineering</strong><b>₹400 – 422</b><small>NSE · BSE <i>Upcoming</i></small></div>
-        <div className="reference-card reference-gmp"><small>GMP</small><b>+36.47%</b><span>↗</span></div>
-        <div className="reference-theme"><span>●</span><div><b>Light Green</b><small>Clean, airy, vibrant</small></div></div>
+        <div className="reference-card reference-ipo"><small>BUILT FOR INDIAN MARKETS</small><strong>IPO intelligence</strong><span>Upcoming · Ongoing · Listed</span></div>
+        <div className="reference-card reference-gmp"><small>MARKET SIGNALS</small><b>GMP tracker</b><span>Multi-source · Unofficial</span></div>
       </section>
 
       <section className="radar-market" id="ipo-market">
