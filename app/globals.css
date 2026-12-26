@@ -1247,3 +1247,27 @@ html,body { background:#f4f8f3; color:#111c16; }
 @media(max-width:900px) { .depth-market-rise{right:2%;width:38%;}.reference-card{min-width:170px}.reference-ipo{right:3%}.reference-gmp{right:18%} }
 @media(max-width:650px) { .reference-card{min-width:0}.reference-ipo{right:14px;bottom:220px;top:auto}.reference-gmp{right:auto;left:18px;bottom:150px;top:auto}.depth-ridge-back{height:42%}.depth-ridge-mid{height:32%}.depth-ridge-front{height:22%}.depth-market-rise{top:34%;width:55%;height:22%} }
 @media(prefers-reduced-motion:reduce) { .reference-card{animation:none} }
+
+
+/* Real bull focal point — actual photographic asset, not a drawn SVG */
+.reference-bull {
+  position:absolute;
+  z-index:2;
+  right:2.5%;
+  bottom:-1%;
+  width:min(57vw,860px);
+  height:76%;
+  object-fit:cover;
+  object-position:center 48%;
+  opacity:.94;
+  mix-blend-mode:multiply;
+  filter:drop-shadow(0 26px 32px rgba(24,55,34,.24)) saturate(.86) contrast(1.04);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 78%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 0%,#000 78%,transparent 100%);
+  pointer-events:none;
+}
+.reference-content { z-index:5; }
+.reference-card { z-index:6; }
+@media(max-width:900px) { .reference-bull { right:-8%; width:66vw; height:66%; opacity:.78; } }
+@media(max-width:650px) { .reference-bull { right:-24%; bottom:7%; width:95vw; height:45%; opacity:.7; } }
+@media(prefers-reduced-motion:reduce) { .reference-bull { animation:none; } }
