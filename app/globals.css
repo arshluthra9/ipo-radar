@@ -1057,3 +1057,97 @@ html:has(.immersive-stage) .radar-navbar [data-nav-menu] > div:last-child { back
 @media(max-width:760px) {
  html:has(.immersive-stage) .radar-navbar { background:#0E1113; }
 }
+
+
+/* IPO RADAR — LIGHT MINT / FOREST GREEN VISUAL IDENTITY */
+:root {
+  color-scheme: light;
+  --background: #f1f8f1;
+  --foreground: #142d20;
+  --muted: #65796b;
+  --border: #d8e7d9;
+  --green: #176b3b;
+  --green-dark: #104c2d;
+  --surface: #ffffff;
+}
+html, body { background:#f1f8f1; color:#142d20; }
+body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,"Segoe UI",sans-serif; }
+::selection { background:#b7e4c2; color:#123521; }
+:focus-visible { outline-color:#23834b; }
+.radar-navbar { color:#173c27; background:rgba(246,252,245,.94); border-bottom:1px solid #dceadd; backdrop-filter:blur(18px); }
+.radar-navbar-inner { min-height:76px; }
+.radar-brand { color:#143b25; }
+.radar-brand span { color:#21834b; }
+.radar-nav-link,.radar-navbar [data-nav-menu] > button { color:#476653; }
+.radar-nav-link:hover,.radar-navbar [data-nav-menu] > button:hover,.radar-nav-link.active { color:#176b3b; }
+.radar-login-button,.radar-auth-button { border:1px solid #176b3b; border-radius:999px; padding:10px 18px; color:white; background:#176b3b; transition:transform .2s,background .2s,box-shadow .2s; }
+.radar-login-button:hover,.radar-auth-button:hover { background:#104c2d; transform:translateY(-2px); box-shadow:0 8px 20px #176b3b22; }
+.radar-theme-toggle { color:#315941; border:1px solid #d7e7d8; background:#fff; border-radius:999px; padding:8px 12px; }
+.radar-navbar [data-nav-menu] > div:last-child { background:#fff; border-color:#dceadd; box-shadow:0 18px 45px #244b3018; }
+.radar-home { background:#f1f8f1; color:#142d20; }
+.immersive-stage { min-height:calc(100svh - 76px); color:#142d20; background:linear-gradient(135deg,#eaf6e9 0%,#f7fbf5 47%,#dcefdc 100%) !important; isolation:isolate; }
+.stage-universe { background:
+ radial-gradient(ellipse at 78% 75%,#a8d7a8aa 0%,transparent 38%),
+ radial-gradient(ellipse at 18% 12%,#ffffff 0%,transparent 44%),
+ linear-gradient(130deg,#edf8eb 0%,#f8fcf5 48%,#d9edd8 100%); }
+.stage-universe:after { content:""; position:absolute; inset:0; opacity:.28; background-image:radial-gradient(#7cae83 1px,transparent 1px); background-size:28px 28px; mask-image:linear-gradient(90deg,transparent,#000 35%,#000 100%); }
+.stage-aurora { opacity:.42; filter:blur(40px); }
+.stage-aurora-a { background:radial-gradient(ellipse,#8fd19b 0%,#bce4b8 35%,transparent 70%); }
+.stage-aurora-b { background:radial-gradient(ellipse,#d5edc8 0%,#9dcea2 34%,transparent 72%); }
+.stage-grid { opacity:.13; background-image:linear-gradient(#6b9b70 1px,transparent 1px),linear-gradient(90deg,#6b9b70 1px,transparent 1px); }
+.stage-core { background:radial-gradient(circle,#ffffffbb 0%,#b6e1b533 38%,transparent 72%); }
+.stage-orbit { border-color:#5b986322; }
+.stage-orbit-b { border-color:#3c875322; }
+.stage-star { background:#3d9857; box-shadow:0 0 17px 5px #8acb9677; }
+.stage-star-b { background:#a3d4a2; box-shadow:0 0 20px 5px #8acb9677; }
+.stage-topline,.stage-bottomline { color:#688171; }
+.stage-topline i { background:#299451; box-shadow:0 0 13px #78bd85; }
+.stage-center { width:min(790px,76vw); margin:-5px auto 0; }
+.stage-kicker { color:#5d7864; }
+.stage-kicker b { color:#26884a; }
+.stage-center h1 { color:#142d20; text-shadow:0 8px 45px #ffffff80; }
+.stage-center h1 em { color:#287b43; }
+.stage-center p { color:#5c7563; }
+.stage-cta-primary { color:#fff; background:#176b3b; box-shadow:0 10px 32px #176b3b28; }
+.stage-cta-primary:hover { color:#fff; background:#10542f; box-shadow:0 14px 38px #176b3b35; }
+.stage-cta-ghost { color:#245638; border-color:#a9c9ad; background:#ffffffa8; backdrop-filter:blur(12px); }
+.stage-cta-ghost:hover { border-color:#438653; background:#fff; }
+.stage-scroll-cue { color:#77907c; }
+.stage-scroll-cue span { background:linear-gradient(#398b50,transparent); }
+.stage-float { color:#173b25; border-color:#ffffffd9; background:linear-gradient(145deg,#ffffffed,#f7fcf5d9); box-shadow:0 20px 60px #315c351c,inset 0 1px #ffffff; backdrop-filter:blur(18px); }
+.stage-float:hover { border-color:#8fbe95; box-shadow:0 24px 65px #315c3528,0 0 28px #8fbe951c; }
+.stage-float-index,.stage-float small { color:#728878; }
+.stage-float strong { color:#173b25; }
+.stage-float-icon,.stage-float i,.stage-orbit-label b { color:#23834b; }
+.stage-orbit-label { color:#728878; }
+.bull-art { position:absolute; z-index:1; right:10%; bottom:7%; width:min(39vw,540px); opacity:.94; filter:drop-shadow(0 24px 25px #285d3524); animation:bull-arrive 1.4s cubic-bezier(.2,.8,.2,1) both, bull-hover 7s ease-in-out 1.4s infinite; pointer-events:none; }
+.bull-art svg { display:block; width:100%; height:auto; overflow:visible; }
+@keyframes bull-arrive { from { opacity:0; transform:translate(40px,28px) scale(.94); } to { opacity:.94; transform:translate(0,0) scale(1); } }
+@keyframes bull-hover { 0%,100% { translate:0 0; } 50% { translate:0 -10px; } }
+.radar-home .radar-market,.radar-home .radar-tools { color:#173b25; }
+.radar-home .radar-market { background:#f7fbf5; }
+.radar-home .radar-tools { background:#edf6ec; border-color:#dceadd; }
+.radar-home .section-heading h2 { color:#173b25; }
+.radar-home .section-heading h2 span,.radar-home .eyebrow,.radar-home .text-link { color:#237c45; }
+.radar-home .section-heading p,.radar-home .tools-intro { color:#698071; }
+.radar-home .market-tabs { border-color:#d6e5d6; }
+.radar-home .market-tab { color:#7b9180; }
+.radar-home .market-tab.active { color:#176b3b; border-color:#23834b; }
+.radar-home .ipo-row { border-color:#e0ebe0; }
+.radar-home .ipo-row:hover { background:#eaf5e9; }
+.radar-home .ipo-company strong,.radar-home .market-empty strong { color:#193d28; }
+.radar-home .ipo-dates strong,.radar-home .ipo-price strong { color:#526d59; }
+.radar-home .tool-card { color:#173b25; border-color:#d8e7d9; background:#fff; box-shadow:0 12px 35px #2c60320a; transition:transform .25s,box-shadow .25s,border-color .25s; }
+.radar-home .tool-card:hover { transform:translateY(-6px); border-color:#9bc8a1; box-shadow:0 20px 42px #2c60321a; }
+.radar-home .tool-card h3 { color:#193d28; }
+.radar-home .tool-card p,.radar-home .tool-number { color:#718778; }
+.radar-home .tool-cta { color:#237c45; }
+.radar-home .tool-featured { background:linear-gradient(145deg,#e0f1df,#f8fcf6); }
+.radar-home .radar-explain { background:#174b32; }
+.radar-home .radar-explain h2 { color:#f3fbf1; }
+.radar-home .radar-explain h2 em { color:#b9e2b7; }
+.radar-home .explain-copy,.radar-home .explain-points { color:#d3e8d3; }
+.radar-home .button-light { color:#174b32; background:#eff8ed; border:1px solid #eff8ed; }
+.radar-home .radar-disclaimer { background:#e7f2e5; color:#607867; border-color:#d6e5d6; }
+.radar-home .radar-disclaimer span { color:#1b5e36; }
+.radar-home .radar-disclaimer a { color:#237c45; }
