@@ -107,7 +107,7 @@ export default function NewsPage() {
           </p>
         </header>
 
-        <section className="mb-9 border border-[#deded4] bg-white p-6 sm:p-8">
+        <section className="mb-9 rounded-2xl border border-[#dce8df] bg-white p-6 shadow-[0_6px_20px_rgba(30,75,44,0.04)] sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">Editorial standard</p>
           <h2 className="mt-3 text-2xl font-bold">Facts first. Sources clearly labelled.</h2>
           <p className="mt-3 max-w-3xl text-sm leading-7 text-[#686b62]">
@@ -129,7 +129,7 @@ export default function NewsPage() {
 
         <div className="mb-7 flex flex-wrap gap-2" aria-label="IPO stage filters">
           {categories.map((item) => (
-            <button key={item} type="button" onClick={() => setCategory(item)} aria-pressed={category === item} className={`border px-4 py-2 text-sm font-semibold transition ${category === item ? 'border-[#28734d] bg-[#28734d] text-white' : 'border-[#deded4] bg-white text-[#686b62] hover:border-[#28734d]'}`}>
+            <button key={item} type="button" onClick={() => setCategory(item)} aria-pressed={category === item} className={`border px-4 py-2 text-sm font-semibold transition ${category === item ? 'border-[#28734d] bg-[#28734d] text-white' : 'border-[#deded4] bg-white text-[#686b62] hover:border-[#16a34a]'}`}>
               {item}
             </button>
           ))}
@@ -142,11 +142,11 @@ export default function NewsPage() {
         {loading ? (
           <div className="border-y border-[#deded4] py-16 text-center text-sm text-[#77796f]">Loading Indian IPO records…</div>
         ) : error ? (
-          <div className="border border-[#deded4] bg-white p-10 text-center text-sm text-red-700">{error}</div>
+          <div className="rounded-2xl border border-[#dce8df] bg-white p-10 text-center shadow-[0_6px_20px_rgba(30,75,44,0.04)] text-sm text-red-700">{error}</div>
         ) : filtered.length ? (
           <div className="grid gap-4 md:grid-cols-2">
             {filtered.map((ipo) => (
-              <Link key={ipo.id} href={`/ipo/${encodeURIComponent(ipo.slug || ipo.id)}`} className="border border-[#deded4] bg-white p-6 transition hover:border-[#28734d]">
+              <Link key={ipo.id} href={`/ipo/${encodeURIComponent(ipo.slug || ipo.id)}`} className="rounded-2xl border border-[#dce8df] bg-white p-6 shadow-[0_6px_20px_rgba(30,75,44,0.04)] transition hover:border-[#16a34a]">
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <h3 className="text-lg font-bold">{ipo.company_name}</h3>
