@@ -1608,3 +1608,50 @@ main.radar-interior [class*="border-dashed"]:hover {
   border-color:#b9d6c1;
   background:#fbfdfb;
 }
+
+
+/* Signup mirrors the login experience while retaining its own page scope. */
+main.radar-signup > div {
+  overflow:hidden;
+  border:1px solid var(--radar-border);
+  border-radius:24px;
+  background:var(--radar-surface);
+  box-shadow:0 22px 60px rgba(28,72,43,.09);
+}
+main.radar-signup > div > div:first-child {
+  background:linear-gradient(145deg,#174b35 0%,#123b2b 100%)!important;
+}
+main.radar-signup > div > div:last-child { background:#fff!important; }
+main.radar-signup input:not([type="checkbox"]):not([type="radio"]),
+main.radar-signup select,
+main.radar-signup textarea {
+  min-height:46px;
+  padding-inline:14px;
+  border:1px solid var(--radar-border);
+  border-radius:12px;
+  background:#fbfdfb;
+  color:var(--radar-ink);
+  box-shadow:0 1px 2px rgba(20,50,30,.025);
+}
+main.radar-signup input:focus,
+main.radar-signup select:focus,
+main.radar-signup textarea:focus {
+  border-color:var(--radar-green);
+  outline:3px solid rgba(22,163,74,.12);
+  outline-offset:0;
+}
+main.radar-signup button[type="submit"] {
+  min-height:48px;
+  border-radius:999px;
+  background:var(--radar-green)!important;
+  box-shadow:0 8px 18px rgba(22,163,74,.18);
+  transition:transform .18s ease,background .18s ease,box-shadow .18s ease;
+}
+main.radar-signup button[type="submit"]:hover {
+  background:var(--radar-green-deep)!important;
+  box-shadow:0 10px 22px rgba(22,163,74,.24);
+  transform:translateY(-1px);
+}
+@media(max-width:767px) {
+  main.radar-signup > div { border-radius:18px; }
+}
