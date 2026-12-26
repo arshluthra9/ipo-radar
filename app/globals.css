@@ -1468,7 +1468,7 @@ main.radar-interior button[class*="bg-[#16a34a]"]:hover {
 }
 .radar-navbar .radar-menu-link:hover,
 .radar-navbar .radar-menu-link.active { background:#edf5ef; color:#08783a; }
-.radar-navbar [data-nav-menu] > div > div {
+.radar-navbar [data-nav-menu] > div:not([aria-haspopup]) {
   border-color:#dce8df; box-shadow:0 18px 44px rgba(23,55,34,.14);
 }
 .radar-home .lg-card { animation:radar-float 7s ease-in-out infinite; }
