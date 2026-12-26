@@ -49,31 +49,35 @@ export default function Home() {
 
   return (
     <main className="radar-home">
-      <section className="radar-hero">
-        <div className="hero-atmosphere" aria-hidden="true"><span className="hero-orb hero-orb-one" /><span className="hero-orb hero-orb-two" /><span className="hero-orb hero-orb-three" /><span className="hero-ring hero-ring-one" /><span className="hero-ring hero-ring-two" /><span className="hero-beam" /><span className="hero-particles" /><span className="hero-orbit-dot hero-orbit-dot-one" /><span className="hero-orbit-dot hero-orbit-dot-two" /></div>
-        <div className="radar-hero-inner">
-          <div className="radar-hero-copy">
-            <div className="eyebrow"><span className="eyebrow-dot" /> INDIA IPO MARKET <span className="hero-eyebrow-divider">/</span> YOUR RESEARCH DESK</div>
-            <h1>See the market<br /><em>in a new light.</em></h1>
-            <p className="radar-hero-intro">A more beautiful way to follow India’s IPO market. Discover what’s opening, explore the signals, and find the details that matter.</p>
-            <div className="radar-hero-actions">
-              <Link href="/calendar" className="button-primary">Explore the market <span>↗</span></Link>
-              <Link href="/explorer" className="button-secondary">Discover IPOs <span>↗</span></Link>
-            </div>
-            <div className="radar-proof"><span><b>01</b> Discover</span><span><b>02</b> Understand</span><span><b>03</b> Track</span></div>
-          </div>
-          <div className="radar-hero-art" aria-label="Illustration of IPO market activity">
-            <div className="art-topline"><span>THE PRIMARY MARKET</span><span className="art-live"><i /> INDIA</span></div><div className="art-floating-label art-label-one"><span>LIVE RADAR</span><b>●</b></div>
-            <div className="art-heading">A clearer view<br />of the market.</div>
-            <div className="art-chart">
-              <div className="chart-grid"><i /><i /><i /><i /></div>
-              <svg viewBox="0 0 440 150" role="img" aria-label="Illustrative rising market line"><defs><linearGradient id="radar-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#a8c7a9" stopOpacity=".42"/><stop offset="1" stopColor="#a8c7a9" stopOpacity="0"/></linearGradient></defs><path d="M0 124 C28 116 35 104 63 110 S103 90 130 98 S170 74 196 84 S235 65 258 70 S300 40 327 53 S370 25 395 34 S420 15 440 8 L440 150 L0 150Z" fill="url(#radar-fill)"/><path d="M0 124 C28 116 35 104 63 110 S103 90 130 98 S170 74 196 84 S235 65 258 70 S300 40 327 53 S370 25 395 34 S420 15 440 8" fill="none" stroke="#b6d7b5" strokeWidth="3" strokeLinecap="round"/></svg>
-            </div>
-            <div className="art-bottom"><span>RESEARCH WITH CONTEXT</span><span>IPO RADAR / 2026</span></div>
-            <div className="art-stamp">IN<br />FOCUS</div><div className="art-float-card art-float-card-one"><small>MARKET PULSE</small><strong>On the move <i>↗</i></strong><span>Follow IPO activity</span></div><div className="art-float-card art-float-card-two"><small>YOUR RESEARCH DESK</small><strong>Discover <em>what matters.</em></strong></div>
-          </div>
+      <section className="radar-hero immersive-stage">
+        <div className="stage-universe" aria-hidden="true">
+          <div className="stage-aurora stage-aurora-a" /><div className="stage-aurora stage-aurora-b" />
+          <div className="stage-grid" /><div className="stage-grain" />
+          <div className="stage-orbit stage-orbit-a" /><div className="stage-orbit stage-orbit-b" />
+          <div className="stage-core" /><div className="stage-star stage-star-a" /><div className="stage-star stage-star-b" /><div className="stage-star stage-star-c" />
         </div>
-        <div className="radar-ticker"><span>BUILT FOR THE INDIAN IPO MARKET</span><span>Clear data. Useful context. Better questions.</span><span>RESEARCH · UNDERSTAND · TRACK</span></div>
+        <div className="stage-topline"><span><i /> THE INDIAN IPO UNIVERSE</span><span>RESEARCH / UNDERSTAND / TRACK</span></div>
+        <div className="stage-center">
+          <div className="stage-kicker"><span>YOUR MARKET, IN FOCUS</span><b>✳</b><span>EST. FOR CURIOUS MINDS</span></div>
+          <h1>See beyond<br /><em>the listing.</em></h1>
+          <p>Every IPO has a story. Find the dates, follow the signals, and understand the details — all in one place.</p>
+          <div className="stage-actions">
+            <Link href="/explorer" className="stage-cta stage-cta-primary">Explore IPOs <span>↗</span></Link>
+            <Link href="/calendar" className="stage-cta stage-cta-ghost">Open the calendar <span>↗</span></Link>
+          </div>
+          <div className="stage-scroll-cue"><span /> SCROLL TO EXPLORE</div>
+        </div>
+        <Link href="/gmp" className="stage-float stage-float-left">
+          <span className="stage-float-index">01 / MARKET SIGNAL</span><span className="stage-float-icon">↗</span>
+          <strong>GMP tracker</strong><small>Unofficial market sentiment</small><i>Explore tracker ↗</i>
+        </Link>
+        <Link href="/compare" className="stage-float stage-float-right">
+          <span className="stage-float-index">02 / SIDE BY SIDE</span><span className="stage-float-icon">⌁</span>
+          <strong>Compare IPOs</strong><small>Put the details in perspective</small><i>Compare companies ↗</i>
+        </Link>
+        <div className="stage-orbit-label stage-label-top">INDIA <b>·</b> PRIMARY MARKET</div>
+        <div className="stage-orbit-label stage-label-bottom">CURIOUS BY NATURE <b>✳</b> INFORMED BY DATA</div>
+        <div className="stage-bottomline"><span>IPO RADAR®</span><span>THE MARKET DOESN’T STAND STILL. NEITHER SHOULD YOUR CURIOSITY.</span><span>SCROLL ↓</span></div>
       </section>
 
       <section className="radar-market" id="ipo-market">
