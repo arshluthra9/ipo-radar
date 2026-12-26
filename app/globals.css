@@ -1396,3 +1396,45 @@ main.radar-interior button[type="submit"]:hover {
 @media (max-width: 767px) {
   main.radar-interior > div { border-radius: 18px; }
 }
+
+
+/* Interior-page component polish: bring legacy square panels into the same system. */
+main.radar-interior [class*="bg-white"][class*="border"] {
+  border-color:var(--radar-border)!important;
+  border-radius:18px;
+  box-shadow:0 6px 22px rgba(28,72,43,.045);
+}
+main.radar-interior [class*="bg-white"][class*="border"]:hover {
+  border-color:#c7ddcc!important;
+}
+main.radar-interior header,
+main.radar-interior section { scroll-margin-top:110px; }
+main.radar-interior h1 {
+  letter-spacing:-.04em;
+  color:var(--radar-ink);
+}
+main.radar-interior h2,
+main.radar-interior h3 { letter-spacing:-.025em; }
+main.radar-interior input:not([type="checkbox"]):not([type="radio"]),
+main.radar-interior select,
+main.radar-interior textarea {
+  min-height:46px;
+  background-color:#fff;
+  box-shadow:0 1px 2px rgba(20,50,30,.025);
+}
+main.radar-interior button:not([type="submit"]) { border-radius:12px; }
+main.radar-interior table { border-collapse:separate; border-spacing:0; }
+main.radar-interior thead th {
+  background:#edf5ef;
+  color:#315b40;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+main.radar-interior tbody tr:hover { background:#f5faf6; }
+main.radar-interior a:not([class*="bg-"]) { text-underline-offset:3px; }
+main.radar-interior [role="alert"] { border-radius:14px; }
+@media(max-width:767px) {
+  main.radar-interior [class*="bg-white"][class*="border"] { border-radius:15px; }
+}
