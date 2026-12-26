@@ -65,6 +65,7 @@ export default function Home() {
             <div className="depth-market-rise"><span /><span /><span /><span /><span /><span /><span /></div>
           </div>
         </div>
+        <img className="reference-bull" src="https://i2.pickpik.com/photos/284/782/549/charolais-bull-cattle-sky-preview.jpg" alt="" aria-hidden="true" />
         <div className="reference-content">
           <div className="reference-pill"><span /> India’s Premier IPO Intelligence Platform</div>
           <h1>IPO <em>RADAR</em></h1>
