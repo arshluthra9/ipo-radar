@@ -12,6 +12,30 @@ const headers = {
 const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers });
 
+const ALLOWED_SEBI_HOSTS = new Set(["www.sebi.gov.in", "sebi.gov.in"]);
+
+async function fetchSeBiResource(
+  inputUrl: string,
+  init: RequestInit,
+  pdfOnly = false,
+): Promise<Response> {
+  let current = new URL(inputUrl);
+  for (let hop = 0; hop <= 3; hop += 1) {
+    if (current.protocol !== "https:" || !ALLOWED_SEBI_HOSTS.has(current.hostname)) {
+      throw new Error("redirect_host_not_allowed");
+    }
+    if (pdfOnly && !current.pathname.toLowerCase().endsWith(".pdf")) {
+      throw new Error("redirect_pdf_path_not_allowed");
+    }
+    const response = await fetch(current.toString(), { ...init, redirect: "manual" });
+    if (![301, 302, 303, 307, 308].includes(response.status)) return response;
+    const location = response.headers.get("location");
+    if (!location || hop === 3) throw new Error("redirect_limit_exceeded");
+    current = new URL(location, current);
+  }
+  throw new Error("redirect_limit_exceeded");
+}
+
 function findPdfUrl(html: string, pageUrl: string): string | null {
   const candidates: string[] = [];
   const patterns = [
@@ -72,7 +96,7 @@ Deno.serve(async (req: Request) => {
 
     let pdfUrl = doc.pdf_url as string | null;
     if (!pdfUrl) {
-      const pageRes = await fetch(filingUrl.toString(), { headers: { "User-Agent": "Mozilla/5.0 IPO-RADAR official filing reader", Accept: "text/html" }, signal: AbortSignal.timeout(20000) });
+      const pageRes = await fetchSeBiResource(filingUrl.toString(), { headers: { "User-Agent": "Mozilla/5.0 IPO-RADAR official filing reader", Accept: "text/html" }, signal: AbortSignal.timeout(20000) });
       if (!pageRes.ok) return reply({ error: "filing_page_fetch_failed", status: pageRes.status }, 502);
       const html = await pageRes.text();
       pdfUrl = findPdfUrl(html, filingUrl.toString());
@@ -98,7 +122,7 @@ Deno.serve(async (req: Request) => {
     if (!pdfHost.pathname.toLowerCase().endsWith(".pdf")) {
       return reply({ error: "pdf_extension_not_allowed" }, 400);
     }
-    const pdfRes = await fetch(pdfUrl, { headers: { "User-Agent": "Mozilla/5.0 IPO-RADAR official filing reader", Accept: "application/pdf,application/octet-stream" }, signal: AbortSignal.timeout(30000) });
+    const pdfRes = await fetchSeBiResource(pdfUrl, { headers: { "User-Agent": "Mozilla/5.0 IPO-RADAR official filing reader", Accept: "application/pdf,application/octet-stream" }, signal: AbortSignal.timeout(30000) });
     if (!pdfRes.ok) return reply({ error: "pdf_fetch_failed", status: pdfRes.status }, 502);
     const contentType = (pdfRes.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
     const allowedPdfTypes = ["application/pdf", "application/octet-stream", "binary/octet-stream", "application/x-pdf"];
