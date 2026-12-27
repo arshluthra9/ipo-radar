@@ -95,12 +95,43 @@ Deno.serve(async (req: Request) => {
     if (pdfHost.protocol !== "https:" || !["www.sebi.gov.in", "sebi.gov.in"].includes(pdfHost.hostname)) {
       return reply({ error: "pdf_host_not_allowed" }, 400);
     }
-    const pdfRes = await fetch(pdfUrl, { headers: { "User-Agent": "Mozilla/5.0 IPO-RADAR official filing reader", Accept: "application/pdf,*/*" }, signal: AbortSignal.timeout(30000) });
+    if (!pdfHost.pathname.toLowerCase().endsWith(".pdf")) {
+      return reply({ error: "pdf_extension_not_allowed" }, 400);
+    }
+    const pdfRes = await fetch(pdfUrl, { headers: { "User-Agent": "Mozilla/5.0 IPO-RADAR official filing reader", Accept: "application/pdf,application/octet-stream" }, signal: AbortSignal.timeout(30000) });
     if (!pdfRes.ok) return reply({ error: "pdf_fetch_failed", status: pdfRes.status }, 502);
-    const contentType = pdfRes.headers.get("content-type") || "";
-    const bytes = new Uint8Array(await pdfRes.arrayBuffer());
-    if (bytes.length < 100 || bytes.length > 15 * 1024 * 1024) {
-      return reply({ error: "pdf_size_out_of_range", size_bytes: bytes.length, limit_bytes: 15728640 }, 413);
+    const contentType = (pdfRes.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    const allowedPdfTypes = ["application/pdf", "application/octet-stream", "binary/octet-stream", "application/x-pdf"];
+    if (contentType && !allowedPdfTypes.includes(contentType)) {
+      return reply({ error: "response_not_pdf", content_type: contentType }, 415);
+    }
+    const maxPdfBytes = 15 * 1024 * 1024;
+    const declaredLength = Number(pdfRes.headers.get("content-length") || 0);
+    if (Number.isFinite(declaredLength) && declaredLength > maxPdfBytes) {
+      return reply({ error: "pdf_size_out_of_range", size_bytes: declaredLength, limit_bytes: maxPdfBytes }, 413);
+    }
+    const reader = pdfRes.body?.getReader();
+    if (!reader) return reply({ error: "pdf_response_body_missing" }, 502);
+    const chunks: Uint8Array[] = [];
+    let totalBytes = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxPdfBytes) {
+        await reader.cancel();
+        return reply({ error: "pdf_size_out_of_range", size_bytes: totalBytes, limit_bytes: maxPdfBytes }, 413);
+      }
+      chunks.push(value);
+    }
+    if (totalBytes < 100) {
+      return reply({ error: "pdf_size_out_of_range", size_bytes: totalBytes, limit_bytes: maxPdfBytes }, 413);
+    }
+    const bytes = new Uint8Array(totalBytes);
+    let byteOffset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, byteOffset);
+      byteOffset += chunk.byteLength;
     }
     if (bytes[0] !== 0x25 || bytes[1] !== 0x50 || bytes[2] !== 0x44 || bytes[3] !== 0x46) {
       return reply({ error: "response_not_pdf", content_type: contentType, message: "SEBI did not return a PDF file." }, 415);
@@ -135,9 +166,11 @@ Deno.serve(async (req: Request) => {
       return reply({ action: "inspect_complete", document_id: doc.id, issuer_name: doc.issuer_name, pdf_url: pdfUrl, pdf_page_count: totalPages, pdf_size_bytes: bytes.length, pages_sampled: pages.length, text_found: hasText, pages, note: "Only the first 12 pages were sampled. No financial figures were extracted or imported." });
     }
 
-    const start = Math.max(1, Number(body.start_page) || 1);
-    const end = Math.min(totalPages, Number(body.end_page) || start);
-    if (end < start || end - start > 19) return reply({ error: "page_range_invalid", message: "Extract at most 20 consecutive pages per request.", total_pages: totalPages }, 400);
+    const start = body.start_page === undefined ? 1 : Number(body.start_page);
+    const end = body.end_page === undefined ? start : Number(body.end_page);
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 1 || end < start || end > totalPages || end - start > 19) {
+      return reply({ error: "page_range_invalid", message: "Choose a valid range of at most 20 consecutive pages.", total_pages: totalPages }, 400);
+    }
     const pages: Array<{ page: number; text: string }> = [];
     for (let pageNo = start; pageNo <= end; pageNo++) {
       const page = await pdf.getPage(pageNo);
