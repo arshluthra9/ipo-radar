@@ -220,8 +220,8 @@ Deno.serve(async (req: Request) => {
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !anonKey || !serviceRoleKey) return reply({ error: "server_configuration_missing" }, 500);
   if (!cronToken) return reply({ error: "cron_token_required" }, 401);
-  const publicDb = createClient(url, anonKey, { auth: { persistSession: false } });
-  const { data: validToken, error: tokenError } = await publicDb.rpc("validate_ipo_radar_cron_token", { p_token: cronToken });
+  const privilegedDb = createClient(url, serviceRoleKey, { auth: { persistSession: false } });
+  const { data: validToken, error: tokenError } = await privilegedDb.rpc("validate_ipo_radar_cron_token", { p_token: cronToken });
   if (tokenError || validToken !== true) return reply({ error: "unauthorized_cron_request" }, 401);
 
   const db = createClient(url, serviceRoleKey, { auth: { persistSession: false } });

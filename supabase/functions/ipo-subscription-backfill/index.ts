@@ -84,11 +84,11 @@ Deno.serve(async (req: Request) => {
   if (!supabaseUrl || !anonKey) return reply({ error: "server_configuration_missing" }, 500);
   let supabase: any;
   if (cronToken) {
-    const publicDb=createClient(supabaseUrl,anonKey,{auth:{persistSession:false}});
-    const {data:validToken,error:tokenError}=await publicDb.rpc("validate_ipo_radar_cron_token",{p_token:cronToken});
-    if(tokenError||validToken!==true) return reply({error:"unauthorized_cron_request"},401);
     const serviceRoleKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if(!serviceRoleKey) return reply({error:"service_role_configuration_missing"},500);
+    const privilegedDb=createClient(supabaseUrl,serviceRoleKey,{auth:{persistSession:false}});
+    const {data:validToken,error:tokenError}=await privilegedDb.rpc("validate_ipo_radar_cron_token",{p_token:cronToken});
+    if(tokenError||validToken!==true) return reply({error:"unauthorized_cron_request"},401);
     supabase=createClient(supabaseUrl,serviceRoleKey,{auth:{persistSession:false}});
   } else {
     if (!authorization?.startsWith("Bearer ")) return reply({ error: "unauthorized" }, 401);
