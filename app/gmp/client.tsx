@@ -161,7 +161,7 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
     const refreshIfVisible = () => {
       if (!cancelled && document.visibilityState === 'visible') void loadGMP(false);
     };
-    const refreshTimer = window.setInterval(refreshIfVisible, 5 * 60 * 1000);
+    const refreshTimer = window.setInterval(refreshIfVisible, 30 * 60 * 1000);
     document.addEventListener('visibilitychange', refreshIfVisible);
     return () => {
       cancelled = true;

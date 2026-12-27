@@ -47,6 +47,34 @@ function parseGMP(value: string): number | null {
   return sign === "-" ? -amount : amount;
 }
 
+
+function parseSourceTimestamp(value: string): Date | null {
+  const match = value.match(/\b(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{4}),?\s+(\d{1,2}):(\d{2})\s*(am|pm)\s*IST\b/i);
+  if (!match) return null;
+  const months: Record<string, number> = {
+    jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+    jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11,
+  };
+  const day = Number(match[1]);
+  const month = months[match[2].toLowerCase()];
+  const year = Number(match[3]);
+  let hour = Number(match[4]) % 12;
+  if (match[6].toLowerCase() === "pm") hour += 12;
+  const minute = Number(match[5]);
+  const localAsUtc = Date.UTC(year, month, day, hour, minute);
+  const check = new Date(localAsUtc);
+  if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month || check.getUTCDate() !== day) return null;
+  // Source timestamps in this format explicitly use India Standard Time (UTC+05:30).
+  return new Date(localAsUtc - 330 * 60 * 1000);
+}
+
+function sourceTimestampStatus(excerpt: string, checkedAt: string): "unofficial" | "stale" | null {
+  const sourceTime = parseSourceTimestamp(excerpt);
+  if (!sourceTime) return null;
+  const ageMs = new Date(checkedAt).getTime() - sourceTime.getTime();
+  return ageMs < 0 || ageMs > 24 * 60 * 60 * 1000 ? "stale" : "unofficial";
+}
+
 function extractRows(html: string) {
   const output: string[][] = [];
   const tableMatches = html.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/gi);
@@ -192,7 +220,7 @@ Deno.serve(async (req: Request) => {
           return [name, gmp, JSON.stringify(row).slice(0, 300)];
         }).filter((row: string[]) => row[0] && row[1]);
       }
-      const candidates = new Map<string, { ipo_id: string; company_name: string; gmp_value: number; source: string; source_url: string; recorded_at: string; excerpt: string }>();
+      const candidates = new Map<string, { ipo_id: string; company_name: string; gmp_value: number; source: string; source_url: string; recorded_at: string; excerpt: string; data_status: "unofficial" | "stale" | null }>();
       const unmatchedRows: { name: string; gmp_value: number; excerpt: string }[] = [];
       for (const row of tableRows) {
         const name = row[0];
@@ -236,18 +264,24 @@ Deno.serve(async (req: Request) => {
           source_url: source.source_url,
           recorded_at: checkedAt,
           excerpt: row[2].slice(0, 300),
+          data_status: sourceTimestampStatus(row[2], checkedAt),
         });
       }
 
       let inserted = 0;
       let unchanged = 0;
+      let staleTimestampCount = 0;
       for (const candidate of candidates.values()) {
-        const { data: recent } = await supabase.from("ipo_gmp").select("id, gmp_value")
+        const { data: recent } = await supabase.from("ipo_gmp").select("id, gmp_value, data_status")
           .eq("ipo_id", candidate.ipo_id).eq("source", candidate.source)
           .order("recorded_at", { ascending: false }).limit(1).maybeSingle();
+        if (candidate.data_status === "stale") staleTimestampCount++;
         if (recent && Number(recent.gmp_value) === candidate.gmp_value) {
+          const updates: Record<string, string> = { last_seen_at: checkedAt };
+          if (candidate.data_status === "stale" && recent.data_status !== "disputed") updates.data_status = "stale";
+          else if (candidate.data_status === "unofficial" && recent.data_status === "stale") updates.data_status = "unofficial";
           const { error: touchError } = await supabase.from("ipo_gmp")
-            .update({ last_seen_at: checkedAt })
+            .update(updates)
             .eq("id", recent.id);
           if (touchError) throw new Error(`Could not update last-seen timestamp: ${touchError.message}`);
           unchanged++;
@@ -256,14 +290,14 @@ Deno.serve(async (req: Request) => {
         const { error: insertError } = await supabase.from("ipo_gmp").insert({
           ipo_id: candidate.ipo_id, gmp_value: candidate.gmp_value, source: source.source_name,
           source_url: source.source_url, recorded_at: checkedAt, last_seen_at: checkedAt,
-          data_status: "unofficial", verified_at: null,
+          data_status: candidate.data_status || "unofficial", verified_at: null,
         });
         if (insertError) throw new Error(`Could not save GMP observation: ${insertError.message}`);
         inserted++;
       }
       const { error: sourceStatusError } = await supabase.from("ipo_gmp_sources").update({
         last_checked_at: checkedAt,
-        last_check_status: `Fetched; ${tableRows.length} rows; ${candidates.size} matches; ${inserted} new; ${unchanged} unchanged`,
+        last_check_status: `Fetched; ${tableRows.length} rows; ${candidates.size} matches; ${inserted} new; ${unchanged} unchanged; ${staleTimestampCount} stale by source timestamp`,
         updated_at: checkedAt,
       }).eq("id", source.id);
       if (sourceStatusError) throw new Error(`Could not update source health: ${sourceStatusError.message}`);
@@ -291,7 +325,8 @@ Deno.serve(async (req: Request) => {
         unmatched_sample: unmatchedRows,
         inserted,
         unchanged,
-        note: "Scheduled scan. Only rows from recognized company/GMP table headers are considered; unchanged source observations update last-seen time without adding duplicate history rows; changed values are stored immediately.",
+        stale_timestamp_count: staleTimestampCount,
+        note: "Scheduled scan. Explicit IST quote timestamps are parsed when a source provides them; timestamps older than 24 hours are marked stale. Rows without an explicit quote timestamp retain their unofficial status. Unchanged observations update scanner last-seen time without adding duplicate history rows.",
       };
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown fetch error";
@@ -315,6 +350,7 @@ Deno.serve(async (req: Request) => {
         checked_at: checkedAt,
         rows_detected: 0,
         candidates: [],
+        stale_timestamp_count: 0,
         error: message,
       };
     }
@@ -327,6 +363,7 @@ Deno.serve(async (req: Request) => {
     failed_sources: results.filter((item) => item.status === "failed").length,
     candidates: results.reduce((total, item) => total + item.candidates.length, 0),
     inserted: results.reduce((total, item) => total + item.inserted, 0),
+    stale_timestamp_count: results.reduce((total, item) => total + item.stale_timestamp_count, 0),
     checked_at: checkedAt,
   }));
 

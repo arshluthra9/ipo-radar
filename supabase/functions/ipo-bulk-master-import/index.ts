@@ -17,7 +17,7 @@ function obj(v: unknown): Row {
 function dateOnly(v: unknown): string | null {
   if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
   const d = new Date(v + "T00:00:00Z");
-  return Number.isNaN(d.getTime()) ? null : v;
+  return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== v ? null : v;
 }
 function numberOrNull(v: unknown): number | null {
   if (typeof v === "number" && Number.isFinite(v)) return v;
@@ -31,7 +31,7 @@ function normalizeStatus(v: unknown): string {
   const s = String(v ?? "").trim().toLowerCase().replace(/[ -]+/g, "_");
   if (["listed", "post_listing", "postlist", "trading"].includes(s)) return "listed";
   if (["upcoming", "open", "closed"].includes(s)) return s;
-  if (["drhp_filed", "rhp_filed", "announced", "ipo_announced", "issue_announced", "pre_issue", "filed"].includes(s)) return "upcoming";
+  if (["drhp_filed", "rhp_filed", "announced", "ipo_announced", "issue_announced", "pre_issue", "filed"].includes(s)) return "unknown";
   return "unknown";
 }
 function normalizeRows(payload: unknown): Row[] {
@@ -56,16 +56,41 @@ function normalizeRows(payload: unknown): Row[] {
       .filter(([, value]) => value !== null && value !== undefined && String(value).trim())
       .map(([key, value]) => key.toUpperCase() + ": " + String(value)).join(" / ");
     const stage = r.stage ?? null;
-    const openDate = dateOnly(r.open ?? r.open_date);
-    const closeDate = dateOnly(r.close ?? r.close_date);
-    const listingDate = dateOnly(r.listing ?? r.listing_date);
+    let openDate = dateOnly(r.open ?? r.open_date);
+    let closeDate = dateOnly(r.close ?? r.close_date);
+    let listingDate = dateOnly(r.listing ?? r.listing_date);
     const statusValue = normalizeStatus(stage ?? r.status);
     const flags: string[] = [];
     if (!(typeof r.symbol === "string" && r.symbol.trim())) flags.push("missing_symbol");
-    if (statusValue === "unknown") flags.push("unknown_status");
-    if (listingDate && closeDate && listingDate < closeDate) flags.push("listing_date_before_close_date");
+    const normalizedStage = String(stage ?? "").trim().toLowerCase().replace(/[ -]+/g, "_");
+    const isPreIssuePipeline = ["drhp_filed", "rhp_filed", "announced", "ipo_announced", "issue_announced", "pre_issue", "filed"].includes(normalizedStage);
+    if (isPreIssuePipeline) flags.push("pre_issue_pipeline");
+    else if (statusValue === "unknown") flags.push("unknown_status");
+
+    // A listed IPO cannot have a new issue opening after its own historical listing.
+    // Keep the listing date and discard contradictory issue dates from the secondary feed.
+    if (statusValue === "listed" && listingDate && openDate && listingDate < openDate) {
+      openDate = null;
+      closeDate = null;
+      flags.push("issue_dates_after_listing_date");
+    } else if (listingDate && openDate && listingDate < openDate) {
+      listingDate = null;
+      flags.push("listing_date_before_open_date");
+    }
+    if (openDate && closeDate && closeDate < openDate) {
+      closeDate = null;
+      flags.push("close_date_before_open_date");
+    }
+    if (listingDate && closeDate && listingDate < closeDate) {
+      listingDate = null;
+      flags.push("listing_date_before_close_date");
+    }
     const band = typeof r.band === "string" && r.band.trim() ? r.band.trim() : null;
     if (band && !/^(?:(?:₹|rs\.?)\s*)?[0-9,.]+(?:\s*\/-)?(?:\s*(?:-|–|—|to)\s*(?:(?:₹|rs\.?)\s*)?[0-9,.]+(?:\s*\/-)?)?$/i.test(band)) flags.push("nonstandard_price_band_format");
+    const issueSize = numberOrNull(r.size);
+    const hasScheduledIssueWindow = ["upcoming", "open", "closed"].includes(statusValue) && Boolean(openDate || closeDate);
+    if (hasScheduledIssueWindow && !band) flags.push("missing_price_band");
+    if (hasScheduledIssueWindow && issueSize === null) flags.push("missing_issue_size");
     out.push({
       company_name: name,
       slug,
@@ -77,7 +102,7 @@ function normalizeRows(payload: unknown): Row[] {
       source_stage: typeof stage === "string" ? stage : null,
       data_quality_flags: flags,
       price_band: band,
-      issue_size: numberOrNull(r.size),
+      issue_size: issueSize,
       issue_price: numberOrNull(r.price),
       listing_gain_percent: numberOrNull(r.gain),
       current_price: numberOrNull(r.cmp),
@@ -145,7 +170,7 @@ Deno.serve(async (req: Request) => {
     if (action === "import_all") {
       let inserted = 0;
       let skipped = 0;
-      const batchSize = 100;
+      const batchSize = 250;
       let updated = 0;
       let protectedExisting = 0;
       for (let start = 0; start < eligible.length; start += batchSize) {
