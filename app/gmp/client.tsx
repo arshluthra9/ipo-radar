@@ -44,11 +44,11 @@ function freshness(value: string | null) {
   if (!Number.isFinite(time)) return { label: 'Invalid timestamp', stale: true };
   const ageHours = (Date.now() - time) / 3_600_000;
   if (ageHours < 0) return { label: 'Timestamp is in the future', stale: true };
-  if (ageHours <= 6) return { label: 'Seen by scanner within 6 hours', stale: false };
-  if (ageHours <= 12) return { label: 'Seen by scanner within 12 hours', stale: false };
-  if (ageHours <= 24) return { label: 'Not seen by scanner for over 12 hours', stale: true };
-  if (ageHours <= 72) return { label: 'Not seen by scanner for over 24 hours', stale: true };
-  return { label: 'Not seen by scanner for over 3 days', stale: true };
+  if (ageHours <= 6) return { label: 'Quote recorded within 6 hours', stale: false };
+  if (ageHours <= 12) return { label: 'Quote recorded within 12 hours', stale: false };
+  if (ageHours <= 24) return { label: 'Quote is over 12 hours old', stale: true };
+  if (ageHours <= 72) return { label: 'Quote is over 24 hours old', stale: true };
+  return { label: 'Quote is over 3 days old', stale: true };
 }
 
 function statusLabel(status: string | null) {
@@ -181,7 +181,7 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
 
     return Array.from(groups.values()).map((group) => {
       const sorted = [...group].sort((a, b) =>
-        new Date(b.last_seen_at || b.recorded_at || 0).getTime() - new Date(a.last_seen_at || a.recorded_at || 0).getTime()
+        new Date(b.recorded_at || 0).getTime() - new Date(a.recorded_at || 0).getTime()
       );
       const latestBySource = new Map<string, GMPRecord>();
       sorted.forEach((record) => {
@@ -193,7 +193,7 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
         const value = Number(record.gmp_value);
         return Number.isFinite(value) && Math.abs(value) <= 10000;
       });
-      const freshSourceQuotes = sourceQuotes.filter((record) => !freshness(record.last_seen_at || record.recorded_at).stale && record.data_status !== 'stale' && record.data_status !== 'disputed');
+      const freshSourceQuotes = sourceQuotes.filter((record) => !freshness(record.recorded_at).stale && record.data_status !== 'stale' && record.data_status !== 'disputed');
       const numericValues = freshSourceQuotes
         .map((record) => record.gmp_value)
         .filter((value): value is number => value !== null && Number.isFinite(Number(value)))
@@ -232,7 +232,7 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
         sourceDisagreement: numericValues.length >= 2 && numericValues[numericValues.length - 1] - numericValues[0] >= Math.max(10, Math.abs(sourceMedian || 0) * 0.2),
       };
     }).sort((a, b) =>
-      new Date(b.last_seen_at || b.recorded_at || 0).getTime() - new Date(a.last_seen_at || a.recorded_at || 0).getTime()
+      new Date(b.recorded_at || 0).getTime() - new Date(a.recorded_at || 0).getTime()
     );
   }, [records]);
 
@@ -256,13 +256,13 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
           <div>
             <h1 className="text-5xl font-semibold tracking-[-2px] sm:text-6xl">GMP Tracker<span className="text-[#28734d]">.</span></h1>
             <p className="mt-4 max-w-2xl text-base leading-7 text-[#686b62]">
-              See the latest unofficial GMP quotes collected from multiple sources. The tracker checks sources automatically every four hours and refreshes this page every five minutes while it is open. When fresh quotes disagree, we show the range so you can judge the spread.
+              See the latest unofficial GMP quotes collected from multiple sources. The tracker checks sources automatically every four hours and refreshes this page every 30 minutes while it is open. When fresh quotes disagree, we show the range so you can judge the spread.
             </p>
           </div>
           <div className="rounded-2xl border border-[#deded4] bg-white/70 px-5 py-4">
             <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">Automatic updates</p>
             <p className="mt-2 text-lg font-semibold">Every 4 hours</p>
-            <p className="mt-1 text-xs text-[#77796f]">Page refreshes every 5 minutes while open</p>
+            <p className="mt-1 text-xs text-[#77796f]">Page refreshes every 30 minutes while open</p>
           </div>
         </div>
 
@@ -334,7 +334,7 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
               const displayHigh = isHistoricalView ? record.historicalHigh : record.sourceHigh;
               const displayDisagreement = isHistoricalView ? record.historicalDisagreement : record.sourceDisagreement;
               const displayMedian = isHistoricalView ? record.historicalMedian : record.sourceMedian;
-              const age = freshness(record.last_seen_at || record.recorded_at);
+              const age = freshness(record.recorded_at);
               return (
                 <article key={record.id} className="grid gap-3 border-t border-[#d8d8cc] py-5 md:grid-cols-[1.5fr_0.8fr_1fr_1fr] md:items-center md:gap-4">
                   <div>
@@ -360,14 +360,14 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
                         <p key={quote.id} className="text-xs">
                           {quote.source_url ? <a href={quote.source_url} target="_blank" rel="noopener noreferrer" className="text-[#28734d] underline underline-offset-2">{quote.source || 'Open source'}</a> : quote.source || 'Source not recorded'}
                           <span className="ml-2 font-semibold tabular-nums">{quote.gmp_value == null ? '—' : `₹${Number(quote.gmp_value).toLocaleString('en-IN')}`}</span>
-                          <span className="ml-2 text-[10px] text-[#77796f]">Seen by scanner {formatDate(quote.last_seen_at || quote.recorded_at)}</span>
+                          <span className="ml-2 text-[10px] text-[#77796f]">Quote recorded {formatDate(quote.recorded_at)} · scanned {formatDate(quote.last_seen_at || null)}</span>
                         </p>
                       ))}
                       {displayQuotes.length > 4 && <p className="text-[10px] text-[#77796f]">+{displayQuotes.length - 4} more sources in history</p>}
                     </div>
                   </div>
                   <div>
-                    <p className="text-xs text-[#686b62]">{formatDate(record.last_seen_at || record.recorded_at)}</p>
+                    <p className="text-xs text-[#686b62]">Quote recorded {formatDate(record.recorded_at)}</p><p className="mt-1 text-[10px] text-[#77796f]">Last scanned {formatDate(record.last_seen_at || null)}</p>
                     <p className={`mt-1 text-[10px] font-semibold ${age.stale ? 'text-[#a16b36]' : 'text-[#28734d]'}`}>{age.label}</p>
                   </div>
                 </article>
@@ -411,7 +411,7 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
                         <td className="px-5 py-3 tabular-nums">{record.gmp_value == null ? '—' : `₹${Number(record.gmp_value).toLocaleString('en-IN')}`}</td>
                         <td className="px-5 py-3">{record.source_url ? <a href={record.source_url} target="_blank" rel="noopener noreferrer" className="text-[#28734d] underline">{record.source || 'Source'}</a> : record.source || '—'}</td>
                         <td className="px-5 py-3">{statusLabel(record.data_status)}</td>
-                        <td className="px-5 py-3 text-xs text-[#686b62]">{formatDate(record.last_seen_at || record.recorded_at)}</td>
+                        <td className="px-5 py-3 text-xs text-[#686b62]">{formatDate(record.recorded_at)}</td>
                       </tr>
                     ))}
                   </tbody>
