@@ -51,7 +51,11 @@ async function getIPO(slug: string): Promise<IPOSeoRecord | null> {
 
 function cleanDescription(value: string | null, fallback: string): string {
   const cleaned = (value || '').replace(/\s+/g, ' ').trim();
-  return (cleaned || fallback).slice(0, 155);
+  const source = cleaned || fallback;
+  if (source.length <= 155) return source;
+  const shortened = source.slice(0, 152);
+  const boundary = shortened.lastIndexOf(' ');
+  return `${shortened.slice(0, boundary > 100 ? boundary : 152).trimEnd()}…`;
 }
 
 export async function generateMetadata({
@@ -70,16 +74,9 @@ export async function generateMetadata({
   }
 
   const title = `${ipo.company_name} IPO: Dates, Price Band & Details`;
-  const details = [
-    ipo.price_band ? `Price band: ${ipo.price_band}.` : '',
-    ipo.status ? `Status: ${ipo.status}.` : '',
-    ipo.open_date ? `Opens: ${ipo.open_date}.` : '',
-    ipo.close_date ? `Closes: ${ipo.close_date}.` : '',
-    ipo.listing_date ? `Listing date: ${ipo.listing_date}.` : '',
-  ].filter(Boolean).join(' ');
   const description = cleanDescription(
     ipo.description,
-    `Follow ${ipo.company_name} IPO on IPO RADAR. ${details} Review issue information, important dates and available source data.`,
+    `Track ${ipo.company_name} IPO on IPO RADAR. ${ipo.price_band ? `Price band ${ipo.price_band}. ` : ''}Review issue dates, status and available source details.`,
   );
   const canonicalSlug = ipo.slug || params.slug;
   const canonicalUrl = `${siteUrl}/ipo/${encodeURIComponent(canonicalSlug)}`;
