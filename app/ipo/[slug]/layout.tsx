@@ -80,6 +80,17 @@ export async function generateMetadata({
   );
   const canonicalSlug = ipo.slug || params.slug;
   const canonicalUrl = `${siteUrl}/ipo/${encodeURIComponent(canonicalSlug)}`;
+  const recentCutoff = new Date();
+  recentCutoff.setUTCDate(recentCutoff.getUTCDate() - 365);
+  const recentUpdateCutoff = new Date();
+  recentUpdateCutoff.setUTCDate(recentUpdateCutoff.getUTCDate() - 90);
+  const isRecentIssue = !!ipo.open_date && ipo.open_date >= recentCutoff.toISOString().slice(0, 10);
+  const isUpcomingStage = ['upcoming', 'open', 'ongoing'].includes(ipo.status || '');
+  const isRecentFiling = ipo.status === 'unknown'
+    && !!ipo.updated_at
+    && new Date(ipo.updated_at) >= recentUpdateCutoff
+    && ['drhp_filed', 'announced', 'sebi_observations', 'rhp_filed'].includes(String((ipo as IPOSeoRecord & { source_stage?: string | null }).source_stage || ''));
+  const shouldIndex = isRecentIssue || isUpcomingStage || isRecentFiling;
 
   return {
     title,
@@ -94,7 +105,7 @@ export async function generateMetadata({
       locale: 'en_IN',
     },
     twitter: { card: 'summary', title, description },
-    robots: { index: true, follow: true },
+    robots: { index: shouldIndex, follow: true },
   };
 }
 
