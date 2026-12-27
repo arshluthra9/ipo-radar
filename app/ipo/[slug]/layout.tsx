@@ -10,6 +10,7 @@ type IPOSeoRecord = {
   description: string | null;
   price_band: string | null;
   status: string | null;
+  source_stage: string | null;
   open_date: string | null;
   close_date: string | null;
   listing_date: string | null;
@@ -28,7 +29,7 @@ async function getIPO(slug: string): Promise<IPOSeoRecord | null> {
 
   const { data, error } = await supabase
     .from('ipos')
-    .select('id, company_name, slug, description, price_band, status, open_date, close_date, listing_date, updated_at, duplicate_of')
+    .select('id, company_name, slug, description, price_band, status, source_stage, open_date, close_date, listing_date, updated_at, duplicate_of')
     .eq('slug', slug)
     .eq('market', 'India')
     .maybeSingle();
@@ -89,7 +90,7 @@ export async function generateMetadata({
   const isRecentFiling = ipo.status === 'unknown'
     && !!ipo.updated_at
     && new Date(ipo.updated_at) >= recentUpdateCutoff
-    && ['drhp_filed', 'announced', 'sebi_observations', 'rhp_filed'].includes(String((ipo as IPOSeoRecord & { source_stage?: string | null }).source_stage || ''));
+    && ['drhp_filed', 'announced', 'sebi_observations', 'rhp_filed'].includes(String(ipo.source_stage || ''));
   const shouldIndex = isRecentIssue || isUpcomingStage || isRecentFiling;
 
   return {
