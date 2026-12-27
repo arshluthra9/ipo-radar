@@ -17,14 +17,12 @@ export const metadata: Metadata = {
   description:
     'Explore Indian IPOs, track primary-market activity, research companies and understand investment risks with clearly labelled source data.',
   applicationName: 'IPO RADAR',
-  alternates: { languages: { 'en-IN': '/' } },
   openGraph: {
     type: 'website',
     siteName: 'IPO RADAR',
     title: 'IPO RADAR | Indian IPO Research & Market Intelligence',
     description: 'Track Indian IPOs, compare unofficial GMP observations, follow subscription activity and research public issue details.',
     locale: 'en_IN',
-    url: siteUrl,
   },
   twitter: {
     card: 'summary_large_image',
