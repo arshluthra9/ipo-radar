@@ -53,10 +53,10 @@ export default function AnalyzerPage() {
 
     const { data, error } = await supabase
       .from('ipo_gmp')
-      .select('gmp_value, source, last_seen_at, recorded_at, data_status')
+      .select('gmp_value, source, source_recorded_at, recorded_at, last_seen_at, data_status')
       .eq('ipo_id', ipo.id)
       .not('gmp_value', 'is', null)
-      .order('last_seen_at', { ascending: false })
+      .order('recorded_at', { ascending: false })
       .limit(40);
 
     if (!error && data?.length) {
@@ -64,7 +64,7 @@ export default function AnalyzerPage() {
       const latestBySource = new Map<string, (typeof data)[number]>();
       for (const quote of data) {
         const sourceKey = (quote.source || '').trim().toLowerCase();
-        const seenAt = new Date(quote.last_seen_at || quote.recorded_at || '').getTime();
+        const seenAt = new Date(quote.source_recorded_at || quote.recorded_at || '').getTime();
         if (!sourceKey || !Number.isFinite(seenAt) || seenAt < cutoff || quote.data_status === 'stale' || quote.data_status === 'disputed') continue;
         if (!latestBySource.has(sourceKey)) latestBySource.set(sourceKey, quote);
       }
@@ -76,7 +76,7 @@ export default function AnalyzerPage() {
         const middle = Math.floor(values.length / 2);
         const median = values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2;
         setGmp(String(median));
-        message += ` Recent GMP filled from the median of ${values.length} source quote(s) seen in the last 24 hours. It is unofficial; you can edit it.`;
+        message += ` Recent GMP filled from the median of ${values.length} source quote(s) with a source timestamp or first capture within the last 24 hours. It is unofficial; you can edit it.`;
       } else {
         message += ' No fresh GMP quotes are available; enter a value manually if you have a source.';
       }
