@@ -86,4 +86,9 @@ alter table public.ipo_data_ingestion_runs add constraint ipo_data_ingestion_run
 alter table public.ipo_subscription_refresh_state drop constraint if exists ipo_subscription_refresh_state_counts_nonnegative;
 alter table public.ipo_subscription_refresh_state add constraint ipo_subscription_refresh_state_counts_nonnegative check (next_offset >= 0 and expected_total >= 0 and retry_count >= 0);
 
+-- Profile self-service may change the display name only; email and timestamps
+-- remain controlled by the authentication trigger/server.
+revoke update on table public.profiles from authenticated;
+grant update (full_name) on table public.profiles to authenticated;
+
 commit;
