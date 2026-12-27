@@ -50,7 +50,7 @@ async function getIPO(slug: string): Promise<IPOSeoRecord | null> {
 }
 
 function cleanDescription(value: string | null, fallback: string): string {
-  const cleaned = (value || '').replace(/\\s+/g, ' ').trim();
+  const cleaned = (value || '').replace(/\s+/g, ' ').trim();
   return (cleaned || fallback).slice(0, 155);
 }
 
