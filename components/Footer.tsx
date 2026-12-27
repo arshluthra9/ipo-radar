@@ -3,6 +3,8 @@ import Link from 'next/link';
 
 const footerLinks = [
   { name: 'IPO Calendar', href: '/calendar' },
+  { name: 'Contact', href: '/contact' },
+  { name: 'Terms of Use', href: '/terms' },
   { name: 'GMP Tracker', href: '/gmp' },
   { name: 'Compare IPOs', href: '/compare' },
   { name: 'Data & Sources', href: '/data-sources' },

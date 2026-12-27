@@ -122,6 +122,12 @@ export default function DisclaimerPage() {
         </div>
 
         <div className="mt-14 flex flex-wrap gap-6 border-t border-[#deded4] pt-8">
+          <Link href="/contact" className="text-sm font-bold text-[#28734d] hover:underline">
+            Contact IPO RADAR
+          </Link>
+          <Link href="/terms" className="text-sm font-bold text-[#28734d] hover:underline">
+            Terms of Use
+          </Link>
           <Link
             href="/"
             className="text-sm font-bold text-[#28734d] hover:underline"

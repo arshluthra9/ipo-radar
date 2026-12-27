@@ -119,6 +119,7 @@ export default function Navbar() {
         </nav>
         <div className="radar-nav-actions flex shrink-0 items-center gap-3">
           {isAdmin && <Link href="/admin" className={linkClass('/admin')}>Admin</Link>}
+          {isAdmin && <Link href="/admin/support" className={linkClass('/admin/support')}>Support Inbox</Link>}
           {isLoggedIn && dropdown('My Space', workspaceLinks, 'right')}
           {isLoggedIn ? <button type="button" onClick={handleSignOut} disabled={loggingOut} className="radar-auth-button disabled:opacity-60">{loggingOut ? 'Signing out…' : 'Sign out'}</button> : <Link href="/login" className="radar-login-button">Login</Link>}
         </div>

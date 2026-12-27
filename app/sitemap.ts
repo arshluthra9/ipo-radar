@@ -68,6 +68,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/analyzer',
     '/calendar',
     '/compare',
+    '/contact',
     '/data-sources',
     '/disclaimer',
     '/explorer',
@@ -77,6 +78,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/news',
     '/privacy',
     '/subscription',
+    '/terms',
   ];
 
   return [
