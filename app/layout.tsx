@@ -17,6 +17,7 @@ export const metadata: Metadata = {
   description:
     'Explore Indian IPOs, track primary-market activity, research companies and understand investment risks with clearly labelled source data.',
   applicationName: 'IPO RADAR',
+  alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
     siteName: 'IPO RADAR',
