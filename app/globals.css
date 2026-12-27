@@ -1768,3 +1768,125 @@ main.radar-legal a:focus-visible {
   .radar-login .auth-shell, .radar-signup .auth-shell { border-radius: 12px; }
   .radar-login .auth-brand-panel, .radar-signup .auth-brand-panel { min-height: 300px; }
 }
+
+
+/* Learn centre — editorial education hub, aligned with IPO RADAR's emerald identity */
+main.radar-learn {
+  background:
+    radial-gradient(ellipse at 92% 2%, rgba(188,220,193,.34), transparent 31rem),
+    linear-gradient(180deg,#f5f7f1 0%,#f7f6f1 44%,#f7f6f1 100%) !important;
+}
+main.radar-learn .learn-hero {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  padding:34px 36px 38px;
+  border:1px solid #dce8df;
+  border-radius:24px;
+  background:linear-gradient(115deg,rgba(255,255,255,.96),rgba(237,246,237,.88));
+  box-shadow:0 12px 34px rgba(30,75,44,.045);
+}
+main.radar-learn .learn-hero::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:290px;height:290px;
+  right:-72px;top:-118px;
+  border:1px solid rgba(40,115,77,.13);
+  border-radius:50%;
+  box-shadow:0 0 0 26px rgba(40,115,77,.035),0 0 0 54px rgba(40,115,77,.025);
+}
+main.radar-learn .learn-hero h1 {
+  max-width:760px;
+  color:#1c3427;
+  letter-spacing:-.055em;
+  line-height:1.02;
+}
+main.radar-learn .learn-hero p:last-child {
+  font-size:16px;
+  line-height:1.75;
+}
+main.radar-learn .learn-stats > div {
+  position:relative;
+  overflow:hidden;
+  border-color:#dce8df;
+  border-radius:18px;
+  background:linear-gradient(145deg,#fff 0%,#f9fcf8 100%);
+  box-shadow:0 8px 24px rgba(30,75,44,.045);
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+main.radar-learn .learn-stats > div:hover {
+  transform:translateY(-3px);
+  box-shadow:0 14px 30px rgba(30,75,44,.08);
+}
+main.radar-learn .learn-stats > div > p:nth-child(2) {
+  color:#1c3427;
+  letter-spacing:-.045em;
+}
+main.radar-learn .learn-library-heading h2 {
+  color:#1c3427;
+  letter-spacing:-.035em;
+}
+main.radar-learn .learn-filters button {
+  min-height:42px;
+  border-radius:999px;
+  padding-inline:18px;
+}
+main.radar-learn .learn-filters button[aria-pressed="true"] {
+  border-color:#236b49!important;
+  background:#236b49!important;
+  box-shadow:0 6px 16px rgba(35,107,73,.17);
+}
+main.radar-learn .learn-filters button:not([aria-pressed="true"]):hover {
+  background:#edf5ef;
+  color:#205d3e;
+}
+main.radar-learn .learn-card {
+  position:relative;
+  min-height:176px;
+  border-color:#dce8df;
+  border-radius:18px;
+  background:linear-gradient(145deg,#fff 0%,#fcfdfb 100%);
+  box-shadow:0 6px 22px rgba(30,75,44,.04);
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+main.radar-learn .learn-card:hover {
+  transform:translateY(-3px);
+  border-color:#a9cfb2!important;
+  box-shadow:0 14px 30px rgba(30,75,44,.085);
+}
+main.radar-learn .learn-card h3 {
+  color:#1c3427;
+  letter-spacing:-.025em;
+}
+main.radar-learn .learn-card > div:last-child {
+  border-color:#e7eee6;
+}
+main.radar-learn .learn-reader {
+  border-color:#dce8df;
+  border-radius:22px;
+  box-shadow:0 16px 42px rgba(30,75,44,.065);
+}
+main.radar-learn .learn-reader h2 {
+  color:#1c3427;
+  letter-spacing:-.04em;
+}
+main.radar-learn .learn-reader > div:last-child button:not(:disabled) {
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+}
+main.radar-learn .learn-reader > div:last-child button:not(:disabled):hover {
+  transform:translateY(-2px);
+  box-shadow:0 8px 18px rgba(30,75,44,.1);
+}
+@media(max-width:767px) {
+  main.radar-learn { padding:28px 16px!important; }
+  main.radar-learn .learn-hero { padding:26px 22px 30px; border-radius:18px; }
+  main.radar-learn .learn-hero h1 { font-size:2.35rem; }
+  main.radar-learn .learn-stats { gap:12px; }
+  main.radar-learn .learn-card { min-height:150px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  main.radar-learn .learn-stats > div,
+  main.radar-learn .learn-card,
+  main.radar-learn .learn-reader button { transition:none!important; }
+}

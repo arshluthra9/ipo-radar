@@ -110,9 +110,9 @@ export default function LearnPage() {
       : filtered.findIndex((lesson) => lesson.index === selected);
 
   return (
-    <main className="min-h-screen radar-interior radar-content bg-[#f7f6f1] px-6 py-12 text-[#20251f]">
+    <main className="min-h-screen radar-interior radar-content radar-learn bg-[#f7f6f1] px-6 py-12 text-[#20251f]">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-10 border-b border-[#deded4] pb-8">
+        <div className="learn-hero mb-10 border-b border-[#deded4] pb-8">
           <p className="mb-3 text-xs font-bold uppercase tracking-[3px] text-[#28734d]">
             Investor education
           </p>
@@ -127,7 +127,7 @@ export default function LearnPage() {
           </p>
         </div>
 
-        <section className="mb-10 grid gap-5 md:grid-cols-3">
+        <section className="learn-stats mb-10 grid gap-5 md:grid-cols-3">
           <div className="rounded-2xl border border-[#dce8df] bg-white p-6 shadow-[0_6px_20px_rgba(30,75,44,0.04)]">
             <p className="text-xs font-bold uppercase tracking-wider text-[#28734d]">
               Learning paths
@@ -165,7 +165,7 @@ export default function LearnPage() {
         </div>
 
         <div
-          className="mb-7 flex flex-wrap gap-2"
+          className="learn-filters mb-7 flex flex-wrap gap-2"
           aria-label="Lesson categories"
         >
           {categories.map((item) => (
@@ -189,7 +189,7 @@ export default function LearnPage() {
         </div>
 
         {activeLesson && selected !== null ? (
-          <section className="rounded-2xl border border-[#dce8df] bg-white p-7 shadow-[0_8px_28px_rgba(30,75,44,0.05)] md:p-10">
+          <section className="learn-reader rounded-2xl border border-[#dce8df] bg-white p-7 shadow-[0_8px_28px_rgba(30,75,44,0.05)] md:p-10">
             <button
               type="button"
               onClick={closeLesson}
@@ -252,13 +252,13 @@ export default function LearnPage() {
             </div>
           </section>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="learn-grid grid gap-4 md:grid-cols-2">
             {filtered.map((lesson) => (
               <button
                 key={lesson.index}
                 type="button"
                 onClick={() => openLesson(lesson.index)}
-                className="rounded-2xl border border-[#dce8df] bg-white p-6 shadow-[0_6px_20px_rgba(30,75,44,0.04)] text-left transition hover:border-[#16a34a]"
+                className="learn-card rounded-2xl border border-[#dce8df] bg-white p-6 shadow-[0_6px_20px_rgba(30,75,44,0.04)] text-left transition hover:border-[#16a34a]"
               >
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-xs font-bold uppercase tracking-wider text-[#28734d]">
