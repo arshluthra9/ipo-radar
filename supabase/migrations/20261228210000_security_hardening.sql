@@ -54,4 +54,36 @@ alter function public.admin_cron_health() set search_path = '';
 revoke all on function public.admin_cron_health() from public, anon;
 grant execute on function public.admin_cron_health() to authenticated;
 
+
+-- Bound application-supplied and imported numeric values. GMP may legitimately
+-- be negative; profit and net worth may also be negative.
+alter table public.ipos drop constraint if exists ipos_issue_size_finite_range;
+alter table public.ipos add constraint ipos_issue_size_finite_range check (issue_size is null or (issue_size between 0 and 1000000000 and issue_size not in ('NaN'::numeric,'Infinity'::numeric,'-Infinity'::numeric)));
+alter table public.ipos drop constraint if exists ipos_issue_price_finite_range;
+alter table public.ipos add constraint ipos_issue_price_finite_range check (issue_price is null or (issue_price > 0 and issue_price <= 10000000 and issue_price not in ('NaN'::numeric,'Infinity'::numeric,'-Infinity'::numeric)));
+alter table public.ipos drop constraint if exists ipos_lot_size_range;
+alter table public.ipos add constraint ipos_lot_size_range check (lot_size is null or lot_size between 1 and 10000000);
+alter table public.ipos drop constraint if exists ipos_current_price_finite_range;
+alter table public.ipos add constraint ipos_current_price_finite_range check (current_price is null or (current_price between 0 and 10000000 and current_price not in ('NaN'::numeric,'Infinity'::numeric,'-Infinity'::numeric)));
+alter table public.ipos drop constraint if exists ipos_listing_gain_finite_range;
+alter table public.ipos add constraint ipos_listing_gain_finite_range check (listing_gain_percent is null or (listing_gain_percent between -100 and 10000 and listing_gain_percent not in ('NaN'::numeric,'Infinity'::numeric,'-Infinity'::numeric)));
+alter table public.ipos drop constraint if exists ipos_current_gain_finite_range;
+alter table public.ipos add constraint ipos_current_gain_finite_range check (current_gain_percent is null or (current_gain_percent between -100 and 1000000 and current_gain_percent not in ('NaN'::numeric,'Infinity'::numeric,'-Infinity'::numeric)));
+alter table public.ipo_gmp drop constraint if exists ipo_gmp_value_finite_range;
+alter table public.ipo_gmp add constraint ipo_gmp_value_finite_range check (gmp_value is null or (gmp_value between -10000000 and 10000000 and gmp_value not in ('NaN'::numeric,'Infinity'::numeric,'-Infinity'::numeric)));
+alter table public.ipo_subscriptions drop constraint if exists ipo_subscriptions_times_finite_range;
+alter table public.ipo_subscriptions add constraint ipo_subscriptions_times_finite_range check (subscription_times is null or (subscription_times between 0 and 1000000000 and subscription_times not in ('NaN'::numeric,'Infinity'::numeric,'-Infinity'::numeric)));
+alter table public.ipo_subscriptions drop constraint if exists ipo_subscriptions_bid_counts_nonnegative;
+alter table public.ipo_subscriptions add constraint ipo_subscriptions_bid_counts_nonnegative check ((bid_count is null or bid_count >= 0) and (offered_count is null or offered_count >= 0) and (application_count is null or application_count >= 0));
+alter table public.ipo_financials drop constraint if exists ipo_financials_finite_bounded;
+alter table public.ipo_financials add constraint ipo_financials_finite_bounded check ((revenue is null or (revenue between 0 and 1000000000000000 and revenue not in ('NaN'::numeric,'Infinity'::numeric,'-Infinity'::numeric))) and (profit is null or (profit between -1000000000000000 and 1000000000000000 and profit not in ('NaN'::numeric,'Infinity'::numeric,'-Infinity'::numeric))) and (assets is null or (assets between 0 and 1000000000000000 and assets not in ('NaN'::numeric,'Infinity'::numeric,'-Infinity'::numeric))) and (liabilities is null or (liabilities between 0 and 1000000000000000 and liabilities not in ('NaN'::numeric,'Infinity'::numeric,'-Infinity'::numeric))) and (net_worth is null or (net_worth between -1000000000000000 and 1000000000000000 and net_worth not in ('NaN'::numeric,'Infinity'::numeric,'-Infinity'::numeric))));
+alter table public.ipo_financial_documents drop constraint if exists ipo_financial_documents_confidence_range;
+alter table public.ipo_financial_documents add constraint ipo_financial_documents_confidence_range check (match_confidence is null or match_confidence between 0 and 100);
+alter table public.ipo_financial_documents drop constraint if exists ipo_financial_documents_pdf_metadata_range;
+alter table public.ipo_financial_documents add constraint ipo_financial_documents_pdf_metadata_range check ((pdf_page_count is null or pdf_page_count between 1 and 100000) and (pdf_size_bytes is null or pdf_size_bytes between 0 and 524288000));
+alter table public.ipo_data_ingestion_runs drop constraint if exists ipo_data_ingestion_runs_counts_nonnegative;
+alter table public.ipo_data_ingestion_runs add constraint ipo_data_ingestion_runs_counts_nonnegative check (records_seen >= 0 and records_inserted >= 0);
+alter table public.ipo_subscription_refresh_state drop constraint if exists ipo_subscription_refresh_state_counts_nonnegative;
+alter table public.ipo_subscription_refresh_state add constraint ipo_subscription_refresh_state_counts_nonnegative check (next_offset >= 0 and expected_total >= 0 and retry_count >= 0);
+
 commit;
