@@ -74,7 +74,7 @@ export default function WatchlistPage() {
             .eq('is_duplicate', false)
             .order('company_name', { ascending: true })
             .range(ipoPage * IPO_PAGE_SIZE, (ipoPage + 1) * IPO_PAGE_SIZE - 1);
-          const term = debouncedIpoSearch.replace(/[%,_]/g, ' ').trim();
+          const term = debouncedIpoSearch.normalize('NFKC').replace(/[^a-zA-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
           if (term) query = query.ilike('company_name', `%${term}%`);
           return query;
         })(),

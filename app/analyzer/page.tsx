@@ -16,7 +16,7 @@ export default function AnalyzerPage() {
   const [lookupMessage, setLookupMessage] = useState('');
 
   async function searchIPORecords() {
-    const term = lookup.trim();
+    const term = lookup.normalize('NFKC').replace(/[^a-zA-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
     if (!term) return;
     setLookupLoading(true);
     setLookupMessage('');
@@ -26,7 +26,7 @@ export default function AnalyzerPage() {
         .select('id, company_name, symbol, status, issue_price, lot_size')
         .eq('market', 'India')
         .eq('is_duplicate', false)
-        .or(`company_name.ilike.%${term.replace(/[,%()]/g, ' ')}%,symbol.ilike.%${term.replace(/[,%()]/g, ' ')}%`)
+        .or(`company_name.ilike.%${term}%,symbol.ilike.%${term}%`)
         .order('company_name', { ascending: true })
         .limit(8);
       if (error) throw error;

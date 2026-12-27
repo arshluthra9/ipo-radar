@@ -57,7 +57,7 @@ export default function ComparePage() {
   const [error, setError] = useState('');
 
   async function searchIPOs() {
-    const term = query.trim().replace(/[,%()]/g, ' ');
+    const term = query.normalize('NFKC').replace(/[^a-zA-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
     if (!term) return;
     setLoading(true);
     setError('');

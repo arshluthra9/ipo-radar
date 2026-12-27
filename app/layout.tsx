@@ -8,6 +8,9 @@ import './landing.css';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://ipo-radar-two.vercel.app';
 
+// Per-request CSP nonces require request-time rendering; static HTML cannot safely reuse a nonce.
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {

@@ -117,7 +117,13 @@ Deno.serve(async (req: Request) => {
   if (configError || !config?.secret_hash) return respond({ error: "cron_not_configured" }, 503);
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(suppliedSecret));
   const suppliedHash = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
-  if (suppliedHash !== config.secret_hash) return respond({ error: "unauthorized" }, 401);
+  const expectedHash = String(config.secret_hash).toLowerCase();
+  if (!/^[a-f0-9]{64}$/.test(expectedHash)) return respond({ error: "cron_not_configured" }, 503);
+  let hashMismatch = 0;
+  for (let i = 0; i < 64; i += 1) {
+    hashMismatch |= suppliedHash.charCodeAt(i) ^ expectedHash.charCodeAt(i);
+  }
+  if (hashMismatch !== 0) return respond({ error: "unauthorized" }, 401);
 
   const body: { source_id?: string } = {};
 

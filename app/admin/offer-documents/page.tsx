@@ -138,7 +138,7 @@ export default function OfferDocumentMatchPage() {
 
   async function searchIPOs(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const term = query.trim();
+    const term = query.normalize('NFKC').replace(/[^a-zA-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
     if (term.length < 2) {
       setError('Enter at least 2 characters of the issuer name or symbol.');
       return;

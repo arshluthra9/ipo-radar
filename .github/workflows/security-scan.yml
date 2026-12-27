@@ -1,0 +1,60 @@
+name: Security scan
+
+on:
+  push:
+    branches: [main, security/**]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '17 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  secret-scan:
+    name: Scan repository and full Git history for secrets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan for leaked credentials
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: false
+
+  dependency-audit:
+    name: Audit production dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Resolve and install declared dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Apply non-breaking dependency security fixes
+        run: npm audit fix
+      - name: Preserve regenerated and patched lockfile for repository sync
+        uses: actions/upload-artifact@v4
+        with:
+          name: resolved-package-lock
+          path: package-lock.json
+          if-no-files-found: error
+      - name: Check all dependency advisories
+        run: npm audit --audit-level=high
+      - name: Commit regenerated secure lockfile
+        if: github.event_name == 'push'
+        run: |
+          if ! git diff --quiet -- package-lock.json; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add package-lock.json
+            git commit -m 'chore: sync lockfile with audited dependency versions'
+            git push origin HEAD:${GITHUB_REF_NAME}
+          fi
