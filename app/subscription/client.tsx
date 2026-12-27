@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
 
 type SubscriptionRow = {
@@ -29,13 +30,80 @@ function formatDate(value: string | null) {
 }
 
 export default function SubscriptionClientPage({ initialRecords, initialDuplicateCopies, initialError = '' }: { initialRecords: SubscriptionRow[]; initialDuplicateCopies: number; initialError?: string }) {
-  const records = initialRecords;
+  const [records, setRecords] = useState<SubscriptionRow[]>(initialRecords);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [page, setPage] = useState(0);
-  const loading = false;
+  const [loading, setLoading] = useState(false);
   const error = initialError;
-  const duplicateCopies = initialDuplicateCopies;
+  const [loadWarning, setLoadWarning] = useState('');
+  const [duplicateCopies, setDuplicateCopies] = useState(initialDuplicateCopies);
+
+
+  useEffect(() => {
+    if (initialError) return;
+    let cancelled = false;
+    async function loadSubscriptions() {
+      setLoading(true);
+      setLoadWarning('');
+      const allRows: Omit<SubscriptionRow, 'company_name' | 'slug' | 'symbol'>[] = [];
+      for (let from = 0; ; from += 1000) {
+        const { data, error: queryError } = await supabase
+          .from('ipo_subscriptions')
+          .select('id, ipo_id, category, subscription_times, recorded_at, source_as_of, source_name, source_url, data_status, basis, is_final')
+          .order('source_as_of', { ascending: false, nullsFirst: false })
+          .range(from, from + 999);
+        if (queryError) {
+          if (!cancelled) {
+            setLoadWarning('Full subscription history could not be loaded. Showing the latest available snapshots.');
+            setLoading(false);
+          }
+          return;
+        }
+        allRows.push(...(data || []));
+        if (!data || data.length < 1000) break;
+      }
+
+      const ids = Array.from(new Set(allRows.map((row) => row.ipo_id).filter((id): id is string => !!id)));
+      const companies: { id: string; company_name: string; slug: string | null; symbol: string | null }[] = [];
+      for (let start = 0; start < ids.length; start += 400) {
+        const { data, error: ipoError } = await supabase
+          .from('ipos')
+          .select('id, company_name, slug, symbol')
+          .in('id', ids.slice(start, start + 400))
+          .eq('is_duplicate', false);
+        if (ipoError) {
+          if (!cancelled) {
+            setLoadWarning('IPO names could not all be matched. Showing the latest available snapshots.');
+            setLoading(false);
+          }
+          return;
+        }
+        companies.push(...(data || []));
+      }
+
+      if (!cancelled) {
+        const uniqueRows = new Map<string, typeof allRows[number]>();
+        for (const row of allRows) {
+          const key = [row.ipo_id || '', row.category, row.source_as_of || row.recorded_at || '', row.subscription_times ?? 'null', row.basis || '', row.is_final === null ? 'unknown' : String(row.is_final)].join('|');
+          const existing = uniqueRows.get(key);
+          const preferredSource = (row.source_name || '').includes('NSE/BSE subscription mirror');
+          if (!existing || preferredSource) uniqueRows.set(key, row);
+        }
+        const deduplicatedRows = Array.from(uniqueRows.values());
+        const byId = new Map(companies.map((ipo) => [ipo.id, ipo]));
+        setRecords(deduplicatedRows.map((row) => ({
+          ...row,
+          ...(row.ipo_id && byId.has(row.ipo_id) ? byId.get(row.ipo_id) : {}),
+        })) as SubscriptionRow[]);
+        setDuplicateCopies(allRows.length - deduplicatedRows.length);
+        setPage(0);
+        setLoading(false);
+      }
+    }
+    void loadSubscriptions();
+    return () => { cancelled = true; };
+  }, [initialError]);
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -145,6 +213,8 @@ export default function SubscriptionClientPage({ initialRecords, initialDuplicat
           </div>
         </div>
 
+        {loadWarning && <p role="status" className="mb-4 border border-[#e1d2ad] bg-[#fbf7ed] px-4 py-3 text-xs text-[#785b24]">{loadWarning}</p>}
+
         {error ? (
           <div role="alert" className="border border-[#d9b6a7] bg-[#f6ebe5] p-5 text-sm text-[#8b4935]">{error}</div>
         ) : (
@@ -152,7 +222,7 @@ export default function SubscriptionClientPage({ initialRecords, initialDuplicat
             <div className="grid min-w-[1100px] grid-cols-[2fr_0.9fr_0.9fr_1.2fr_1fr_0.9fr_0.9fr] gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.2px] text-[#77796f]">
               <span>IPO</span><span>Category</span><span>Subscribed</span><span>Source as of</span><span>Basis</span><span>Snapshot</span><span>Data status</span>
             </div>
-            {loading ? (
+            {loading && records.length === 0 ? (
               <div className="flex min-h-56 min-w-[1100px] items-center justify-center border-t border-[#d8d8cc] text-sm text-[#77796f]">Loading subscription snapshots…</div>
             ) : visible.length ? visible.map((row) => (
               <div key={row.id} className="grid min-w-[1100px] grid-cols-[2fr_0.9fr_0.9fr_1.2fr_1fr_0.9fr_0.9fr] gap-4 border-t border-[#d8d8cc] py-5 text-sm">
