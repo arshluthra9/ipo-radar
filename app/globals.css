@@ -1890,3 +1890,50 @@ main.radar-learn .learn-reader > div:last-child button:not(:disabled):hover {
   main.radar-learn .learn-card,
   main.radar-learn .learn-reader button { transition:none!important; }
 }
+
+
+/* Learn centre art direction v2 — bold field-guide experience */
+main.radar-learn { padding-top:34px!important; background:#f3f5ee!important; }
+main.radar-learn .learn-hero { position:relative;display:grid;grid-template-columns:1.03fr .97fr;min-height:490px;overflow:hidden;border:1px solid #173d2b;border-radius:18px;background:#173d2b;color:#f4f4e9;box-shadow:0 25px 65px rgba(19,55,37,.16); }
+main.radar-learn .learn-hero-copy { position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:62px 54px; }
+main.radar-learn .learn-kicker { display:flex;align-items:center;gap:11px;color:#b7d2b8;font-size:9px;font-weight:850;letter-spacing:.2em; }
+main.radar-learn .learn-kicker-dot { width:7px;height:7px;border-radius:50%;background:#a6d6a5;box-shadow:0 0 0 5px #a6d6a51e; }
+main.radar-learn .learn-kicker-line { width:35px;height:1px;background:#71977c; }
+main.radar-learn .learn-hero h1 { margin:30px 0 0;color:#f5f4e9!important;font-size:clamp(46px,5.3vw,76px);font-weight:720;letter-spacing:-.075em;line-height:.98; }
+main.radar-learn .learn-hero h1 em { color:#b9d8b5;font-family:Georgia,serif;font-weight:400;letter-spacing:-.065em; }
+main.radar-learn .learn-hero-copy > p { max-width:450px;margin-top:25px;color:#c4d2c5;font-size:15px;line-height:1.85; }
+main.radar-learn .learn-hero-bottom { display:flex;align-items:center;flex-wrap:wrap;gap:13px;margin-top:39px;padding-top:17px;border-top:1px solid #ffffff29;color:#b9cdbb;font-size:9px;font-weight:750;letter-spacing:.1em;text-transform:uppercase; }
+main.radar-learn .learn-hero-bottom b { color:#fff;font-size:15px;letter-spacing:-.03em;margin-right:4px; }
+main.radar-learn .learn-hero-bottom i { width:3px;height:3px;border-radius:50%;background:#7fa486; }
+main.radar-learn .learn-hero-visual { position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;min-height:490px;overflow:hidden;padding:27px 30px 24px;background:radial-gradient(ellipse at 72% 36%,#37684b 0%,#214c36 40%,#173d2b 78%); }
+main.radar-learn .learn-hero-visual:before { position:absolute;z-index:-1;inset:0;content:"";opacity:.13;background-image:linear-gradient(#c4ddc7 1px,transparent 1px),linear-gradient(90deg,#c4ddc7 1px,transparent 1px);background-size:36px 36px;mask-image:linear-gradient(to bottom,#000,transparent 92%); }
+main.radar-learn .learn-visual-top,main.radar-learn .learn-visual-bottom { display:flex;justify-content:space-between;gap:12px;color:#b4cdb6;font-size:8px;font-weight:850;letter-spacing:.15em; }
+main.radar-learn .learn-orbit { position:absolute;right:-80px;top:68px;width:390px;height:390px;border:1px solid #d0e7ce25;border-radius:50%; }
+main.radar-learn .learn-orbit-two { right:-25px;top:122px;width:280px;height:280px; }
+main.radar-learn .learn-visual-mark { position:absolute;top:108px;right:49px;color:#d8e9d5;font-family:Georgia,serif;font-size:48px;letter-spacing:-.07em; }
+main.radar-learn .learn-visual-mark span { color:#a9c6aa;font-family:Arial,sans-serif;font-size:12px;letter-spacing:.08em; }
+main.radar-learn .learn-visual-title { position:absolute;top:170px;left:34px;color:#f4f4e9;font-family:Georgia,serif;font-size:clamp(35px,4vw,54px);letter-spacing:-.055em;line-height:1.02; }
+main.radar-learn .learn-visual-title em { color:#b9d8b5; }
+main.radar-learn .learn-visual-chart { position:absolute;left:25px;right:20px;bottom:74px;height:126px;opacity:.95; }
+main.radar-learn .learn-visual-chart svg { width:100%;height:100%;overflow:visible; }
+main.radar-learn .learn-floating-note { position:absolute;right:24px;bottom:108px;display:flex;flex-direction:column;gap:7px;width:124px;padding:15px;border:1px solid #d9e8d42b;border-radius:9px;background:#f4f4e9;color:#214630;box-shadow:0 12px 30px #071d133d;transform:rotate(3deg); }
+main.radar-learn .learn-floating-note b { color:#568264;font-size:8px;letter-spacing:.14em; }
+main.radar-learn .learn-floating-note span { font-family:Georgia,serif;font-size:20px;line-height:1.04; }
+main.radar-learn .learn-floating-note small { color:#718678;font-size:7px;font-weight:850;letter-spacing:.12em; }
+main.radar-learn .learn-stats > div { border:0;border-radius:12px;padding:21px 24px;background:#e8eee5;box-shadow:none; }
+main.radar-learn .learn-stats > div:nth-child(2) { background:#e1ebe0; }
+main.radar-learn .learn-stats > div:nth-child(3) { background:#eeeade; }
+main.radar-learn .learn-stats > div:hover { transform:translateY(-3px);box-shadow:0 12px 25px #183d2b12; }
+main.radar-learn .learn-stats > div > p:nth-child(2) { font-family:Georgia,serif;font-size:39px;line-height:1; }
+main.radar-learn .learn-library-heading h2 { font-size:clamp(29px,3.4vw,42px);letter-spacing:-.06em; }
+main.radar-learn .learn-filters button { border-radius:5px; }
+main.radar-learn .learn-card { min-height:205px;border-radius:11px;padding:25px 26px 21px;box-shadow:0 5px 16px #183d2b08; }
+main.radar-learn .learn-card:nth-child(3n+1) { background:linear-gradient(135deg,#fff 65%,#edf4e9); }
+main.radar-learn .learn-card:nth-child(3n+2) { background:linear-gradient(135deg,#fff 65%,#f1eee1); }
+main.radar-learn .learn-card:nth-child(3n) { background:linear-gradient(135deg,#fff 65%,#e9f1ee); }
+main.radar-learn .learn-card h3 { font-size:23px;letter-spacing:-.045em; }
+main.radar-learn .learn-card > div:first-child > span:first-child { padding:6px 9px;border-radius:3px;background:#e7f0e6;color:#276143;font-size:8px;letter-spacing:.13em; }
+main.radar-learn .learn-card > div:last-child { margin-top:24px; }
+main.radar-learn .learn-reader { border-radius:14px; }
+@media(max-width:900px) { main.radar-learn .learn-hero{grid-template-columns:1fr} main.radar-learn .learn-hero-copy{padding:48px 38px} main.radar-learn .learn-hero-visual{min-height:390px} }
+@media(max-width:600px) { main.radar-learn{padding:20px 14px!important} main.radar-learn .learn-hero-copy{padding:38px 25px} main.radar-learn .learn-hero h1{font-size:48px} main.radar-learn .learn-hero-visual{min-height:355px;padding:22px} main.radar-learn .learn-visual-title{left:24px;top:145px;font-size:39px} main.radar-learn .learn-visual-mark{top:93px;right:29px;font-size:39px} main.radar-learn .learn-floating-note{right:15px;bottom:92px} main.radar-learn .learn-stats{gap:10px} main.radar-learn .learn-stats > div{padding:18px} main.radar-learn .learn-card{min-height:180px;padding:21px} }

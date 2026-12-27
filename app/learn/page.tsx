@@ -112,22 +112,30 @@ export default function LearnPage() {
   return (
     <main className="min-h-screen radar-interior radar-content radar-learn bg-[#f7f6f1] px-6 py-12 text-[#20251f]">
       <div className="mx-auto max-w-7xl">
-        <div className="learn-hero mb-10 border-b border-[#deded4] pb-8">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[3px] text-[#28734d]">
-            Investor education
-          </p>
+        <section className="learn-hero mb-12">
+          <div className="learn-hero-copy">
+            <div className="learn-kicker"><span className="learn-kicker-dot" /> THE INVESTOR'S FIELD GUIDE <span className="learn-kicker-line" /></div>
+            <h1>Know the market.<br /><em>Before you enter it.</em></h1>
+            <p>Real IPO concepts, explained without the jargon. Learn how issues work, read the signals, and spot the risks before making a decision.</p>
+            <div className="learn-hero-bottom"><span><b>07</b> short lessons</span><i /><span><b>03</b> learning paths</span><i /><span>Beginner to intermediate</span></div>
+          </div>
+          <div className="learn-hero-visual" aria-hidden="true">
+            <div className="learn-visual-top"><span>IPO RADAR / LEARN</span><span>FIELD NOTES 001—007</span></div>
+            <div className="learn-orbit learn-orbit-one" /><div className="learn-orbit learn-orbit-two" />
+            <div className="learn-visual-mark">01<span> / 03</span></div>
+            <div className="learn-visual-title">Read between<br /><em>the numbers.</em></div>
+            <div className="learn-visual-chart"><svg viewBox="0 0 420 130" role="presentation" preserveAspectRatio="none">
+              <defs><linearGradient id="learnChartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#a8d5a9" stopOpacity=".34"/><stop offset="100%" stopColor="#a8d5a9" stopOpacity="0"/></linearGradient></defs>
+              <path d="M0 105 C35 96 43 81 75 87 S120 104 151 72 S202 80 230 51 S277 68 306 34 S365 48 420 8 L420 130 L0 130Z" fill="url(#learnChartFill)"/>
+              <path d="M0 105 C35 96 43 81 75 87 S120 104 151 72 S202 80 230 51 S277 68 306 34 S365 48 420 8" fill="none" stroke="#b5dfb5" strokeWidth="3" strokeLinecap="round"/>
+              <circle cx="306" cy="34" r="5" fill="#d7efcb"/><circle cx="306" cy="34" r="11" fill="none" stroke="#d7efcb" strokeOpacity=".45"/>
+            </svg></div>
+            <div className="learn-visual-bottom"><span>KNOWLEDGE IS YOUR EDGE</span><span>↗</span></div>
+            <div className="learn-floating-note"><b>LESSON 04</b><span>Understanding<br/>GMP</span><small>5 MIN READ</small></div>
+          </div>
+        </section>
 
-          <h1 className="text-4xl font-black tracking-tight md:text-5xl">
-            IPO Learning Centre
-          </h1>
-
-          <p className="mt-3 max-w-2xl text-[#686b62]">
-            Build your understanding of IPOs, market demand, company research
-            and investment risks — one lesson at a time.
-          </p>
-        </div>
-
-        <section className="learn-stats mb-10 grid gap-5 md:grid-cols-3">
+        <section className="learn-stats mb-14 grid gap-5 md:grid-cols-3">
           <div className="rounded-2xl border border-[#dce8df] bg-white p-6 shadow-[0_6px_20px_rgba(30,75,44,0.04)]">
             <p className="text-xs font-bold uppercase tracking-wider text-[#28734d]">
               Learning paths
@@ -159,9 +167,9 @@ export default function LearnPage() {
 
         <div className="mb-7">
           <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
-            Learning library
+            YOUR CURRICULUM
           </p>
-          <h2 className="mt-2 text-2xl font-bold">Explore lessons</h2>
+          <h2 className="mt-2 text-2xl font-bold">Pick your next breakthrough.</h2>
         </div>
 
         <div
@@ -280,7 +288,7 @@ export default function LearnPage() {
                   </span>
 
                   <span className="text-sm font-bold text-[#28734d]">
-                    Read lesson →
+                    Open lesson ↗
                   </span>
                 </div>
               </button>
