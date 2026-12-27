@@ -111,20 +111,20 @@ export default function Navbar() {
   return (
     <header className="radar-navbar radar-dock-shell" aria-label="Site navigation">
       <nav className="radar-dock" aria-label="Main navigation">
-        <span className="radar-dock-indicator" aria-hidden="true" style={{ transform: `translateX(${indicatorIndex * 58}px)` }} />
+        <span className="radar-dock-indicator" aria-hidden="true" style={{ "--active-index": indicatorIndex } as React.CSSProperties} />
         {primaryLinks.map(item => {
           const active = isActive(item.href);
           return (
             <Link key={item.href} href={item.href} aria-label={item.name} aria-current={active ? 'page' : undefined} className={`radar-dock-item ${active ? 'active' : ''}`}>
               <span className="radar-dock-icon"><DockIcon name={item.icon} /></span>
-              <span className="radar-dock-tooltip" role="tooltip">{item.name}</span>
+              <span className="radar-dock-label">{item.name}</span>
             </Link>
           );
         })}
         <div className="radar-dock-more" data-dock-menu>
           <button type="button" aria-label="More navigation" aria-expanded={openMenu} aria-haspopup="true" onClick={() => setOpenMenu(value => !value)} className={`radar-dock-item ${moreIsActive || openMenu ? 'active' : ''}`}>
             <span className="radar-dock-icon"><DockIcon name="more" /></span>
-            <span className="radar-dock-tooltip" role="tooltip">More</span>
+            <span className="radar-dock-label">More</span>
           </button>
           {openMenu && (
             <div className="radar-dock-popover">

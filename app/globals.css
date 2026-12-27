@@ -2180,3 +2180,69 @@ html[data-theme="dark"] .radar-dock-divider { background:#3a5040; }
   .radar-dock-popover { animation:none!important; }
 }
 .auth-experience { min-height:calc(100svh - 92px); padding-bottom:100px; }
+
+
+/* Top navigation with always-visible icon labels */
+.radar-dock-shell {
+  top: 14px!important;
+  right: auto!important;
+  bottom: auto!important;
+  left: 50%!important;
+}
+.radar-dock {
+  --dock-slot: 76px;
+  height: 76px;
+  padding: 8px 9px;
+  border-radius: 22px;
+}
+.radar-dock-indicator {
+  top: 9px;
+  left: 9px;
+  width: var(--dock-slot);
+  height: 58px;
+  border-radius: 16px;
+  transform: translateX(calc(var(--dock-slot) * var(--active-index, 0)));
+}
+.radar-dock-item {
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  height: 60px;
+  border-radius: 15px;
+}
+.radar-dock-icon { width: 30px; height: 30px; border-radius: 10px; }
+.radar-dock-icon svg { width: 18px; height: 18px; }
+.radar-dock-item:hover .radar-dock-icon { transform: translateY(-1px) scale(1.05); }
+.radar-dock-label {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  color: inherit;
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: .88;
+}
+.radar-dock-item.active .radar-dock-label { color: #fff; opacity: 1; }
+.radar-dock-item:hover .radar-dock-label { color: #1e7044; }
+.radar-dock-item.active:hover .radar-dock-label { color: #fff; }
+.radar-dock-popover {
+  top: calc(100% + 13px);
+  bottom: auto;
+}
+@media(max-width:600px) {
+  .radar-dock-shell { top: max(8px,env(safe-area-inset-top))!important; bottom:auto!important; max-width:calc(100vw - 12px)!important; }
+  .radar-dock { --dock-slot: 49px; height: 68px; padding: 6px 5px; border-radius: 18px; }
+  .radar-dock-indicator { top: 7px; left: 5px; width: 49px; height: 54px; border-radius: 13px; }
+  .radar-dock-item { height: 54px; gap: 1px; border-radius: 12px; }
+  .radar-dock-icon { width: 26px; height: 27px; }
+  .radar-dock-icon svg { width: 17px; height: 17px; }
+  .radar-dock-label { font-size: 8px; letter-spacing: -.025em; }
+  .radar-dock-popover { top: calc(100% + 10px); bottom:auto; right:-1px; width:min(340px,calc(100vw - 16px)); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .radar-dock-indicator,.radar-dock-icon,.radar-dock-label,.radar-dock-popover-link { transition:none!important; }
+}
