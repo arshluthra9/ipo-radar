@@ -40,7 +40,7 @@ async function getIPO(slug: string): Promise<IPOSeoRecord | null> {
   if (ipo.duplicate_of) {
     const { data: canonical, error: canonicalError } = await supabase
       .from('ipos')
-      .select('id, company_name, slug, description, price_band, status, open_date, close_date, listing_date, updated_at, duplicate_of')
+      .select('id, company_name, slug, description, price_band, status, source_stage, open_date, close_date, listing_date, updated_at, duplicate_of')
       .eq('id', ipo.duplicate_of)
       .eq('market', 'India')
       .maybeSingle();
