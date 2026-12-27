@@ -106,7 +106,7 @@ export default function CalendarClientPage({ initialIpos, initialTotal, initialE
       query = query.or(`and(status.eq.listed,listing_date.gte.${currentYearStart()}),and(status.eq.closed,close_date.gte.${recentClosedStart()}),and(status.eq.upcoming,open_date.gte.${indiaToday()}),status.in.(open,ongoing),and(status.eq.unknown,open_date.gte.${indiaToday()})`);
     }
 
-    const term = debouncedSearch.normalize('NFKC').replace(/[^a-zA-Z0-9 ]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 80);
+    const term = debouncedSearch.normalize('NFKC').replace(/[^a-zA-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
     if (term) query = query.or(`company_name.ilike.%${term}%,symbol.ilike.%${term}%`);
 
     const { data, error: queryError, count } = await query;
@@ -163,7 +163,7 @@ export default function CalendarClientPage({ initialIpos, initialTotal, initialE
         } else {
           query = query.or(`and(status.eq.listed,listing_date.gte.${currentYearStart()}),and(status.eq.closed,close_date.gte.${recentClosedStart()}),and(status.eq.upcoming,open_date.gte.${indiaToday()}),status.in.(open,ongoing),and(status.eq.unknown,open_date.gte.${indiaToday()})`);
         }
-        const term = search.normalize('NFKC').replace(/[^a-zA-Z0-9 ]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 80);
+        const term = search.normalize('NFKC').replace(/[^a-zA-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
         if (term) query = query.or(`company_name.ilike.%${term}%,symbol.ilike.%${term}%`);
         const { data, error: exportError } = await query;
         if (exportError) throw exportError;

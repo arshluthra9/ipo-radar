@@ -150,7 +150,7 @@ export default function IPOPage({ initialIpo }: { initialIpo: IPO }) {
   }
 
   async function handleSearch() {
-    const term = company.normalize('NFKC').replace(/[^a-zA-Z0-9 ]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 80);
+    const term = company.normalize('NFKC').replace(/[^a-zA-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
 
     if (!term) return;
 
