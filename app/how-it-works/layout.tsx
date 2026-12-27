@@ -18,6 +18,8 @@ export const metadata: Metadata = {
     title: "How IPO RADAR Works | IPO RADAR",
     description: "Learn how IPO RADAR collects, labels and presents Indian IPO information, subscription activity and unofficial GMP observations.",
   },
+  openGraph: { type: 'website', siteName: 'IPO RADAR', title: "How IPO RADAR Works | IPO RADAR", description: "Learn how IPO RADAR collects, labels and presents Indian IPO information, subscription activity and unofficial GMP observations.", url: `${siteUrl}/how-it-works`, locale: 'en_IN' },
+  twitter: { card: 'summary', title: "How IPO RADAR Works | IPO RADAR", description: "Learn how IPO RADAR collects, labels and presents Indian IPO information, subscription activity and unofficial GMP observations." },
   alternates: { canonical: `${siteUrl}/how-it-works` },
 };
 
