@@ -62,9 +62,10 @@ function cleanDescription(value: string | null, fallback: string): string {
 export async function generateMetadata({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const ipo = await getIPO(params.slug);
+  const { slug } = await params;
+  const ipo = await getIPO(slug);
 
   if (!ipo) {
     return {
@@ -79,7 +80,7 @@ export async function generateMetadata({
     ipo.description,
     `Track ${ipo.company_name} IPO on IPO RADAR. ${ipo.price_band ? `Price band ${ipo.price_band}. ` : ''}Review issue dates, status and available source details.`,
   );
-  const canonicalSlug = ipo.slug || params.slug;
+  const canonicalSlug = ipo.slug || slug;
   const canonicalUrl = `${siteUrl}/ipo/${encodeURIComponent(canonicalSlug)}`;
   const recentCutoff = new Date();
   recentCutoff.setUTCDate(recentCutoff.getUTCDate() - 365);
@@ -113,15 +114,16 @@ export async function generateMetadata({
 export default async function IPOLayout({
   children,
   params,
-}: Readonly<{ children: React.ReactNode; params: { slug: string } }>) {
-  const ipo = await getIPO(params.slug);
+}: Readonly<{ children: React.ReactNode; params: Promise<{ slug: string }> }>) {
+  const { slug } = await params;
+  const ipo = await getIPO(slug);
   const structuredData = ipo
     ? {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
         name: `${ipo.company_name} IPO: Dates, Price Band & Details`,
         description: cleanDescription(ipo.description, `Follow ${ipo.company_name} IPO on IPO RADAR and review available issue information and dates.`),
-        url: `${siteUrl}/ipo/${encodeURIComponent(ipo.slug || params.slug)}`,
+        url: `${siteUrl}/ipo/${encodeURIComponent(ipo.slug || slug)}`,
         dateModified: ipo.updated_at || undefined,
         isPartOf: { '@type': 'WebSite', name: 'IPO RADAR', url: siteUrl },
       }

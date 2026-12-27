@@ -7,8 +7,9 @@ export const revalidate = 300;
 export default async function IPOPage({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }) {
+  const { slug } = await params;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!supabaseUrl || !supabaseKey) notFound();
@@ -17,12 +18,12 @@ export default async function IPOPage({
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(params.slug);
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(slug);
   const { data, error } = await supabase
     .from('ipos')
     .select('*')
     .eq('market', 'India')
-    .eq(isUuid ? 'id' : 'slug', params.slug)
+    .eq(isUuid ? 'id' : 'slug', slug)
     .maybeSingle();
 
   if (error || !data) notFound();
@@ -40,7 +41,7 @@ export default async function IPOPage({
     ipo = canonical as IPO;
   }
 
-  if (ipo.slug && ipo.slug !== params.slug) {
+  if (ipo.slug && ipo.slug !== slug) {
     redirect(`/ipo/${encodeURIComponent(ipo.slug)}`);
   }
 
