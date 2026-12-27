@@ -84,16 +84,6 @@ export async function generateMetadata({
   const canonicalSlug = ipo.slug || params.slug;
   const canonicalUrl = `${siteUrl}/ipo/${encodeURIComponent(canonicalSlug)}`;
 
-  const structuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: title,
-    description,
-    url: canonicalUrl,
-    dateModified: ipo.updated_at || undefined,
-    isPartOf: { '@type': 'WebSite', name: 'IPO RADAR', url: siteUrl },
-  };
-
   return {
     title,
     description,
@@ -108,14 +98,35 @@ export async function generateMetadata({
     },
     twitter: { card: 'summary', title, description },
     robots: { index: true, follow: true },
-    other: {
-      'script:ld+json': JSON.stringify(structuredData),
-    },
   };
 }
 
-export default function IPOLayout({
+export default async function IPOLayout({
   children,
-}: Readonly<{ children: React.ReactNode }>) {
-  return children;
+  params,
+}: Readonly<{ children: React.ReactNode; params: { slug: string } }>) {
+  const ipo = await getIPO(params.slug);
+  const structuredData = ipo
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: `${ipo.company_name} IPO: Dates, Price Band & Details`,
+        description: cleanDescription(ipo.description, `Follow ${ipo.company_name} IPO on IPO RADAR and review available issue information and dates.`),
+        url: `${siteUrl}/ipo/${encodeURIComponent(ipo.slug || params.slug)}`,
+        dateModified: ipo.updated_at || undefined,
+        isPartOf: { '@type': 'WebSite', name: 'IPO RADAR', url: siteUrl },
+      }
+    : null;
+
+  return (
+    <>
+      {structuredData ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\\\u003c') }}
+        />
+      ) : null}
+      {children}
+    </>
+  );
 }
