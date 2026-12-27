@@ -18,6 +18,8 @@ export const metadata: Metadata = {
     title: "IPO GMP Tracker | IPO RADAR",
     description: "Track unofficial grey market premium observations for Indian IPOs, compare source quotes and review timestamps. GMP is not an exchange price.",
   },
+  openGraph: { type: 'website', siteName: 'IPO RADAR', title: "IPO GMP Tracker | IPO RADAR", description: "Track unofficial grey market premium observations for Indian IPOs, compare source quotes and review timestamps. GMP is not an exchange price.", url: `${siteUrl}/gmp`, locale: 'en_IN' },
+  twitter: { card: 'summary', title: "IPO GMP Tracker | IPO RADAR", description: "Track unofficial grey market premium observations for Indian IPOs, compare source quotes and review timestamps. GMP is not an exchange price." },
   alternates: { canonical: `${siteUrl}/gmp` },
 };
 
