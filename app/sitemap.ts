@@ -24,6 +24,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   });
 
   const records: SitemapIPO[] = [];
+  const oneYearAgo = new Date();
+  oneYearAgo.setUTCDate(oneYearAgo.getUTCDate() - 365);
+  const cutoffDate = oneYearAgo.toISOString().slice(0, 10);
   const pageSize = 1000;
 
   for (let offset = 0; ; offset += pageSize) {
@@ -33,6 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .eq('market', 'India')
       .eq('is_duplicate', false)
       .not('slug', 'is', null)
+      .or(`open_date.gte.${cutoffDate},status.in.(upcoming,open,ongoing)`)
       .order('updated_at', { ascending: false, nullsFirst: false })
       .range(offset, offset + pageSize - 1);
 
