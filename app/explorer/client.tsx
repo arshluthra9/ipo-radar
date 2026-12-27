@@ -1,0 +1,300 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import Link from 'next/link';
+
+function stageLabel(stage: string | null) {
+  const labels: Record<string, string> = {
+    drhp_filed: 'DRHP filed',
+    announced: 'Announced',
+    sebi_observations: 'Under review',
+    rhp_filed: 'RHP filed',
+  };
+  if (!stage) return 'Stage under review';
+  return labels[stage] || stage.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function indiaToday() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+function currentYearStart() {
+  return `${indiaToday().slice(0, 4)}-01-01`;
+}
+
+function recentClosedStart() {
+  const [year, month, day] = indiaToday().split('-').map(Number);
+  const cutoff = new Date(Date.UTC(year, month - 1, day));
+  cutoff.setUTCDate(cutoff.getUTCDate() - 30);
+  return cutoff.toISOString().slice(0, 10);
+}
+
+type IPO = {
+  id: string;
+  company_name: string;
+  slug: string | null;
+  symbol: string | null;
+  market: string | null;
+  ipo_type: string | null;
+  status: string | null;
+  source_stage: string | null;
+  open_date: string | null;
+  close_date: string | null;
+  price_band: string | null;
+  issue_size: number | null;
+  data_status: string | null;
+};
+
+export default function ExplorerClientPage({ initialIpos, initialError = '' }: { initialIpos: IPO[]; initialError?: string }) {
+  const [ipos] = useState<IPO[]>(initialIpos);
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('Current & upcoming');
+  const loading = false;
+  const error = initialError;
+
+  const filteredIPOs = useMemo(() => {
+    const today = indiaToday();
+    return ipos.filter((ipo) => {
+      const term = search.toLowerCase().trim();
+
+      const matchesSearch =
+        !term ||
+        ipo.company_name.toLowerCase().includes(term) ||
+        (ipo.symbol || '').toLowerCase().includes(term) ||
+        (ipo.ipo_type || '').toLowerCase().includes(term);
+
+      const status = (ipo.status || '').toLowerCase();
+      const isUpcoming = !!ipo.open_date && ipo.open_date > today && status !== 'listed';
+      const isPipeline = status === 'upcoming' && !ipo.open_date;
+      const isOngoing = status === 'open' || status === 'ongoing';
+
+      const matchesCategory =
+        category === 'Current & upcoming' ||
+        (category === 'Upcoming' && isUpcoming) ||
+        (category === 'Pipeline' && isPipeline) ||
+        (category === 'Ongoing' && isOngoing) ||
+        (category === 'Closed' && status === 'closed') ||
+        (category === 'Listed' && status === 'listed');
+
+      return matchesSearch && matchesCategory;
+    });
+  }, [ipos, search, category]);
+
+  return (
+    <main className="min-h-screen radar-interior radar-explorer bg-[#f5f5ef] text-[#17271f]">
+      <section className="mx-auto max-w-7xl px-6 py-16">
+        <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
+          Research desk / Discovery
+        </p>
+
+        <div className="mt-6 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <h1 className="text-5xl font-semibold tracking-[-2px] sm:text-6xl">
+              IPO Explorer<span className="text-[#28734d]">.</span>
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-7 text-[#686b62]">
+              Explore companies entering public markets. Search, compare and
+              investigate IPO opportunities across India.
+            </p>
+          </div>
+
+          <div className="border-l-2 border-[#28734d] pl-5">
+            <p className="text-xs uppercase tracking-[1.5px] text-[#77796f]">
+              Current market coverage
+            </p>
+            <p className="mt-2 text-2xl font-semibold">
+              {loading ? 'Loading...' : `${ipos.length} current-scope records`}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-10 border border-[#d8d8cc] bg-[#eeede6] px-5 py-4 text-sm leading-6 text-[#686b62]">
+          IPO RADAR currently focuses on upcoming, active and current-year IPOs. Early-stage pipeline records show their filing stage; issue dates may be announced later. Broader historical coverage will be added in a future website update.
+        </div>
+
+        <div className="mt-8 border-y border-[#deded4] py-8">
+          <label
+            htmlFor="company-search"
+            className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]"
+          >
+            Search companies
+          </label>
+
+          <div className="relative mt-3">
+            <input
+              id="company-search"
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by company name, symbol or IPO type..."
+              className="w-full border border-[#d5d5ca] bg-transparent px-5 py-4 pr-16 text-sm outline-none transition focus:border-[#28734d]"
+            />
+
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#28734d] hover:underline"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+
+          <div className="mt-8">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">
+                Listing stage
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {['Current & upcoming', 'Upcoming', 'Pipeline', 'Ongoing', 'Closed', 'Listed'].map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    aria-pressed={category === item}
+                    onClick={() => setCategory(item)}
+                    className={`border px-4 py-3 text-xs font-semibold transition ${
+                      category === item
+                        ? 'border-[#20251f] bg-[#20251f] text-white'
+                        : 'border-[#d5d5ca] hover:border-[#20251f]'
+                    }`}
+                  >
+                    {item}
+                  </button>
+                ))}
+                {(search || category !== 'Current & upcoming') && (
+                  <button type="button" onClick={() => { setSearch(''); setCategory('Current & upcoming'); }} className="px-4 py-3 text-xs font-bold text-[#28734d] underline">
+                    Reset filters
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <section className="mt-12">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#28734d]">
+                Company database
+              </p>
+              <h2 className="mt-2 text-2xl font-semibold">
+                Explore the market
+              </h2>
+            </div>
+
+            <span className="text-xs text-[#77796f]">
+              {loading
+                ? 'Loading records...'
+                : `${filteredIPOs.length} records found`}
+            </span>
+          </div>
+
+          <div className="mt-7 overflow-x-auto border-y border-[#d8d8cc]">
+            <div className="grid min-w-[1000px] grid-cols-6 gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.3px] text-[#77796f]">
+              <span>Company</span>
+              <span>Market</span>
+              <span>IPO type</span>
+              <span>Price band</span>
+              <span>Issue size</span>
+              <span>Stage / source</span>
+            </div>
+
+            {loading ? (
+              <div className="flex min-h-64 items-center justify-center border-t border-[#d8d8cc] text-sm text-[#77796f]">
+                Loading IPO records from database...
+              </div>
+            ) : error ? (
+              <div className="flex min-h-64 flex-col items-center justify-center border-t border-[#d8d8cc] px-5 text-center">
+                <h3 className="text-xl font-semibold">
+                  Could not load IPO records.
+                </h3>
+                <p className="mt-3 max-w-xl text-sm text-red-700">
+                  {error}
+                </p>
+              </div>
+            ) : filteredIPOs.length === 0 ? (
+              <div className="flex min-h-64 flex-col items-center justify-center border-t border-[#d8d8cc] px-5 text-center">
+                <span className="text-3xl text-[#28734d]">⌕</span>
+                <h3 className="mt-4 text-xl font-semibold">
+                  No matching IPOs found.
+                </h3>
+                <p className="mt-3 text-sm text-[#77796f]">
+                  Try changing your search or filters.
+                </p>
+                <p className="mt-2 max-w-xl text-sm text-[#77796f]">
+                  Looking for an older IPO? Broader historical coverage is planned for a future website update.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch('');
+                    setCategory('Current & upcoming');
+                  }}
+                  className="mt-5 text-xs font-bold text-[#28734d] hover:underline"
+                >
+                  Reset filters
+                </button>
+              </div>
+            ) : (
+              filteredIPOs.map((ipo) => (
+                <Link
+                  key={ipo.id}
+                  href={`/ipo/${encodeURIComponent(ipo.slug || ipo.id)}`}
+                  className="grid min-w-[1000px] grid-cols-6 gap-4 border-t border-[#d8d8cc] py-5 transition hover:bg-[#eeeee6]"
+                >
+                  <div>
+                    <p className="font-semibold">{ipo.company_name}</p>
+                    {ipo.symbol && (
+                      <p className="mt-1 text-xs text-[#77796f]">
+                        {ipo.symbol}
+                      </p>
+                    )}
+                  </div>
+
+                  <span className="text-sm">
+                    {ipo.market || 'India'}
+                  </span>
+
+                  <span className="text-sm">
+                    {ipo.ipo_type || 'Not specified'}
+                  </span>
+
+                  <span className="text-sm">{ipo.price_band || '—'}</span>
+                  <span className="text-sm">{ipo.issue_size != null ? `₹${Number(ipo.issue_size).toLocaleString('en-IN')} Cr` : '—'}</span>
+
+                  <span className="text-sm">
+                    {ipo.status === 'listed' ? 'Listed' : ipo.status === 'open' || ipo.status === 'ongoing' ? 'Ongoing' : ipo.status === 'upcoming' ? (ipo.open_date && ipo.open_date > indiaToday() ? 'Upcoming' : stageLabel(ipo.source_stage)) : ipo.open_date && ipo.open_date > indiaToday() ? 'Upcoming' : ipo.status === 'closed' ? 'Closed' : ipo.status === 'unknown' ? stageLabel(ipo.source_stage) : 'Status unavailable'}
+                    {ipo.data_status === 'unverified' && <span className="mt-1 block text-[9px] font-semibold uppercase tracking-wide text-[#a16b36]">Unverified source</span>}
+                  </span>
+                </Link>
+              ))
+            )}
+          </div>
+        </section>
+
+        <div className="mt-14 grid gap-6 border-t border-[#deded4] pt-8 sm:grid-cols-3">
+          {[
+            ['Company profiles', 'Understand the business behind every IPO.'],
+            ['Industry discovery', 'Explore offerings across different sectors.'],
+            ['Market comparison', 'Compare Indian companies across sectors.'],
+          ].map(([title, description]) => (
+            <div key={title}>
+              <h3 className="text-lg font-semibold">{title}</h3>
+              <p className="mt-2 text-sm leading-6 text-[#77796f]">
+                {description}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </main>
+  );
+}
