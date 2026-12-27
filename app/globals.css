@@ -1694,3 +1694,77 @@ main.radar-legal a:focus-visible {
   outline-offset:3px;
   border-radius:6px;
 }
+
+
+/* Unified authentication pages — match the IPO RADAR editorial palette */
+.radar-login, .radar-signup {
+  min-height: 100svh;
+  background: #f5f5ef !important;
+  color: #17271f !important;
+}
+.radar-login .auth-shell, .radar-signup .auth-shell {
+  border: 1px solid #dfe5dc;
+  border-radius: 16px;
+  box-shadow: 0 24px 70px rgba(23, 59, 43, .09);
+}
+.radar-login .auth-brand-panel, .radar-signup .auth-brand-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(112, 164, 123, .24), transparent 34%),
+    linear-gradient(145deg, #1d4a35 0%, #183b2b 58%, #122d21 100%) !important;
+}
+.radar-login .auth-brand-panel::after, .radar-signup .auth-brand-panel::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  opacity: .14;
+  pointer-events: none;
+  background-image: linear-gradient(rgba(218, 235, 218, .24) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(218, 235, 218, .24) 1px, transparent 1px);
+  background-size: 38px 38px;
+  mask-image: linear-gradient(to bottom, #000, transparent 85%);
+}
+.radar-login .auth-brand-panel h1, .radar-signup .auth-brand-panel h1 {
+  color: #f4f4e9 !important;
+  letter-spacing: -.055em;
+  line-height: 1.04;
+}
+.radar-login .auth-brand-panel p, .radar-signup .auth-brand-panel p {
+  position: relative;
+  z-index: 1;
+}
+.radar-login .auth-shell > div:last-child, .radar-signup .auth-shell > div:last-child {
+  background: #fff;
+}
+.radar-login input:not([type=checkbox]), .radar-signup input:not([type=checkbox]) {
+  min-height: 48px;
+  border: 1px solid #d7e0d6 !important;
+  border-radius: 7px !important;
+  background: #fbfcf9 !important;
+  color: #20392b !important;
+}
+.radar-login input:focus, .radar-signup input:focus {
+  border-color: #43845a !important;
+  box-shadow: 0 0 0 3px rgba(67, 132, 90, .12);
+}
+.radar-login button[type=submit], .radar-signup button[type=submit] {
+  min-height: 50px;
+  border-radius: 7px;
+  background: #236b49 !important;
+  box-shadow: 0 7px 18px rgba(35, 107, 73, .16);
+}
+.radar-login button[type=submit]:hover, .radar-signup button[type=submit]:hover {
+  background: #174b35 !important;
+  transform: translateY(-1px);
+}
+.radar-login button[aria-pressed], .radar-signup button[aria-pressed] {
+  border-radius: 0;
+}
+@media (max-width: 767px) {
+  .radar-login, .radar-signup { padding: 20px 14px !important; }
+  .radar-login .auth-shell, .radar-signup .auth-shell { border-radius: 12px; }
+  .radar-login .auth-brand-panel, .radar-signup .auth-brand-panel { min-height: 300px; }
+}

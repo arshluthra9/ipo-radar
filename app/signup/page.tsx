@@ -81,8 +81,8 @@ export default function SignupPage() {
 
   return (
     <main className="flex min-h-screen radar-interior radar-signup radar-content items-center justify-center bg-[#f7f6f1] px-5 py-14 text-[#20251f]">
-      <div className="grid w-full max-w-5xl overflow-hidden border border-[#deded4] bg-white md:grid-cols-2">
-        <div className="flex flex-col justify-between bg-[#20251f] p-9 text-white md:p-12">
+      <div className="auth-shell grid w-full max-w-5xl overflow-hidden border border-[#deded4] bg-white md:grid-cols-2">
+        <div className="auth-brand-panel flex flex-col justify-between bg-[#183b2b] p-9 text-white md:p-12">
           <div>
             <Link href="/" className="text-2xl font-black tracking-tight">
               IPO<span className="text-[#65a77e]">RADAR</span>
