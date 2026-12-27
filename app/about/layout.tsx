@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://ipo-radar-two.vercel.app';
 
 export const metadata: Metadata = {
-  title: "About IPO RADAR",
+  title: "About",
   description: "Learn about IPO RADAR, an India-focused platform for tracking IPO activity, understanding market signals and reviewing company issue information.",
   openGraph: {
     type: 'website',
