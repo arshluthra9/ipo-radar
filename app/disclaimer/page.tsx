@@ -114,9 +114,7 @@ export default function DisclaimerPage() {
               8. Contact
             </h2>
             <p className="mt-3">
-              For questions about this disclaimer, please use the contact
-              details provided on the website once our contact channel is
-              established.
+              For questions or corrections, use the IPO RADAR contact form. Do not send passwords, PAN, bank details or broker credentials.
             </p>
           </section>
         </div>
