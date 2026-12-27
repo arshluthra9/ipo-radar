@@ -44,5 +44,5 @@ export default async function IPOPage({
     redirect(`/ipo/${encodeURIComponent(ipo.slug)}`);
   }
 
-  return <IPOClientPage initialIpo={ipo} />;
+  return <IPOClientPage key={ipo.id} initialIpo={ipo} />;
 }
