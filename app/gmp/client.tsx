@@ -12,6 +12,7 @@ type GMPRecord = {
   source: string | null;
   source_url: string | null;
   recorded_at: string | null;
+  source_recorded_at?: string | null;
   last_seen_at?: string | null;
   data_status: string | null;
   status?: string | null;
@@ -38,17 +39,18 @@ function formatDate(value: string | null) {
   return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 }
 
-function freshness(value: string | null) {
+function freshness(value: string | null, hasSourceTimestamp: boolean) {
+  const timestampLabel = hasSourceTimestamp ? 'Source timestamp' : 'First captured';
   if (!value) return { label: 'Time not recorded', stale: true };
   const time = new Date(value).getTime();
   if (!Number.isFinite(time)) return { label: 'Invalid timestamp', stale: true };
   const ageHours = (Date.now() - time) / 3_600_000;
   if (ageHours < 0) return { label: 'Timestamp is in the future', stale: true };
-  if (ageHours <= 6) return { label: 'Quote recorded within 6 hours', stale: false };
-  if (ageHours <= 12) return { label: 'Quote recorded within 12 hours', stale: false };
-  if (ageHours <= 24) return { label: 'Quote is over 12 hours old', stale: true };
-  if (ageHours <= 72) return { label: 'Quote is over 24 hours old', stale: true };
-  return { label: 'Quote is over 3 days old', stale: true };
+  if (ageHours <= 6) return { label: `${timestampLabel} within 6 hours`, stale: false };
+  if (ageHours <= 12) return { label: `${timestampLabel} within 12 hours`, stale: false };
+  if (ageHours <= 24) return { label: `${timestampLabel} is over 12 hours old`, stale: true };
+  if (ageHours <= 72) return { label: `${timestampLabel} is over 24 hours old`, stale: true };
+  return { label: `${timestampLabel} is over 3 days old`, stale: true };
 }
 
 function statusLabel(status: string | null) {
@@ -74,7 +76,7 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
       if (initial) setError('');
       const { data, error: gmpError } = await supabase
         .from('ipo_gmp')
-        .select('id, ipo_id, gmp_value, source, source_url, recorded_at, last_seen_at, data_status')
+        .select('id, ipo_id, gmp_value, source, source_url, recorded_at, source_recorded_at, last_seen_at, data_status')
         .gte('gmp_value', -10000)
         .lte('gmp_value', 10000)
         .order('last_seen_at', { ascending: false })
@@ -193,7 +195,7 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
         const value = Number(record.gmp_value);
         return Number.isFinite(value) && Math.abs(value) <= 10000;
       });
-      const freshSourceQuotes = sourceQuotes.filter((record) => !freshness(record.recorded_at).stale && record.data_status !== 'stale' && record.data_status !== 'disputed');
+      const freshSourceQuotes = sourceQuotes.filter((record) => !freshness(record.source_recorded_at || record.recorded_at, !!record.source_recorded_at).stale && record.data_status !== 'stale' && record.data_status !== 'disputed');
       const numericValues = freshSourceQuotes
         .map((record) => record.gmp_value)
         .filter((value): value is number => value !== null && Number.isFinite(Number(value)))
@@ -334,7 +336,7 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
               const displayHigh = isHistoricalView ? record.historicalHigh : record.sourceHigh;
               const displayDisagreement = isHistoricalView ? record.historicalDisagreement : record.sourceDisagreement;
               const displayMedian = isHistoricalView ? record.historicalMedian : record.sourceMedian;
-              const age = freshness(record.recorded_at);
+              const age = freshness(record.source_recorded_at || record.recorded_at, !!record.source_recorded_at);
               return (
                 <article key={record.id} className="grid gap-3 border-t border-[#d8d8cc] py-5 md:grid-cols-[1.5fr_0.8fr_1fr_1fr] md:items-center md:gap-4">
                   <div>
@@ -360,14 +362,14 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
                         <p key={quote.id} className="text-xs">
                           {quote.source_url ? <a href={quote.source_url} target="_blank" rel="noopener noreferrer" className="text-[#28734d] underline underline-offset-2">{quote.source || 'Open source'}</a> : quote.source || 'Source not recorded'}
                           <span className="ml-2 font-semibold tabular-nums">{quote.gmp_value == null ? '—' : `₹${Number(quote.gmp_value).toLocaleString('en-IN')}`}</span>
-                          <span className="ml-2 text-[10px] text-[#77796f]">Quote recorded {formatDate(quote.recorded_at)} · scanned {formatDate(quote.last_seen_at || null)}</span>
+                          <span className="ml-2 text-[10px] text-[#77796f]">{quote.source_recorded_at ? `Source timestamp ${formatDate(quote.source_recorded_at)} · first captured ${formatDate(quote.recorded_at)}` : `First captured ${formatDate(quote.recorded_at)}`} · scanned {formatDate(quote.last_seen_at || null)}</span>
                         </p>
                       ))}
                       {displayQuotes.length > 4 && <p className="text-[10px] text-[#77796f]">+{displayQuotes.length - 4} more sources in history</p>}
                     </div>
                   </div>
                   <div>
-                    <p className="text-xs text-[#686b62]">Quote recorded {formatDate(record.recorded_at)}</p><p className="mt-1 text-[10px] text-[#77796f]">Last scanned {formatDate(record.last_seen_at || null)}</p>
+                    <p className="text-xs text-[#686b62]">{record.source_recorded_at ? `Source timestamp ${formatDate(record.source_recorded_at)}` : `First captured ${formatDate(record.recorded_at)}`}</p><p className="mt-1 text-[10px] text-[#77796f]">Last scanned {formatDate(record.last_seen_at || null)}</p>
                     <p className={`mt-1 text-[10px] font-semibold ${age.stale ? 'text-[#a16b36]' : 'text-[#28734d]'}`}>{age.label}</p>
                   </div>
                 </article>
@@ -402,7 +404,7 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
               {records.length ? (
                 <table className="w-full min-w-[700px] text-left text-sm">
                   <thead className="bg-[#f0efe8] text-[10px] uppercase tracking-wider text-[#77796f]">
-                    <tr><th className="px-5 py-3">IPO</th><th className="px-5 py-3">GMP / share</th><th className="px-5 py-3">Source</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Last observed</th></tr>
+                    <tr><th className="px-5 py-3">IPO</th><th className="px-5 py-3">GMP / share</th><th className="px-5 py-3">Source</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Source timestamp / first captured</th></tr>
                   </thead>
                   <tbody>
                     {records.map((record) => (
@@ -411,7 +413,7 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
                         <td className="px-5 py-3 tabular-nums">{record.gmp_value == null ? '—' : `₹${Number(record.gmp_value).toLocaleString('en-IN')}`}</td>
                         <td className="px-5 py-3">{record.source_url ? <a href={record.source_url} target="_blank" rel="noopener noreferrer" className="text-[#28734d] underline">{record.source || 'Source'}</a> : record.source || '—'}</td>
                         <td className="px-5 py-3">{statusLabel(record.data_status)}</td>
-                        <td className="px-5 py-3 text-xs text-[#686b62]">{formatDate(record.recorded_at)}</td>
+                        <td className="px-5 py-3 text-xs text-[#686b62]">{formatDate(record.source_recorded_at || record.recorded_at)}</td>
                       </tr>
                     ))}
                   </tbody>
