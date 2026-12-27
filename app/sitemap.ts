@@ -55,6 +55,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     }));
 
+  const staticRoutes = [
+    '/about',
+    '/allotment',
+    '/analyzer',
+    '/calendar',
+    '/compare',
+    '/data-sources',
+    '/disclaimer',
+    '/explorer',
+    '/gmp',
+    '/how-it-works',
+    '/learn',
+    '/news',
+    '/privacy',
+    '/subscription',
+  ];
+
   return [
     {
       url: siteUrl,
@@ -62,6 +79,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'daily',
       priority: 1,
     },
+    ...staticRoutes.map((route) => ({
+      url: `${siteUrl}${route}`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.5,
+    })),
     ...ipoEntries,
   ];
 }
