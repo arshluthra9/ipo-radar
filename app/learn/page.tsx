@@ -114,7 +114,7 @@ export default function LearnPage() {
       <div className="mx-auto max-w-7xl">
         <section className="learn-hero mb-12">
           <div className="learn-hero-copy">
-            <div className="learn-kicker"><span className="learn-kicker-dot" /> THE INVESTOR'S FIELD GUIDE <span className="learn-kicker-line" /></div>
+            <div className="learn-kicker"><span className="learn-kicker-dot" /> THE INVESTOR&apos;S FIELD GUIDE <span className="learn-kicker-line" /></div>
             <h1>Know the market.<br /><em>Before you enter it.</em></h1>
             <p>Real IPO concepts, explained without the jargon. Learn how issues work, read the signals, and spot the risks before making a decision.</p>
             <div className="learn-hero-bottom"><span><b>07</b> short lessons</span><i /><span><b>03</b> learning paths</span><i /><span>Beginner to intermediate</span></div>
