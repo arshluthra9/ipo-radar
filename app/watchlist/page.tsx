@@ -31,7 +31,7 @@ export default function WatchlistPage() {
   const [ipoSearch, setIpoSearch] = useState('');
   const [debouncedIpoSearch, setDebouncedIpoSearch] = useState('');
   const [ipoPage, setIpoPage] = useState(0);
-  const [ipoTotal, setIpoTotal] = useState(0);
+  const [ipoHasMore, setIpoHasMore] = useState(false);
   const IPO_PAGE_SIZE = 50;
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
@@ -69,11 +69,11 @@ export default function WatchlistPage() {
         (() => {
           let query = supabase
             .from('ipos')
-            .select('id, company_name, market, price_band, status, open_date, close_date', { count: 'exact' })
+            .select('id, company_name, market, price_band, status, open_date, close_date')
             .eq('market', 'India')
             .eq('is_duplicate', false)
             .order('company_name', { ascending: true })
-            .range(ipoPage * IPO_PAGE_SIZE, (ipoPage + 1) * IPO_PAGE_SIZE - 1);
+            .range(ipoPage * IPO_PAGE_SIZE, (ipoPage + 1) * IPO_PAGE_SIZE);
           const term = debouncedIpoSearch.normalize('NFKC').replace(/[^a-zA-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
           if (term) query = query.ilike('company_name', `%${term}%`);
           return query;
@@ -103,8 +103,8 @@ export default function WatchlistPage() {
       if (ipoResult.error) throw ipoResult.error;
       if (watchlistResult.error) throw watchlistResult.error;
 
-      setIpos((ipoResult.data || []) as IPO[]);
-      setIpoTotal(ipoResult.count || 0);
+      setIpoHasMore((ipoResult.data || []).length > IPO_PAGE_SIZE);
+      setIpos((ipoResult.data || []).slice(0, IPO_PAGE_SIZE) as IPO[]);
       setItems((watchlistResult.data || []) as unknown as WatchItem[]);
     } catch (err) {
       logError('watchlist.load', err);
@@ -336,12 +336,12 @@ export default function WatchlistPage() {
                   ))}
                 </select>
 
-                {ipoTotal > IPO_PAGE_SIZE && (
+                {(ipoHasMore || ipoPage > 0) && (
                   <div className="mt-2 flex items-center justify-between gap-2 text-xs text-[#77796f]">
-                    <span>{ipoPage * IPO_PAGE_SIZE + 1}–{Math.min((ipoPage + 1) * IPO_PAGE_SIZE, ipoTotal)} of {ipoTotal} IPOs</span>
+                    <span>{ipoPage * IPO_PAGE_SIZE + 1}–{ipoPage * IPO_PAGE_SIZE + ipos.length} IPOs loaded</span>
                     <div className="flex gap-2">
                       <button type="button" onClick={() => setIpoPage((page) => Math.max(0, page - 1))} disabled={ipoPage === 0 || loading} className="border border-[#deded4] px-2 py-1 disabled:opacity-40">Previous</button>
-                      <button type="button" onClick={() => setIpoPage((page) => page + 1)} disabled={(ipoPage + 1) * IPO_PAGE_SIZE >= ipoTotal || loading} className="border border-[#deded4] px-2 py-1 disabled:opacity-40">Next</button>
+                      <button type="button" onClick={() => setIpoPage((page) => page + 1)} disabled={!ipoHasMore || loading} className="border border-[#deded4] px-2 py-1 disabled:opacity-40">Next</button>
                     </div>
                   </div>
                 )}

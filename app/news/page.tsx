@@ -24,6 +24,6 @@ export default async function NewsPage() {
   .select('id, company_name, slug, symbol, status, open_date, close_date, listing_date, price_band, issue_size, data_status')
   .eq('market','India').eq('is_duplicate',false)
   .or(`and(status.eq.listed,listing_date.gte.${yearStart}),and(status.eq.closed,close_date.gte.${recentClosed}),status.in.(upcoming,open,ongoing),and(status.eq.unknown,open_date.gte.${today})`)
-  .order('open_date',{ascending:false,nullsFirst:false}).limit(1000);
- return <NewsClientPage initialIpos={(data||[]) as IPO[]} initialError={error?'IPO activity could not be loaded right now.':''}/>;
+  .order('open_date',{ascending:false,nullsFirst:false}).range(0,25);
+ return <NewsClientPage initialIpos={(data||[]).slice(0,25) as IPO[]} initialHasMore={(data||[]).length>25} initialError={error?'IPO activity could not be loaded right now.':''}/>;
 }

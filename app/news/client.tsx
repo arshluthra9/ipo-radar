@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { supabase } from '@/lib/supabase';
 
 type IPO = {
   id: string;
@@ -30,6 +31,13 @@ function indiaToday() {
   return `${values.year}-${values.month}-${values.day}`;
 }
 
+function recentClosedStart(today: string) {
+  const [year, month, day] = today.split('-').map(Number);
+  const cutoff = new Date(Date.UTC(year, month - 1, day));
+  cutoff.setUTCDate(cutoff.getUTCDate() - 30);
+  return cutoff.toISOString().slice(0, 10);
+}
+
 function dateLabel(value: string | null) {
   if (!value) return 'Dates not available';
   return new Date(value + 'T00:00:00').toLocaleDateString('en-IN', {
@@ -46,11 +54,14 @@ function stage(ipo: IPO) {
   return 'Status unavailable';
 }
 
-export default function NewsClientPage({ initialIpos, initialError = '' }: { initialIpos: IPO[]; initialError?: string }) {
+export default function NewsClientPage({ initialIpos, initialHasMore, initialError = '' }: { initialIpos: IPO[]; initialHasMore: boolean; initialError?: string }) {
   const [category, setCategory] = useState('All IPOs');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(0);
-  const [ipos] = useState<IPO[]>(initialIpos);
+  const [ipos, setIpos] = useState<IPO[]>(initialIpos);
+  const [hasMore, setHasMore] = useState(initialHasMore);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState('');
   const loading = false;
   const error = initialError;
 
@@ -66,6 +77,35 @@ export default function NewsClientPage({ initialIpos, initialError = '' }: { ini
   const pageSize = 24;
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const visible = filtered.slice(page * pageSize, (page + 1) * pageSize);
+
+
+  async function loadMore() {
+    if (loadingMore || !hasMore) return;
+    setLoadingMore(true);
+    setLoadMoreError('');
+    const today = indiaToday();
+    const yearStart = `${today.slice(0, 4)}-01-01`;
+    const recentClosed = recentClosedStart(today);
+    try {
+      const { data, error: queryError } = await supabase.from('ipos')
+        .select('id, company_name, slug, symbol, status, open_date, close_date, listing_date, price_band, issue_size, data_status')
+        .eq('market', 'India').eq('is_duplicate', false)
+        .or(`and(status.eq.listed,listing_date.gte.${yearStart}),and(status.eq.closed,close_date.gte.${recentClosed}),status.in.(upcoming,open,ongoing),and(status.eq.unknown,open_date.gte.${today})`)
+        .order('open_date', { ascending: false, nullsFirst: false })
+        .range(ipos.length, ipos.length + 25);
+      if (queryError) throw queryError;
+      const nextPage = (data || []).slice(0, 25) as IPO[];
+      setHasMore((data || []).length > 25);
+      setIpos((current) => {
+        const existing = new Set(current.map((ipo) => ipo.id));
+        return [...current, ...nextPage.filter((ipo) => !existing.has(ipo.id))];
+      });
+    } catch {
+      setLoadMoreError('More IPO records could not be loaded. Please try again.');
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   return (
     <main className="min-h-screen radar-interior radar-content bg-[#f7f6f1] px-6 py-12 text-[#20251f]">
@@ -150,6 +190,15 @@ export default function NewsClientPage({ initialIpos, initialError = '' }: { ini
               <button type="button" onClick={() => setPage((current) => Math.min(totalPages - 1, current + 1))} disabled={page >= totalPages - 1} className="border border-[#deded4] bg-white px-4 py-2 text-sm font-semibold text-[#686b62] transition hover:border-[#28734d] disabled:cursor-not-allowed disabled:opacity-40">Next</button>
             </div>
           </nav>
+        )}
+
+        {hasMore && (
+          <div className="mt-8 flex flex-col items-center gap-3">
+            {loadMoreError && <p role="alert" className="text-sm text-red-700">{loadMoreError}</p>}
+            <button type="button" onClick={() => void loadMore()} disabled={loadingMore} className="rounded-full bg-[#28734d] px-7 py-3 text-sm font-semibold text-white transition hover:bg-[#205b3d] disabled:opacity-50">
+              {loadingMore ? 'Loading more IPOs…' : 'Load more IPOs'}
+            </button>
+          </div>
         )}
 
         <section className="mt-12 border-t border-[#deded4] pt-8">
