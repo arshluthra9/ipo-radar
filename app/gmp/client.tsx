@@ -24,6 +24,16 @@ type GMPRecord = {
   ipo_type?: string | null;
 };
 
+const HISTORY_PAGE_SIZE = 150;
+
+function recentClosedStart() {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const [year, month, day] = [Number(values.year), Number(values.month), Number(values.day)];
+  const cutoff = new Date(Date.UTC(year, month - 1, day)); cutoff.setUTCDate(cutoff.getUTCDate() - 30);
+  return cutoff.toISOString().slice(0, 10);
+}
+
 function issuePrice(record: GMPRecord) {
   const direct = Number(record.issue_price);
   if (Number.isFinite(direct) && direct > 0) return direct;
@@ -61,13 +71,17 @@ function statusLabel(status: string | null) {
   return 'Unverified';
 }
 
-export default function GMPClientPage({ initialRecords, initialError = '' }: { initialRecords: GMPRecord[]; initialError?: string }) {
+export default function GMPClientPage({ initialRecords, initialHistoryOffset, initialHistoryHasMore, initialError = '' }: { initialRecords: GMPRecord[]; initialHistoryOffset: number; initialHistoryHasMore: boolean; initialError?: string }) {
   const [records, setRecords] = useState<GMPRecord[]>(initialRecords);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(initialError);
   const [search, setSearch] = useState('');
   const [showHistory, setShowHistory] = useState(false);
   const [ipoView, setIpoView] = useState<'active' | 'listed'>('active');
+  const [historyOffset, setHistoryOffset] = useState(initialHistoryOffset);
+  const [historyHasMore, setHistoryHasMore] = useState(initialHistoryHasMore);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -80,7 +94,7 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
         .gte('gmp_value', -10000)
         .lte('gmp_value', 10000)
         .order('last_seen_at', { ascending: false })
-        .limit(500);
+        .range(0, HISTORY_PAGE_SIZE - 1);
 
       if (gmpError) { logError('gmp.load_quotes', gmpError);
         if (!cancelled) {
@@ -120,7 +134,8 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
         .in('status', ['open', 'upcoming', 'closed'])
         .eq('is_duplicate', false)
         .neq('ipo_type', 'ncd')
-        .or('open_date.not.is.null,close_date.not.is.null,listing_date.not.is.null');
+        .or(`status.in.(open,upcoming),and(status.eq.closed,close_date.gte.${recentClosedStart()})`)
+        .limit(200);
       if (currentIposError) {
         if (!cancelled) {
           if (initial) {
@@ -154,6 +169,8 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
         const indiaToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
         const visibleMissing = missingQuoteRecords.filter((ipo) => !ipo.listing_date || ipo.listing_date > indiaToday);
         setRecords([...quoteRecords.filter((ipo) => ipo.ipo_type?.toLowerCase() !== 'ncd'), ...visibleMissing]);
+        setHistoryOffset((data || []).length);
+        setHistoryHasMore((data || []).length === HISTORY_PAGE_SIZE);
         setError('');
         setLoading(false);
       }
@@ -171,6 +188,50 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
       document.removeEventListener('visibilitychange', refreshIfVisible);
     };
   }, [initialError]);
+
+
+  async function loadMoreHistory() {
+    if (historyLoading || !historyHasMore) return;
+    setHistoryLoading(true);
+    setHistoryError('');
+    try {
+      const { data, error: quoteError } = await supabase
+        .from('ipo_gmp')
+        .select('id, ipo_id, gmp_value, source, source_url, recorded_at, source_recorded_at, last_seen_at, data_status')
+        .gte('gmp_value', -10000)
+        .lte('gmp_value', 10000)
+        .order('last_seen_at', { ascending: false })
+        .range(historyOffset, historyOffset + HISTORY_PAGE_SIZE - 1);
+      if (quoteError) throw quoteError;
+      const ids = Array.from(new Set((data || []).map((row) => row.ipo_id).filter((id): id is string => !!id)));
+      let companies: { id: string; company_name: string; slug: string | null; price_band: string | null; issue_price: string | number | null; status: string | null; listing_date: string | null; ipo_type: string | null }[] = [];
+      if (ids.length) {
+        const { data: ipoRows, error: ipoError } = await supabase
+          .from('ipos')
+          .select('id, company_name, slug, price_band, issue_price, status, listing_date, ipo_type')
+          .in('id', ids)
+          .eq('is_duplicate', false);
+        if (ipoError) throw ipoError;
+        companies = ipoRows || [];
+      }
+      const byId = new Map(companies.map((ipo) => [ipo.id, ipo]));
+      const nextRecords = (data || []).map((row) => ({
+        ...row,
+        ...(row.ipo_id && byId.has(row.ipo_id) ? byId.get(row.ipo_id) : {}),
+      })) as GMPRecord[];
+      setRecords((current) => {
+        const existing = new Set(current.map((record) => record.id));
+        return [...current, ...nextRecords.filter((record) => !existing.has(record.id))];
+      });
+      setHistoryOffset((current) => current + (data || []).length);
+      setHistoryHasMore((data || []).length === HISTORY_PAGE_SIZE);
+    } catch (loadError) {
+      logError('gmp.load_history', loadError);
+      setHistoryError('More GMP observations could not be loaded. Please try again.');
+    } finally {
+      setHistoryLoading(false);
+    }
+  }
 
   const latestRecords = useMemo(() => {
     const groups = new Map<string, GMPRecord[]>();
@@ -249,6 +310,7 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
   const quotedCount = activeRecords.filter((record) => record.sourceCount > 0).length;
   const contributingSources = new Set(activeRecords.flatMap((record) => record.sourceQuotes.map((quote) => quote.source).filter((source): source is string => !!source))).size;
   const staleCount = activeRecords.filter((record) => (record.historicalSourceCount > 0 && record.sourceCount === 0) || record.data_status === 'stale').length;
+  const historyRecords = records.filter((record) => !record.id.startsWith('missing-'));
 
   return (
     <main className="min-h-screen radar-interior radar-gmp bg-[#f5f5ef] text-[#17271f]">
@@ -395,16 +457,16 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
           >
             <span>
               <span className="block text-lg font-semibold">GMP observation history</span>
-              <span className="mt-1 block text-xs text-[#77796f]">Latest {records.length} source observations · last observed newest first</span>
+              <span className="mt-1 block text-xs text-[#77796f]">Latest {historyRecords.length} source observations · older records load only when requested</span>
             </span>
             <span className="text-sm font-semibold text-[#28734d]">{showHistory ? 'Hide history −' : 'View history +'}</span>
           </button>
           {showHistory && (
             <div className="border-t border-[#deded4]">
-              {records.length ? (
+              {historyRecords.length ? (
                 <>
                   <div className="space-y-3 p-4 md:hidden">
-                    {records.map((record) => (
+                    {historyRecords.map((record) => (
                       <article key={record.id} className="rounded-xl border border-[#e5e4dc] bg-white p-4">
                         <div className="flex items-start justify-between gap-3">
                           <p className="min-w-0 break-words text-sm font-semibold text-[#20392b]">{record.company_name || 'Unlinked IPO'}</p>
@@ -424,7 +486,7 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
                     <tr><th className="px-5 py-3">IPO</th><th className="px-5 py-3">GMP / share</th><th className="px-5 py-3">Source</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Source timestamp / first captured</th></tr>
                   </thead>
                   <tbody>
-                    {records.map((record) => (
+                    {historyRecords.map((record) => (
                       <tr key={record.id} className="border-t border-[#e5e4dc]">
                         <td className="px-5 py-3 font-medium">{record.company_name || 'Unlinked IPO'}</td>
                         <td className="px-5 py-3 tabular-nums">{record.gmp_value == null ? '—' : `₹${Number(record.gmp_value).toLocaleString('en-IN')}`}</td>
@@ -438,6 +500,14 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
                   </div>
                 </>
               ) : <p className="px-5 py-8 text-sm text-[#77796f]">No historical observations are available yet.</p>}
+              {historyError && <p role="alert" className="px-5 pt-4 text-sm text-red-700">{historyError}</p>}
+              {historyHasMore && (
+                <div className="flex justify-center border-t border-[#e5e4dc] px-5 py-5">
+                  <button type="button" onClick={() => void loadMoreHistory()} disabled={historyLoading} className="rounded-full border border-[#28734d] px-6 py-3 text-sm font-semibold text-[#28734d] hover:bg-[#edf3ed] disabled:opacity-50">
+                    {historyLoading ? 'Loading observations…' : 'Load more observations'}
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </section>

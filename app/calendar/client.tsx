@@ -62,12 +62,12 @@ function displayStatus(ipo: IPO) {
   return 'Status unavailable';
 }
 
-export default function CalendarClientPage({ initialIpos, initialTotal, initialError = '' }: { initialIpos: IPO[]; initialTotal: number; initialError?: string }) {
+export default function CalendarClientPage({ initialIpos, initialHasMore, initialError = '' }: { initialIpos: IPO[]; initialHasMore: boolean; initialError?: string }) {
   const [status, setStatus] = useState('Current & upcoming');
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [ipos, setIpos] = useState<IPO[]>(initialIpos);
-  const [total, setTotal] = useState(initialTotal);
+  const [hasMore, setHasMore] = useState(initialHasMore);
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(initialError);
@@ -86,11 +86,10 @@ export default function CalendarClientPage({ initialIpos, initialTotal, initialE
     let query = supabase
       .from('ipos')
       .select(
-        'id, company_name, slug, symbol, market, status, price_band, issue_size, open_date, close_date, listing_date, data_status',
-        { count: 'exact' }
+        'id, company_name, slug, symbol, market, status, price_band, issue_size, open_date, close_date, listing_date, data_status'
       )
       .order('open_date', { ascending: false, nullsFirst: false })
-      .range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
+      .range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
 
     query = query.eq('market', 'India').eq('is_duplicate', false);
 
@@ -109,15 +108,15 @@ export default function CalendarClientPage({ initialIpos, initialTotal, initialE
     const term = debouncedSearch.normalize('NFKC').replace(/[^a-zA-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
     if (term) query = query.or(`company_name.ilike.%${term}%,symbol.ilike.%${term}%`);
 
-    const { data, error: queryError, count } = await query;
+    const { data, error: queryError } = await query;
     if (queryError) {
       logError('calendar.load', queryError, { page, status });
       setError(queryError.message);
       setIpos([]);
-      setTotal(0);
+      setHasMore(false);
     } else {
-      setIpos((data || []) as IPO[]);
-      setTotal(count || 0);
+      setHasMore((data || []).length > PAGE_SIZE);
+      setIpos((data || []).slice(0, PAGE_SIZE) as IPO[]);
     }
     setLoading(false);
   }, [status, debouncedSearch, page]);
@@ -202,7 +201,6 @@ export default function CalendarClientPage({ initialIpos, initialTotal, initialE
     setPage(0);
   }
 
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
     <main className="min-h-screen radar-interior radar-calendar bg-[#f5f5ef] text-[#17271f]">
@@ -220,7 +218,7 @@ export default function CalendarClientPage({ initialIpos, initialTotal, initialE
           </div>
           <div className="border-l-2 border-[#28734d] pl-5">
             <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">Database results</p>
-            <p className="mt-2 text-2xl font-semibold">{loading ? 'Loading…' : total.toLocaleString('en-IN') + ' IPOs'}</p>
+            <p className="mt-2 text-2xl font-semibold">{loading ? 'Loading…' : `${ipos.length}${hasMore ? '+' : ''} loaded`}</p>
           </div>
         </div>
 
@@ -254,7 +252,7 @@ export default function CalendarClientPage({ initialIpos, initialTotal, initialE
               <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#28734d]">Indian market</p>
               <h2 className="mt-2 text-2xl font-semibold">{status === 'Current & upcoming' ? 'Current & upcoming IPO activity' : status + ' IPOs'}</h2>
             </div>
-            <span className="text-xs text-[#77796f]">{loading ? 'Loading records…' : `Showing ${ipos.length ? page * PAGE_SIZE + 1 : 0}–${page * PAGE_SIZE + ipos.length} of ${total.toLocaleString('en-IN')}`}</span>
+            <span className="text-xs text-[#77796f]">{loading ? 'Loading records…' : `Showing ${ipos.length ? page * PAGE_SIZE + 1 : 0}–${page * PAGE_SIZE + ipos.length} loaded`}</span>
           </div>
 
           <div className="mt-7 border-y border-[#d8d8cc]">
@@ -281,10 +279,10 @@ export default function CalendarClientPage({ initialIpos, initialTotal, initialE
           </div>
 
           <div className="mt-6 flex items-center justify-between gap-4">
-            <p className="text-xs text-[#77796f]">Page {page + 1} of {totalPages} · 25 records per page</p>
+            <p className="text-xs text-[#77796f]">Page {page + 1} · 25 records per page</p>
             <div className="flex gap-2">
               <button disabled={page === 0 || loading} onClick={() => setPage(p => Math.max(0, p - 1))} className="border border-[#d2d2c7] px-4 py-2 text-sm disabled:opacity-40">Previous</button>
-              <button disabled={page + 1 >= totalPages || loading} onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))} className="border border-[#d2d2c7] px-4 py-2 text-sm disabled:opacity-40">Next</button>
+              <button disabled={!hasMore || loading} onClick={() => setPage(p => p + 1)} className="border border-[#d2d2c7] px-4 py-2 text-sm disabled:opacity-40">Next</button>
             </div>
           </div>
         </div>

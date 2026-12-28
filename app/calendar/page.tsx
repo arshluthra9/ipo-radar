@@ -14,13 +14,13 @@ function recentClosedStart(today: string) {
 }
 export default async function CalendarPage() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL; const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return <CalendarClientPage initialIpos={[]} initialTotal={0} initialError="IPO records are temporarily unavailable." />;
+  if (!url || !key) return <CalendarClientPage initialIpos={[]} initialHasMore={false} initialError="IPO records are temporarily unavailable." />;
   const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   const today = indiaToday(); const yearStart = `${today.slice(0, 4)}-01-01`; const recentClosed = recentClosedStart(today);
-  const { data, error, count } = await supabase.from('ipos')
-    .select('id, company_name, slug, symbol, market, status, price_band, issue_size, open_date, close_date, listing_date, data_status', { count: 'exact' })
+  const { data, error } = await supabase.from('ipos')
+    .select('id, company_name, slug, symbol, market, status, price_band, issue_size, open_date, close_date, listing_date, data_status')
     .eq('market', 'India').eq('is_duplicate', false)
     .or(`and(status.eq.listed,listing_date.gte.${yearStart}),and(status.eq.closed,close_date.gte.${recentClosed}),and(status.eq.upcoming,open_date.gte.${today}),status.in.(open,ongoing),and(status.eq.unknown,open_date.gte.${today})`)
-    .order('open_date', { ascending: false, nullsFirst: false }).range(0, 24);
-  return <CalendarClientPage initialIpos={(data || []) as IPO[]} initialTotal={count || 0} initialError={error ? 'Could not load IPO calendar. Please try again.' : ''} />;
+    .order('open_date', { ascending: false, nullsFirst: false }).range(0, 25);
+  return <CalendarClientPage initialIpos={(data || []).slice(0, 25) as IPO[]} initialHasMore={(data || []).length > 25} initialError={error ? 'Could not load IPO calendar. Please try again.' : ''} />;
 }

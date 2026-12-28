@@ -31,17 +31,17 @@ export default function HomeClient({ initialIpos, initialTotal, initialError = '
     async function loadIPOs() {
       setLoading(true); setFeedError('');
       let query = supabase.from('ipos')
-        .select('id, company_name, slug, symbol, status, open_date, close_date, listing_date, price_band, issue_size, data_status', { count: 'exact' })
+        .select('id, company_name, slug, symbol, status, open_date, close_date, listing_date, price_band, issue_size, data_status')
         .eq('market', 'India').eq('is_duplicate', false)
         .order(activeTab === 'Listed' ? 'listing_date' : 'open_date', { ascending: activeTab === 'Listed' ? false : true, nullsFirst: false }).limit(5);
       const today = indiaToday();
       if (activeTab === 'Upcoming') query = query.gte('open_date', today).in('status', ['upcoming', 'unknown']);
       else if (activeTab === 'Ongoing') query = query.in('status', ['open', 'ongoing']);
       else query = query.eq('status', 'listed').gte('listing_date', currentYearStart());
-      const { data, error, count } = await query;
+      const { data, error } = await query;
       if (!cancelled) {
         if (error) { setFeedError('IPO records could not be loaded right now. Please try again shortly.'); setIpos([]); setTotal(0); }
-        else { setIpos((data || []) as HomeIPO[]); setTotal(count || 0); }
+        else { setIpos((data || []) as HomeIPO[]); setTotal((data || []).length); }
         setLoading(false);
       }
     }
@@ -78,7 +78,7 @@ export default function HomeClient({ initialIpos, initialTotal, initialError = '
           <Link href="/calendar" className="text-link">Full IPO calendar <span>↗</span></Link>
         </div>
         <div className="market-tabs" role="tablist" aria-label="IPO market status">
-          {['Upcoming', 'Ongoing', 'Listed'].map((tab) => <button key={tab} role="tab" aria-selected={activeTab === tab} onClick={() => setActiveTab(tab)} className={activeTab === tab ? 'market-tab active' : 'market-tab'}>{tab}<span>{activeTab === tab ? total.toLocaleString('en-IN') : ''}</span></button>)}
+          {['Upcoming', 'Ongoing', 'Listed'].map((tab) => <button key={tab} role="tab" aria-selected={activeTab === tab} onClick={() => setActiveTab(tab)} className={activeTab === tab ? 'market-tab active' : 'market-tab'}>{tab}<span>{activeTab === tab ? `${total} latest` : ''}</span></button>)}
         </div>
         <div className="ipo-list">
           {loading ? <div className="market-message">Loading the latest IPO records…</div> : feedError ? <div className="market-message error">{feedError}</div> : ipos.length ? ipos.map((ipo, index) => (
@@ -91,7 +91,7 @@ export default function HomeClient({ initialIpos, initialTotal, initialError = '
             </Link>
           )) : <div className="market-empty"><div className="empty-mark">◎</div><strong>No {activeTab.toLowerCase()} IPOs in this view.</strong><p>Try another market view or open the full calendar for more records.</p><Link href="/calendar" className="text-link">Open IPO calendar ↗</Link></div>}
         </div>
-        <div className="market-foot"><span>{loading ? 'Updating records…' : `Showing ${ipos.length} of ${total.toLocaleString('en-IN')} records in this view`}</span><span>Dates and issue details may change. Check each IPO’s source information.</span></div>
+        <div className="market-foot"><span>{loading ? 'Updating records…' : `Showing the latest ${ipos.length} records in this view`}</span><span>Dates and issue details may change. Check each IPO’s source information.</span></div>
       </section>
 
       <section className="radar-tools">

@@ -13,10 +13,10 @@ export default async function HomePage() {
   if (!url || !key) return <HomeClient initialIpos={[]} initialTotal={0} initialError="IPO records are temporarily unavailable." />;
   const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   const today = indiaToday();
-  const { data, error, count } = await supabase.from('ipos')
-    .select('id, company_name, slug, symbol, status, open_date, close_date, listing_date, price_band, issue_size, data_status', { count: 'exact' })
+  const { data, error } = await supabase.from('ipos')
+    .select('id, company_name, slug, symbol, status, open_date, close_date, listing_date, price_band, issue_size, data_status')
     .eq('market', 'India').eq('is_duplicate', false)
     .gte('open_date', today).in('status', ['upcoming', 'unknown'])
     .order('open_date', { ascending: true, nullsFirst: false }).limit(5);
-  return <HomeClient initialIpos={(data || []) as HomeIPO[]} initialTotal={count || 0} initialError={error ? 'IPO records are temporarily unavailable.' : ''} />;
+  return <HomeClient initialIpos={(data || []) as HomeIPO[]} initialTotal={(data || []).length} initialError={error ? 'IPO records are temporarily unavailable.' : ''} />;
 }
