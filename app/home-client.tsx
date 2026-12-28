@@ -53,7 +53,7 @@ export default function HomeClient({ initialIpos, initialTotal, initialError = '
     <main className="radar-home">
       <section className="lg-hero" aria-label="IPO RADAR">
         <div className="lg-art" aria-hidden="true" />
-        <div className="lg-pill"><span /> India&rsquo;s Premier IPO Intelligence Platform</div>
+        <div className="lg-pill"><span /> India&rsquo;s IPO Market Intelligence</div>
         <h1 className="lg-title">IPO <em>RADAR</em></h1>
         <h2 className="lg-tagline">See the opportunity.<br />Understand the risk.</h2>
         <p className="lg-intro">Track upcoming IPOs, monitor GMP, analyse listing<br /> performance and make informed decisions.</p>

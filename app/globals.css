@@ -2459,3 +2459,21 @@ html { scroll-padding-top: 104px; }
 @media (prefers-reduced-motion: reduce) {
   .radar-dock-indicator { transition: none!important; }
 }
+
+
+/* Pages with a wrapper as their first child also need clearance below the fixed dock. */
+@media (max-width: 900px) {
+  main.radar-interior:has(> div:first-child) {
+    padding-top: 104px!important;
+  }
+}
+@media (max-width: 600px) {
+  main.radar-interior:has(> div:first-child) {
+    padding-right: 16px!important;
+    padding-left: 16px!important;
+  }
+  main.radar-interior:has(> div:first-child) > div:first-child {
+    width: 100%;
+    min-width: 0;
+  }
+}

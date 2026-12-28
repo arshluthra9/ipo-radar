@@ -102,3 +102,8 @@ body { font-family:'Inter Variable',Inter,system-ui,sans-serif; }
   .radar-home .lg-title { font-size: clamp(46px, 13.5vw, 64px); }
   .radar-home .lg-intro { font-size: 14px; }
 }
+
+@media (max-width: 899px) {
+  .radar-home .lg-card { display: none; }
+  .radar-home .lg-art { order: 7; }
+}
