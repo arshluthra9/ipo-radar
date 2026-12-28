@@ -110,7 +110,7 @@ export default function LearnPage() {
       : filtered.findIndex((lesson) => lesson.index === selected);
 
   return (
-    <main className="min-h-screen radar-interior radar-content radar-learn bg-[#f7f6f1] px-6 py-12 text-[#20251f]">
+    <main className="min-h-screen radar-interior radar-content radar-learn bg-[#f7f6f1] px-4 py-8 sm:px-6 sm:py-12 text-[#20251f]">
       <div className="mx-auto max-w-7xl">
         <section className="learn-hero mb-12">
           <div className="learn-hero-copy">
@@ -197,7 +197,7 @@ export default function LearnPage() {
         </div>
 
         {activeLesson && selected !== null ? (
-          <section className="learn-reader rounded-2xl border border-[#dce8df] bg-white p-7 shadow-[0_8px_28px_rgba(30,75,44,0.05)] md:p-10">
+          <section className="learn-reader rounded-2xl border border-[#dce8df] bg-white p-5 shadow-[0_8px_28px_rgba(30,75,44,0.05)] sm:p-7 md:p-10">
             <button
               type="button"
               onClick={closeLesson}
@@ -266,7 +266,7 @@ export default function LearnPage() {
                 key={lesson.index}
                 type="button"
                 onClick={() => openLesson(lesson.index)}
-                className="learn-card rounded-2xl border border-[#dce8df] bg-white p-6 shadow-[0_6px_20px_rgba(30,75,44,0.04)] text-left transition hover:border-[#16a34a]"
+                className="learn-card rounded-2xl border border-[#dce8df] bg-white p-5 shadow sm:p-6-[0_6px_20px_rgba(30,75,44,0.04)] text-left transition hover:border-[#16a34a]"
               >
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-xs font-bold uppercase tracking-wider text-[#28734d]">

@@ -114,7 +114,7 @@ export default function DashboardPage() {
   ];
 
   return (
-    <main className="min-h-screen radar-interior radar-dashboard bg-[#f5f5ef] px-5 py-12 text-[#17271f]">
+    <main className="min-h-screen radar-interior radar-dashboard bg-[#f5f5ef] px-4 py-9 text-[#17271f] sm:px-5 sm:py-12">
       <div className="mx-auto max-w-7xl">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
           <div>
@@ -150,13 +150,13 @@ export default function DashboardPage() {
           {stats.map((stat) => (
             <div
               key={stat.label}
-              className="group border border-[#deded4] bg-white p-6 transition duration-200 hover:-translate-y-0.5 hover:border-[#b9cbbd] hover:shadow-sm"
+              className="group min-w-0 border border-[#deded4] bg-white p-5 transition duration-200 sm:p-6 hover:-translate-y-0.5 hover:border-[#b9cbbd] hover:shadow-sm"
             >
               <p className="text-sm font-medium text-[#77786f]">
                 {stat.label}
               </p>
               <p className="mt-4 text-2xl font-black sm:text-3xl">
-                {loading && stat.label !== 'Applications' ? <span className="inline-block h-8 w-16 animate-pulse rounded bg-[#e8e7df] align-middle" aria-label="Loading statistic" /> : stat.value}
+                {loading && stat.label !== 'Portfolio holdings' ? <span className="inline-block h-8 w-16 animate-pulse rounded bg-[#e8e7df] align-middle" aria-label="Loading statistic" /> : stat.value}
               </p>
               <p className="mt-2 text-xs leading-5 text-[#92938a]">
                 {stat.note}
@@ -171,7 +171,7 @@ export default function DashboardPage() {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-3">
-          <section className="border border-[#deded4] bg-white p-7 shadow-[0_1px_2px_rgba(32,37,31,0.03)] lg:col-span-2">
+          <section className="min-w-0 border border-[#deded4] bg-white p-5 shadow-[0_1px_2px_rgba(32,37,31,0.03)] sm:p-7 lg:col-span-2">
             <div className="mb-7">
               <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
                 Activity
@@ -198,7 +198,7 @@ export default function DashboardPage() {
             </p>
           </section>
 
-          <section className="border border-[#deded4] bg-white p-7 shadow-[0_1px_2px_rgba(32,37,31,0.03)]">
+          <section className="min-w-0 border border-[#deded4] bg-white p-5 shadow-[0_1px_2px_rgba(32,37,31,0.03)] sm:p-7">
             <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
               Quick access
             </p>
