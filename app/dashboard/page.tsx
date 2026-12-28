@@ -22,6 +22,7 @@ const formatINR = (amount: number) =>
 export default function DashboardPage() {
   const [watchlistCount, setWatchlistCount] = useState('—');
   const [portfolioValue, setPortfolioValue] = useState('—');
+  const [holdingsCount, setHoldingsCount] = useState('—');
   const [profitLoss, setProfitLoss] = useState('—');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -60,6 +61,7 @@ export default function DashboardPage() {
         setWatchlistCount(String(watchlistResult.count ?? 0));
 
         const holdings = portfolioResult.data || [];
+        setHoldingsCount(String(holdings.length));
 
         const invested = holdings.reduce(
           (sum, item) =>
