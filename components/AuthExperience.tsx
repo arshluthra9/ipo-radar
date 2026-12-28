@@ -18,6 +18,7 @@ export default function AuthExperience({ initialMode = 'login' }: AuthExperience
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [resetSending, setResetSending] = useState(false);
 
   function switchMode(next: 'login' | 'signup') {
     setMode(next);
@@ -37,6 +38,28 @@ export default function AuthExperience({ initialMode = 'login' }: AuthExperience
       return `${destination.pathname}${destination.search}${destination.hash}`;
     } catch {
       return '/dashboard';
+    }
+  }
+
+  async function handlePasswordReset() {
+    setError('');
+    setMessage('');
+    if (!email.trim()) {
+      setError('Enter your email address first, then choose Forgot password.');
+      return;
+    }
+    if (resetSending) return;
+    setResetSending(true);
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (resetError) throw resetError;
+      setMessage('If an account exists for this email, a password reset link will be sent. Check your inbox.');
+    } catch {
+      setError('We could not send a reset link right now. Please try again shortly.');
+    } finally {
+      setResetSending(false);
     }
   }
 
@@ -124,6 +147,7 @@ export default function AuthExperience({ initialMode = 'login' }: AuthExperience
               <label>Password<input type={showPassword ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} placeholder={mode === 'signup' ? 'At least 8 characters' : 'Enter your password'} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} minLength={mode === 'signup' ? 8 : 6} required disabled={loading} /></label>
               {mode === 'signup' && <label>Confirm password<input type={showPassword ? 'text' : 'password'} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="Enter your password again" autoComplete="new-password" minLength={8} required disabled={loading} /></label>}
               <label className="auth-show-password"><input type="checkbox" checked={showPassword} onChange={e => setShowPassword(e.target.checked)} disabled={loading} /> Show password</label>
+              {mode === 'login' && <button type="button" onClick={() => void handlePasswordReset()} disabled={resetSending || loading} className="-mt-2 text-left text-xs font-semibold text-[#28734d] underline underline-offset-2 disabled:opacity-50">{resetSending ? 'Sending reset link…' : 'Forgot password?'}</button>}
               {error && <p className="auth-feedback auth-error" role="alert">{error}</p>}
               {message && <p className="auth-feedback auth-success" role="status" aria-live="polite">{message}</p>}
               <button className="auth-submit" type="submit" disabled={loading}>{loading ? 'Please wait…' : mode === 'login' ? 'Sign in to IPO RADAR' : 'Create my account'}<span aria-hidden="true">↗</span></button>
