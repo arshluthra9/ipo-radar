@@ -161,6 +161,7 @@ export default function ComparePage() {
               </div>
             </div>
             <div className="mt-6 overflow-x-auto border-y border-[#d8d8cc]">
+          <p className="px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#89938b] md:hidden">Swipe horizontally to compare all IPO details</p>
               <table className="w-full min-w-[720px] table-fixed text-left text-sm">
                 <thead>
                   <tr className="border-b border-[#d8d8cc]">

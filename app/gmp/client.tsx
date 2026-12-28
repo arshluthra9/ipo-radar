@@ -256,7 +256,7 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
         <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">Research desk / Grey market</p>
         <div className="mt-6 flex flex-col justify-between gap-7 lg:flex-row lg:items-end">
           <div>
-            <h1 className="text-5xl font-semibold tracking-[-2px] sm:text-6xl">GMP Tracker<span className="text-[#28734d]">.</span></h1>
+            <h1 className="text-4xl font-semibold tracking-[-1.5px] sm:text-6xl sm:tracking-[-2px]">GMP Tracker<span className="text-[#28734d]">.</span></h1>
             <p className="mt-4 max-w-2xl text-base leading-7 text-[#686b62]">
               See the latest unofficial GMP quotes collected from multiple sources. The tracker checks sources automatically every four hours and refreshes this page every 30 minutes while it is open. When fresh quotes disagree, we show the range so you can judge the spread.
             </p>
@@ -400,8 +400,25 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
             <span className="text-sm font-semibold text-[#28734d]">{showHistory ? 'Hide history −' : 'View history +'}</span>
           </button>
           {showHistory && (
-            <div className="overflow-x-auto border-t border-[#deded4]">
+            <div className="border-t border-[#deded4]">
               {records.length ? (
+                <>
+                  <div className="space-y-3 p-4 md:hidden">
+                    {records.map((record) => (
+                      <article key={record.id} className="rounded-xl border border-[#e5e4dc] bg-white p-4">
+                        <div className="flex items-start justify-between gap-3">
+                          <p className="min-w-0 break-words text-sm font-semibold text-[#20392b]">{record.company_name || 'Unlinked IPO'}</p>
+                          <p className="shrink-0 text-sm font-bold tabular-nums text-[#28734d]">{record.gmp_value == null ? '—' : `₹${Number(record.gmp_value).toLocaleString('en-IN')}`}</p>
+                        </div>
+                        <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
+                          <div><p className="text-[10px] font-bold uppercase tracking-wider text-[#89938b]">Source</p><p className="mt-1 break-words">{record.source_url ? <a href={record.source_url} target="_blank" rel="noopener noreferrer" className="text-[#28734d] underline">{record.source || 'Source'}</a> : record.source || '—'}</p></div>
+                          <div><p className="text-[10px] font-bold uppercase tracking-wider text-[#89938b]">Status</p><p className="mt-1">{statusLabel(record.data_status)}</p></div>
+                          <div className="col-span-2"><p className="text-[10px] font-bold uppercase tracking-wider text-[#89938b]">Recorded</p><p className="mt-1 text-[#686b62]">{formatDate(record.source_recorded_at || record.recorded_at)}</p></div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                  <div className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[700px] text-left text-sm">
                   <thead className="bg-[#f0efe8] text-[10px] uppercase tracking-wider text-[#77796f]">
                     <tr><th className="px-5 py-3">IPO</th><th className="px-5 py-3">GMP / share</th><th className="px-5 py-3">Source</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Source timestamp / first captured</th></tr>
@@ -418,6 +435,8 @@ export default function GMPClientPage({ initialRecords, initialError = '' }: { i
                     ))}
                   </tbody>
                 </table>
+                  </div>
+                </>
               ) : <p className="px-5 py-8 text-sm text-[#77796f]">No historical observations are available yet.</p>}
             </div>
           )}
