@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { supabase } from '@/lib/supabase';
 
 function stageLabel(stage: string | null) {
   const labels: Record<string, string> = {
@@ -52,8 +53,10 @@ type IPO = {
   data_status: string | null;
 };
 
-export default function ExplorerClientPage({ initialIpos, initialError = '' }: { initialIpos: IPO[]; initialError?: string }) {
-  const [ipos] = useState<IPO[]>(initialIpos);
+export default function ExplorerClientPage({ initialIpos, initialTotal, initialError = '' }: { initialIpos: IPO[]; initialTotal: number; initialError?: string }) {
+  const [ipos, setIpos] = useState<IPO[]>(initialIpos);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState('');
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('Current & upcoming');
   const today = indiaToday();
@@ -61,6 +64,28 @@ export default function ExplorerClientPage({ initialIpos, initialError = '' }: {
   const upcomingCount = ipos.filter((ipo) => !!ipo.open_date && ipo.open_date > today && ipo.status !== 'listed').length;
   const pipelineCount = ipos.filter((ipo) => (ipo.status || '').toLowerCase() === 'upcoming' && !ipo.open_date).length;
   const loading = false;
+  const totalCount = initialTotal;
+
+  async function loadMore() {
+    if (loadingMore || ipos.length >= totalCount) return;
+    setLoadingMore(true);
+    setLoadMoreError('');
+    const today = indiaToday();
+    const yearStart = `${today.slice(0, 4)}-01-01`;
+    const recentClosed = recentClosedStart();
+    const { data, error } = await supabase.from('ipos')
+      .select('id, company_name, slug, symbol, market, ipo_type, status, source_stage, open_date, close_date, price_band, issue_size, data_status')
+      .eq('market', 'India').eq('is_duplicate', false)
+      .or(`and(status.eq.listed,listing_date.gte.${yearStart}),and(status.eq.closed,close_date.gte.${recentClosed}),status.in.(upcoming,open,ongoing),and(status.eq.unknown,open_date.gte.${today})`)
+      .order('created_at', { ascending: false })
+      .range(ipos.length, ipos.length + 23);
+    if (error) setLoadMoreError('More IPOs could not be loaded. Please try again.');
+    else if (data?.length) setIpos((current) => {
+      const existing = new Set(current.map((ipo) => ipo.id));
+      return [...current, ...(data as IPO[]).filter((ipo) => !existing.has(ipo.id))];
+    });
+    setLoadingMore(false);
+  }
   const error = initialError;
 
   const filteredIPOs = useMemo(() => {
@@ -110,7 +135,7 @@ export default function ExplorerClientPage({ initialIpos, initialError = '' }: {
 
           <div className="rounded-2xl border border-[#deded4] bg-white/80 px-5 py-4 shadow-sm sm:min-w-56">
             <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">India IPO directory</p>
-            <p className="mt-2 text-3xl font-semibold tabular-nums">{loading ? '—' : ipos.length}</p>
+            <p className="mt-2 text-3xl font-semibold tabular-nums">{loading ? '—' : totalCount}</p>
             <p className="mt-1 text-xs text-[#77796f]">Records in current coverage</p>
           </div>
         </div>
@@ -207,7 +232,7 @@ export default function ExplorerClientPage({ initialIpos, initialError = '' }: {
             <span className="text-xs text-[#77796f]">
               {loading
                 ? 'Loading records...'
-                : `${filteredIPOs.length} records found`}
+                : `${filteredIPOs.length} shown · ${totalCount} in directory`}
             </span>
           </div>
 
@@ -293,6 +318,16 @@ export default function ExplorerClientPage({ initialIpos, initialError = '' }: {
             )}
           </div>
         </section>
+
+          {!error && ipos.length < totalCount && (
+            <div className="flex flex-col items-center gap-3 border-b border-[#d8d8cc] px-4 py-8">
+              {loadMoreError && <p role="alert" className="text-sm text-red-700">{loadMoreError}</p>}
+              <button type="button" onClick={() => void loadMore()} disabled={loadingMore} className="rounded-full bg-[#28734d] px-7 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#205b3d] disabled:cursor-wait disabled:opacity-60">
+                {loadingMore ? 'Loading more IPOs…' : 'Load more companies'}
+              </button>
+              <p className="text-xs text-[#77796f]">Showing {ipos.length} of {totalCount} companies</p>
+            </div>
+          )}
 
         <div className="mt-14 grid gap-6 border-t border-[#deded4] pt-8 sm:grid-cols-3">
           {[
