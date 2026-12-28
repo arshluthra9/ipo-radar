@@ -76,3 +76,29 @@ body { font-family:'Inter Variable',Inter,system-ui,sans-serif; }
   .radar-navbar.on-home .radar-nav-link[href="/gmp"] { margin-left:calc(7*100cqw/1344); }
   .radar-navbar.on-home .radar-nav-actions { margin-left:auto; }
 }
+
+
+/* Mobile-first landing refinement: reserve room for the fixed navigation dock. */
+@media (max-width: 899px) {
+  .radar-home .lg-hero {
+    min-height: 0;
+    gap: 15px;
+    padding: calc(88px + env(safe-area-inset-top)) 20px 0;
+    overflow: hidden;
+  }
+  .radar-home .lg-pill { max-width: 100%; font-size: 12px; }
+  .radar-home .lg-title { margin-top: 3px; font-size: clamp(48px, 14vw, 82px); line-height: .98; }
+  .radar-home .lg-tagline { max-width: 100%; font-size: clamp(27px, 7.4vw, 39px); line-height: 1.12; }
+  .radar-home .lg-intro { max-width: 36rem; margin-top: 0; font-size: 15px; line-height: 1.65; }
+  .radar-home .lg-explore, .radar-home .lg-track { min-height: 52px; margin: 0; }
+  .radar-home .lg-card { min-height: 112px; border-radius: 14px; }
+  .radar-home .lg-ipo { height: 124px; }
+  .radar-home .lg-cmp { height: 108px; }
+  .radar-home .lg-art { height: clamp(210px, 62vw, 390px); margin-top: 2px; border-radius: 18px 18px 0 0; background-position: 64% center; }
+}
+@media (max-width: 480px) {
+  .radar-home .lg-hero { padding-right: 16px; padding-left: 16px; }
+  .radar-home .lg-pill { font-size: 10px; letter-spacing: .02em; }
+  .radar-home .lg-title { font-size: clamp(46px, 13.5vw, 64px); }
+  .radar-home .lg-intro { font-size: 14px; }
+}

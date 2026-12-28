@@ -2398,3 +2398,64 @@ html[data-theme="dark"] .radar-dock-divider { background:#3a5040; }
 @media(prefers-reduced-motion:reduce) {
  .radar-explorer section.mt-12 > .overflow-x-auto > a.grid {transition:none!important;}
 }
+
+
+/* LAUNCH RESPONSIVE PASS — shared mobile layout corrections */
+html { scroll-padding-top: 104px; }
+@media (max-width: 900px) {
+  .radar-dock-shell { width: calc(100vw - 24px)!important; max-width: 560px!important; }
+  .radar-dock { width: 100%; justify-content: space-between; }
+  .radar-interior > section:first-child { padding-top: 104px!important; }
+  .radar-interior > section:first-child > div { min-width: 0; }
+  .radar-interior h1 { overflow-wrap: anywhere; }
+  .radar-interior input:not([type=checkbox]), .radar-interior select, .radar-interior textarea { max-width: 100%; }
+  .radar-interior .overflow-x-auto, .radar-content .overflow-x-auto { max-width: 100%; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+}
+@media (max-width: 600px) {
+  .radar-dock-shell { top: max(8px,env(safe-area-inset-top))!important; bottom: auto!important; width: calc(100vw - 16px)!important; }
+  .radar-dock { --dock-slot: calc((100vw - 46px) / 6); width: 100%; height: 66px; padding: 5px; gap: 0; border-radius: 18px; }
+  .radar-dock-indicator { left: 5px; top: 7px; width: var(--dock-slot); height: 52px; }
+  .radar-dock-item { flex: 1 1 0; width: auto; min-width: 0; height: 52px; gap: 0; padding: 0 1px; }
+  .radar-dock-icon { width: 25px; height: 26px; }
+  .radar-dock-icon svg { width: 17px; height: 17px; }
+  .radar-dock-label { max-width: 100%; font-size: clamp(7px, 2.15vw, 9px); }
+  .radar-dock-popover { top: calc(100% + 9px); right: 0; width: min(340px,calc(100vw - 16px)); }
+  .radar-interior > section:first-child { padding: 104px 16px 36px!important; }
+  .radar-interior > section:first-child > div { gap: 18px!important; }
+  .radar-interior [class*="grid-cols-"] { min-width: 0; }
+  .radar-interior table { min-width: 620px; }
+  .radar-interior button, .radar-interior a[class*="button"] { min-height: 40px; }
+  .radar-interior input:not([type=checkbox]), .radar-interior select, .radar-interior textarea { min-height: 46px; font-size: 16px; }
+  .radar-home .radar-market, .radar-home .radar-tools { padding: 46px 16px; }
+  .radar-home .section-heading { align-items: flex-start; flex-direction: column; gap: 14px; }
+  .radar-home .section-heading h2 { font-size: clamp(31px, 9vw, 42px); }
+  .radar-home .section-heading p { font-size: 13px; }
+  .radar-home .market-tabs { display: flex; gap: 18px; overflow-x: auto; margin-top: 26px; padding-bottom: 0; scrollbar-width: none; }
+  .radar-home .market-tabs::-webkit-scrollbar { display: none; }
+  .radar-home .market-tab { flex: 0 0 auto; min-height: 44px; padding: 9px 2px 12px; white-space: nowrap; }
+  .radar-home .ipo-row { grid-template-columns: 23px minmax(0,1fr) 18px; gap: 8px; padding: 16px 0; }
+  .radar-home .ipo-company { min-width: 0; }
+  .radar-home .ipo-company strong { overflow-wrap: anywhere; font-size: 13px; }
+  .radar-home .ipo-company small { font-size: 9px; line-height: 1.5; }
+  .radar-home .ipo-dates, .radar-home .ipo-price { grid-column: 2; display: block; min-width: 0; }
+  .radar-home .ipo-dates { margin-top: 0; }
+  .radar-home .ipo-price { margin-top: -3px; }
+  .radar-home .ipo-arrow { grid-column: 3; grid-row: 1 / span 3; align-self: center; }
+  .radar-home .market-foot { flex-direction: column; gap: 7px; font-size: 9px; line-height: 1.55; }
+  .radar-home .tool-grid { grid-template-columns: 1fr; gap: 11px; margin-top: 26px; }
+  .radar-home .tool-card { min-height: 0; padding: 21px; border-radius: 16px; }
+  .radar-home .tool-card h3 { font-size: 17px; }
+  .radar-home .tool-card p { font-size: 12px; }
+  .radar-home .explain-inner { grid-template-columns: 1fr; gap: 24px; padding: 48px 18px; }
+  .radar-home .radar-explain h2 { font-size: clamp(37px, 11vw, 48px); }
+  .radar-home .radar-disclaimer { align-items: flex-start; flex-direction: column; gap: 10px; padding: 22px 16px; }
+  .radar-home .radar-disclaimer p { min-width: 0; font-size: 11px; }
+  .radar-home .radar-disclaimer a { white-space: normal; }
+  .radar-footer { padding-bottom: 100px!important; }
+  .radar-interior .overflow-x-auto { overflow-x: auto!important; }
+  .radar-interior .grid { min-width: 0; }
+  .radar-interior aside { position: static!important; top: auto!important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .radar-dock-indicator { transition: none!important; }
+}
