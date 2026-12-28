@@ -257,8 +257,8 @@ export default function CalendarClientPage({ initialIpos, initialTotal, initialE
             <span className="text-xs text-[#77796f]">{loading ? 'Loading records…' : `Showing ${ipos.length ? page * PAGE_SIZE + 1 : 0}–${page * PAGE_SIZE + ipos.length} of ${total.toLocaleString('en-IN')}`}</span>
           </div>
 
-          <div className="mt-7 overflow-x-auto border-y border-[#d8d8cc]">
-            <div className="grid min-w-[850px] grid-cols-5 gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.3px] text-[#77796f]">
+          <div className="mt-7 border-y border-[#d8d8cc]">
+            <div className="hidden grid-cols-5 gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.3px] text-[#77796f] md:grid">
               <span>Company</span><span>Issue period</span><span>Price band</span><span>Issue size</span><span>Status</span>
             </div>
             {loading ? (
@@ -270,9 +270,9 @@ export default function CalendarClientPage({ initialIpos, initialTotal, initialE
             ) : ipos.length === 0 ? (
               <div className="min-h-48 border-t border-[#d8d8cc] px-5 py-10 text-center"><h3 className="text-lg font-semibold">No matching IPOs found.</h3><p className="mt-2 text-sm text-[#77796f]">Try another status or search term.</p><p className="mt-2 text-sm text-[#77796f]">Looking for an older IPO? Broader historical coverage is planned for a future website update.</p></div>
             ) : ipos.map(ipo => (
-              <Link key={ipo.id} href={`/ipo/${encodeURIComponent(ipo.slug || ipo.id)}`} className="grid min-w-[850px] grid-cols-5 gap-4 border-t border-[#d8d8cc] py-5 transition hover:bg-[#eeeee6]">
-                <div><p className="font-semibold">{ipo.company_name}</p>{ipo.symbol && <p className="mt-1 text-xs text-[#77796f]">{ipo.symbol}</p>}</div>
-                <span className="text-sm">{displayDate(ipo.open_date)} – {displayDate(ipo.close_date)}</span>
+              <Link key={ipo.id} href={`/ipo/${encodeURIComponent(ipo.slug || ipo.id)}`} className="grid min-w-0 grid-cols-2 gap-3 border-t border-[#d8d8cc] px-3 py-5 transition hover:bg-[#eeeee6] sm:px-4 md:grid-cols-5 md:gap-4 md:px-0">
+                <div className="col-span-2 md:col-span-1"><p className="font-semibold">{ipo.company_name}</p>{ipo.symbol && <p className="mt-1 text-xs text-[#77796f]">{ipo.symbol}</p>}</div>
+                <span className="text-sm"><span className="mr-2 text-[10px] font-bold uppercase text-[#77796f] md:hidden">Dates</span>{displayDate(ipo.open_date)} – {displayDate(ipo.close_date)}</span>
                 <span className="text-sm">{ipo.price_band || '—'}</span>
                 <span className="text-sm">{ipo.issue_size != null ? Number(ipo.issue_size).toLocaleString('en-IN') : '—'}</span>
                 <span className="text-sm">{displayStatus(ipo)}{ipo.data_status === 'unverified' && <span className="mt-1 block text-[10px] uppercase tracking-wide text-[#a16b36]">Unverified source data</span>}</span>
