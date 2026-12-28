@@ -273,9 +273,9 @@ export default function CalendarClientPage({ initialIpos, initialTotal, initialE
               <Link key={ipo.id} href={`/ipo/${encodeURIComponent(ipo.slug || ipo.id)}`} className="grid min-w-0 grid-cols-2 gap-3 border-t border-[#d8d8cc] px-3 py-5 transition hover:bg-[#eeeee6] sm:px-4 md:grid-cols-5 md:gap-4 md:px-0">
                 <div className="col-span-2 md:col-span-1"><p className="font-semibold">{ipo.company_name}</p>{ipo.symbol && <p className="mt-1 text-xs text-[#77796f]">{ipo.symbol}</p>}</div>
                 <span className="text-sm"><span className="mr-2 text-[10px] font-bold uppercase text-[#77796f] md:hidden">Dates</span>{displayDate(ipo.open_date)} – {displayDate(ipo.close_date)}</span>
-                <span className="text-sm">{ipo.price_band || '—'}</span>
-                <span className="text-sm">{ipo.issue_size != null ? Number(ipo.issue_size).toLocaleString('en-IN') : '—'}</span>
-                <span className="text-sm">{displayStatus(ipo)}{ipo.data_status === 'unverified' && <span className="mt-1 block text-[10px] uppercase tracking-wide text-[#a16b36]">Unverified source data</span>}</span>
+                <span className="text-sm"><span className="mr-2 text-[10px] font-bold uppercase text-[#77796f] md:hidden">Price band</span>{ipo.price_band || '—'}</span>
+                <span className="text-sm"><span className="mr-2 text-[10px] font-bold uppercase text-[#77796f] md:hidden">Issue size</span>{ipo.issue_size != null ? Number(ipo.issue_size).toLocaleString('en-IN') : '—'}</span>
+                <span className="text-sm"><span className="mr-2 text-[10px] font-bold uppercase text-[#77796f] md:hidden">Status</span>{displayStatus(ipo)}{ipo.data_status === 'unverified' && <span className="mt-1 block text-[10px] uppercase tracking-wide text-[#a16b36]">Unverified source data</span>}</span>
               </Link>
             ))}
           </div>

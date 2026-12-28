@@ -268,9 +268,9 @@ export default function ExplorerClientPage({ initialIpos, initialError = '' }: {
                   </span>
 
                   <span className="text-sm"><span className="mr-2 text-[10px] font-bold uppercase text-[#77796f] md:hidden">Price</span>{ipo.price_band || '—'}</span>
-                  <span className="text-sm">{ipo.issue_size != null ? `₹${Number(ipo.issue_size).toLocaleString('en-IN')} Cr` : '—'}</span>
+                  <span className="text-sm"><span className="mr-2 text-[10px] font-bold uppercase text-[#77796f] md:hidden">Issue size</span>{ipo.issue_size != null ? `₹${Number(ipo.issue_size).toLocaleString('en-IN')} Cr` : '—'}</span>
 
-                  <span className="text-sm">
+                  <span className="text-sm"><span className="mr-2 text-[10px] font-bold uppercase text-[#77796f] md:hidden">Stage</span>
                     {ipo.status === 'listed' ? 'Listed' : ipo.status === 'open' || ipo.status === 'ongoing' ? 'Ongoing' : ipo.status === 'upcoming' ? (ipo.open_date && ipo.open_date > indiaToday() ? 'Upcoming' : stageLabel(ipo.source_stage)) : ipo.open_date && ipo.open_date > indiaToday() ? 'Upcoming' : ipo.status === 'closed' ? 'Closed' : ipo.status === 'unknown' ? stageLabel(ipo.source_stage) : 'Status unavailable'}
                     {ipo.data_status === 'unverified' && <span className="mt-1 block text-[9px] font-semibold uppercase tracking-wide text-[#a16b36]">Unverified source</span>}
                   </span>
