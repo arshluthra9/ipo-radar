@@ -18,7 +18,7 @@ function shortDate(value: string | null) {
 type HomeIPO = { id: string; company_name: string; slug: string | null; symbol: string | null; status: string | null; open_date: string | null; close_date: string | null; listing_date: string | null; price_band: string | null; issue_size: number | null; data_status: string | null };
 
 export default function HomeClient({ initialIpos, initialTotal, initialError = '' }: { initialIpos: HomeIPO[]; initialTotal: number; initialError?: string }) {
-  const [activeTab, setActiveTab] = useState('Upcoming');
+  const [activeTab, setActiveTab] = useState('Upcoming & Open');
   const [ipos, setIpos] = useState<HomeIPO[]>(initialIpos);
   const [total, setTotal] = useState(initialTotal);
   const [loading, setLoading] = useState(false);
@@ -35,7 +35,7 @@ export default function HomeClient({ initialIpos, initialTotal, initialError = '
         .eq('market', 'India').eq('is_duplicate', false)
         .order(activeTab === 'Listed' ? 'listing_date' : 'open_date', { ascending: activeTab === 'Listed' ? false : true, nullsFirst: false }).limit(5);
       const today = indiaToday();
-      if (activeTab === 'Upcoming') query = query.gte('open_date', today).in('status', ['upcoming', 'unknown']);
+      if (activeTab === 'Upcoming & Open') query = query.gte('open_date', today).in('status', ['upcoming', 'open', 'ongoing', 'unknown']);
       else if (activeTab === 'Ongoing') query = query.in('status', ['open', 'ongoing']);
       else query = query.eq('status', 'listed').gte('listing_date', currentYearStart());
       const { data, error } = await query;
@@ -78,14 +78,14 @@ export default function HomeClient({ initialIpos, initialTotal, initialError = '
           <Link href="/calendar" className="text-link">Full IPO calendar <span>↗</span></Link>
         </div>
         <div className="market-tabs" role="tablist" aria-label="IPO market status">
-          {['Upcoming', 'Ongoing', 'Listed'].map((tab) => <button key={tab} role="tab" aria-selected={activeTab === tab} onClick={() => setActiveTab(tab)} className={activeTab === tab ? 'market-tab active' : 'market-tab'}>{tab}<span>{activeTab === tab ? `${total} latest` : ''}</span></button>)}
+          {['Upcoming & Open', 'Ongoing', 'Listed'].map((tab) => <button key={tab} role="tab" aria-selected={activeTab === tab} onClick={() => setActiveTab(tab)} className={activeTab === tab ? 'market-tab active' : 'market-tab'}>{tab}<span>{activeTab === tab ? `${total} latest` : ''}</span></button>)}
         </div>
         <div className="ipo-list">
           {loading ? <div className="market-message">Loading the latest IPO records…</div> : feedError ? <div className="market-message error">{feedError}</div> : ipos.length ? ipos.map((ipo, index) => (
             <Link key={ipo.id} href={`/ipo/${encodeURIComponent(ipo.slug || ipo.id)}`} className="ipo-row">
               <span className="ipo-index">{String(index + 1).padStart(2, '0')}</span>
               <span className="ipo-company"><strong>{ipo.company_name}</strong><small>{ipo.symbol || 'Indian IPO'}{ipo.data_status === 'unverified' ? ' · Source data unverified' : ''}</small></span>
-              <span className="ipo-dates"><small>{activeTab === 'Listed' ? 'LISTED' : activeTab === 'Ongoing' ? 'ISSUE PERIOD' : 'OPENS'}</small><strong>{activeTab === 'Listed' ? shortDate(ipo.listing_date) : shortDate(ipo.open_date)}{activeTab !== 'Listed' && ipo.close_date ? ` – ${shortDate(ipo.close_date)}` : ''}</strong></span>
+              <span className="ipo-dates"><small>{activeTab === 'Listed' ? 'LISTED' : activeTab === 'Ongoing' ? 'ISSUE PERIOD' : ipo.status === 'open' || ipo.status === 'ongoing' ? 'OPEN NOW' : 'OPENS'}</small><strong>{activeTab === 'Listed' ? shortDate(ipo.listing_date) : shortDate(ipo.open_date)}{activeTab !== 'Listed' && ipo.close_date ? ` – ${shortDate(ipo.close_date)}` : ''}</strong></span>
               <span className="ipo-price"><small>PRICE BAND</small><strong>{ipo.price_band || 'To be announced'}</strong></span>
               <span className="ipo-arrow">↗</span>
             </Link>
