@@ -27,8 +27,17 @@ export default function AuthExperience({ initialMode = 'login' }: AuthExperience
 
   function getDestination() {
     const requested = new URLSearchParams(window.location.search).get('next');
-    if (requested?.startsWith('/') && !requested.startsWith('//') && !requested.startsWith('/\\\\')) return requested;
-    return '/dashboard';
+    if (!requested) return '/dashboard';
+
+    try {
+      // Resolve and validate the destination instead of trusting a leading slash.
+      // URL parsing also normalizes backslashes, preventing protocol-relative redirects.
+      const destination = new URL(requested, window.location.origin);
+      if (destination.origin !== window.location.origin) return '/dashboard';
+      return `${destination.pathname}${destination.search}${destination.hash}`;
+    } catch {
+      return '/dashboard';
+    }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
