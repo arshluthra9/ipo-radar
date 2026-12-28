@@ -1,6 +1,7 @@
 
 import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
+import InteractionSounds from '@/components/InteractionSounds';
 import Footer from '@/components/Footer';
 import '@fontsource-variable/inter';
 import './globals.css';
@@ -54,6 +55,7 @@ export default function RootLayout({
             ]).replace(/</g, '\\u003c'),
           }}
         />
+        <InteractionSounds />
         <Navbar />
         {children}
         <Footer />

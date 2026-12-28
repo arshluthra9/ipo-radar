@@ -46,6 +46,19 @@ export default function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [openMenu, setOpenMenu] = useState(false);
+  const [soundsEnabled, setSoundsEnabled] = useState(true);
+
+  useEffect(() => {
+    try { setSoundsEnabled(window.localStorage.getItem('ipo-radar-sounds') !== 'off'); } catch { setSoundsEnabled(true); }
+  }, []);
+
+  function toggleSounds() {
+    setSoundsEnabled(current => {
+      const next = !current;
+      try { window.localStorage.setItem('ipo-radar-sounds', next ? 'on' : 'off'); } catch {}
+      return next;
+    });
+  }
 
   useEffect(() => setOpenMenu(false), [pathname]);
 
@@ -130,6 +143,8 @@ export default function Navbar() {
               {(isLoggedIn || isAdmin) && <><div className="radar-dock-divider" /><p className="radar-dock-popover-label">YOUR WORKSPACE</p></>}
               {isLoggedIn && workspaceLinks.map(item => <Link key={item.href} href={item.href} onClick={() => setOpenMenu(false)} className={`radar-dock-popover-link ${isActive(item.href) ? 'active' : ''}`}>{item.name}</Link>)}
               {isAdmin && <><Link href="/admin" onClick={() => setOpenMenu(false)} className={`radar-dock-popover-link ${isActive('/admin') ? 'active' : ''}`}>Admin</Link><Link href="/admin/support" onClick={() => setOpenMenu(false)} className={`radar-dock-popover-link ${isActive('/admin/support') ? 'active' : ''}`}>Support Inbox</Link></>}
+              <div className="radar-dock-divider" />
+              <button type="button" role="switch" aria-checked={soundsEnabled} onClick={toggleSounds} className="radar-dock-popover-link">Sound effects <span style={{ float: 'right', color: soundsEnabled ? '#28734d' : '#888' }}>{soundsEnabled ? 'On' : 'Off'}</span></button>
               <div className="radar-dock-divider" />
               {isLoggedIn
                 ? <button type="button" disabled={loggingOut} onClick={handleSignOut} className="radar-dock-popover-link radar-dock-signout">{loggingOut ? 'Signing out…' : 'Sign out'}</button>
