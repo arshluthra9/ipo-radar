@@ -12,21 +12,16 @@ function recentClosedStart(today: string) {
   const cutoff = new Date(Date.UTC(year, month - 1, day)); cutoff.setUTCDate(cutoff.getUTCDate() - 30);
   return cutoff.toISOString().slice(0, 10);
 }
+const PAGE_SIZE = 24;
 export default async function ExplorerPage() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL; const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return <ExplorerClientPage initialIpos={[]} initialError="IPO records are temporarily unavailable." />;
+  if (!url || !key) return <ExplorerClientPage initialIpos={[]} initialTotal={0} initialError="IPO records are temporarily unavailable." />;
   const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   const today = indiaToday(); const yearStart = `${today.slice(0, 4)}-01-01`; const recentClosed = recentClosedStart(today);
-  const allRows: IPO[] = []; let offset = 0; let loadError = false;
-  while (true) {
-    const { data, error } = await supabase.from('ipos')
-      .select('id, company_name, slug, symbol, market, ipo_type, status, source_stage, open_date, close_date, price_band, issue_size, data_status')
-      .eq('market', 'India').eq('is_duplicate', false)
-      .or(`and(status.eq.listed,listing_date.gte.${yearStart}),and(status.eq.closed,close_date.gte.${recentClosed}),status.in.(upcoming,open,ongoing),and(status.eq.unknown,open_date.gte.${today})`)
-      .order('created_at', { ascending: false }).range(offset, offset + 999);
-    if (error) { loadError = true; break; }
-    const batch = (data || []) as IPO[]; allRows.push(...batch);
-    if (batch.length < 1000) break; offset += 1000;
-  }
-  return <ExplorerClientPage initialIpos={loadError ? [] : allRows} initialError={loadError ? 'IPO records could not be loaded right now. Please try again shortly.' : ''} />;
+  const { data, error, count } = await supabase.from('ipos')
+    .select('id, company_name, slug, symbol, market, ipo_type, status, source_stage, open_date, close_date, price_band, issue_size, data_status', { count: 'exact' })
+    .eq('market', 'India').eq('is_duplicate', false)
+    .or(`and(status.eq.listed,listing_date.gte.${yearStart}),and(status.eq.closed,close_date.gte.${recentClosed}),status.in.(upcoming,open,ongoing),and(status.eq.unknown,open_date.gte.${today})`)
+    .order('created_at', { ascending: false }).range(0, PAGE_SIZE - 1);
+  return <ExplorerClientPage initialIpos={(data || []) as IPO[]} initialTotal={count || 0} initialError={error ? 'IPO records could not be loaded right now. Please try again shortly.' : ''} />;
 }
