@@ -5,12 +5,17 @@ import { useMemo, useState } from 'react';
 type LessonSection = { heading: string; paragraphs: string[]; bullets?: string[]; example?: string };
 type Lesson = {
   category: string; title: string; level: string; sections: LessonSection[];
+  videos: { title: string; channel: string; url: string; note: string }[];
   takeaways: string[]; question: string; answers: string[]; correct: number; explanation: string;
 };
 
 const lessons: Lesson[] = [
   {
     category: 'IPO Basics', title: 'What is an IPO?', level: 'Beginner',
+    videos: [
+      { title: 'What is an IPO? IPO Kya Hota Hai?', channel: 'Groww', url: 'https://www.youtube.com/watch?v=yz0Qo8cAKJM', note: 'A beginner-friendly overview of the Indian IPO process, issue types and key terms.' },
+      { title: 'How Do IPOs Work in India?', channel: 'Drishti IAS', url: 'https://www.youtube.com/watch?v=sK5LeLsK_UA', note: 'A broader walkthrough covering SEBI, pricing, oversubscription and listing.' }
+    ],
     sections: [
       { heading: 'A private company becomes a public company',
         paragraphs: [
@@ -46,6 +51,10 @@ const lessons: Lesson[] = [
   },
   {
     category: 'IPO Basics', title: 'Fresh Issue vs Offer for Sale', level: 'Beginner',
+    videos: [
+      { title: 'What is an IPO? — Fresh Issue vs OFS', channel: 'Groww', url: 'https://www.youtube.com/watch?v=yz0Qo8cAKJM&t=160s', note: 'Jump to the section explaining where fresh-issue and OFS money goes.' },
+      { title: 'How Do IPOs Work in India?', channel: 'Drishti IAS', url: 'https://www.youtube.com/watch?v=sK5LeLsK_UA', note: 'Additional context on why companies and existing shareholders offer shares.' }
+    ],
     sections: [
       { heading: 'Two different flows of money',
         paragraphs: [
@@ -81,6 +90,10 @@ const lessons: Lesson[] = [
   },
   {
     category: 'IPO Basics', title: 'How IPO Allotment Works', level: 'Beginner',
+    videos: [
+      { title: 'How to Invest in IPO? Step-by-Step IPO Application Guide', channel: 'Kotak Neo', url: 'https://www.youtube.com/watch?v=Jq7duN7p0-M', note: 'Explains applying through UPI or ASBA and what happens during allotment.' },
+      { title: 'SEBI Investor Education: IPO Videos', channel: 'SEBI Investor', url: 'https://investor.sebi.gov.in/inv_aware_edu_videos.html', note: 'Official investor-awareness videos, including IPO application and ASBA topics.' }
+    ],
     sections: [
       { heading: 'Application is not the same as allotment',
         paragraphs: [
@@ -115,6 +128,10 @@ const lessons: Lesson[] = [
   },
   {
     category: 'Market Analysis', title: 'Understanding GMP', level: 'Intermediate',
+    videos: [
+      { title: 'What is Grey Market Premium (GMP)?', channel: 'Groww', url: 'https://www.youtube.com/watch?v=ohKdxHd6UVc', note: 'Explains GMP, grey-market terminology and why it is not an official listing price.' },
+      { title: 'How to Analyse an IPO — GMP, Subscription and FOMO', channel: 'Rajan Kumar', url: 'https://rajankumar.in/videos/vb2syQsF_2Q?play=1', note: 'A practical checklist on why GMP and subscription should not replace research.' }
+    ],
     sections: [
       { heading: 'What the grey market premium represents',
         paragraphs: [
@@ -149,6 +166,10 @@ const lessons: Lesson[] = [
   },
   {
     category: 'Market Analysis', title: 'IPO Subscription Explained', level: 'Beginner',
+    videos: [
+      { title: 'How Do IPOs Work in India? — Oversubscription explained', channel: 'Drishti IAS', url: 'https://www.youtube.com/watch?v=sK5LeLsK_UA', note: 'Covers demand beyond available shares and the IPO allocation process.' },
+      { title: 'What is an IPO? IPO Kya Hota Hai?', channel: 'Groww', url: 'https://www.youtube.com/watch?v=yz0Qo8cAKJM', note: 'Includes investor categories, subscription and allotment basics.' }
+    ],
     sections: [
       { heading: 'What subscription measures',
         paragraphs: [
@@ -182,6 +203,10 @@ const lessons: Lesson[] = [
   },
   {
     category: 'Company Research', title: 'Reading an IPO Prospectus', level: 'Intermediate',
+    videos: [
+      { title: 'How do I Analyse IPOs? Top 10 Analysis Parameters', channel: 'CA Rachana Ranade', url: 'https://www.youtube.com/watch?v=tbc8zLcbW5Q&t=178s', note: 'Includes where to find and how to approach an IPO’s RHP and disclosures.' },
+      { title: 'How to Analyse an IPO — 5-Step DRHP Checklist', channel: 'Rajan Kumar', url: 'https://rajankumar.in/videos/vb2syQsF_2Q?play=1', note: 'A focused checklist covering risk factors, financials and offer details.' }
+    ],
     sections: [
       { heading: 'The prospectus is the primary research document',
         paragraphs: [
@@ -215,6 +240,10 @@ const lessons: Lesson[] = [
   },
   {
     category: 'Company Research', title: 'Understanding IPO Valuation', level: 'Intermediate',
+    videos: [
+      { title: 'How do I Analyse IPOs? Top 10 Analysis Parameters', channel: 'CA Rachana Ranade', url: 'https://www.youtube.com/watch?v=tbc8zLcbW5Q&t=1199s', note: 'Jump to the valuation section, then compare the method with the chapter.' },
+      { title: 'How to Analyse an IPO — 5-Step DRHP Checklist', channel: 'Rajan Kumar', url: 'https://rajankumar.in/videos/vb2syQsF_2Q?play=1', note: 'Connects IPO valuation with peer comparison, financials and issue risks.' }
+    ],
     sections: [
       { heading: 'A good company can still be an expensive IPO',
         paragraphs: [
@@ -321,6 +350,18 @@ export default function LearnPage() {
             <section className="mt-7 rounded-2xl bg-[#183d2b] p-6 text-white sm:p-8">
               <p className="text-xs font-bold uppercase tracking-[.18em] text-[#b8dfb5]">Keep these in mind</p><h3 className="mt-2 text-2xl font-bold">Key takeaways</h3>
               <ul className="mt-5 space-y-3 text-sm leading-7 text-[#e2eee3]">{activeLesson.takeaways.map(item => <li key={item} className="flex gap-3"><span className="text-[#b8dfb5]">✓</span><span>{item}</span></li>)}</ul>
+            </section>
+            <section className="mt-8 rounded-2xl border border-[#dce8df] bg-white p-6 sm:p-8">
+              <p className="text-xs font-bold uppercase tracking-[.18em] text-[#28734d]">Watch &amp; learn</p>
+              <h3 className="mt-2 text-2xl font-bold">Videos for this chapter</h3>
+              <p className="mt-2 text-sm leading-6 text-[#686b62]">Selected resources that go deeper into this topic. Videos open on their original publisher's website.</p>
+              <div className="mt-5 grid gap-3 md:grid-cols-2">
+                {activeLesson.videos.map(video => <a key={video.url} href={video.url} target="_blank" rel="noopener noreferrer" className="group rounded-xl border border-[#e3e9df] bg-[#fbfcf9] p-4 transition hover:border-[#28734d] hover:bg-[#f1f6ef]">
+                  <div className="flex items-start gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e4f0e5] text-[#28734d]">▶</span><div className="min-w-0"><p className="font-bold leading-6 text-[#20251f] group-hover:text-[#28734d]">{video.title}</p><p className="mt-1 text-xs font-semibold text-[#28734d]">{video.channel}</p></div></div>
+                  <p className="mt-3 text-sm leading-6 text-[#686b62]">{video.note}</p>
+                  <p className="mt-4 text-xs font-bold text-[#28734d]">Watch video ↗</p>
+                </a>)}
+              </div>
             </section>
             <section className="mt-8 rounded-2xl border border-[#dce8df] bg-[#fbfcf9] p-6 sm:p-8">
               <p className="text-xs font-bold uppercase tracking-[.18em] text-[#28734d]">Check your understanding</p><h3 className="mt-2 text-xl font-bold">{activeLesson.question}</h3>
