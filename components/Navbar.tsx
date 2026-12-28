@@ -15,13 +15,10 @@ const primaryLinks = [
 
 const moreLinks = [
   { name: 'IPO Calendar', href: '/calendar' },
-  { name: 'Compare IPOs', href: '/compare' },
   { name: 'Subscription', href: '/subscription' },
+  { name: 'Compare IPOs', href: '/compare' },
   { name: 'Allotment', href: '/allotment' },
   { name: 'News', href: '/news' },
-  { name: 'How It Works', href: '/how-it-works' },
-  { name: 'Data & Sources', href: '/data-sources' },
-  { name: 'About IPO RADAR', href: '/about' },
 ];
 
 const workspaceLinks = [
