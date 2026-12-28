@@ -17,7 +17,7 @@ function recentClosedStart(today:string) {
 }
 export default async function NewsPage() {
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL; const key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
- if(!url||!key) return <NewsClientPage initialIpos={[]} initialError="IPO activity is temporarily unavailable."/>;
+ if(!url||!key) return <NewsClientPage initialIpos={[]} initialHasMore={false} initialError="IPO activity is temporarily unavailable."/>;
  const supabase=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
  const today=indiaToday(); const yearStart=`${today.slice(0,4)}-01-01`; const recentClosed=recentClosedStart(today);
  const {data,error}=await supabase.from('ipos')
