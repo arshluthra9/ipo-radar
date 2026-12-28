@@ -197,8 +197,8 @@ export default function ExplorerClientPage({ initialIpos, initialError = '' }: {
             </span>
           </div>
 
-          <div className="mt-7 overflow-x-auto border-y border-[#d8d8cc]">
-            <div className="grid min-w-[1000px] grid-cols-6 gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.3px] text-[#77796f]">
+          <div className="mt-7 border-y border-[#d8d8cc]">
+            <div className="hidden grid-cols-6 gap-4 py-4 text-[10px] font-bold uppercase tracking-[1.3px] text-[#77796f] md:grid">
               <span>Company</span>
               <span>Market</span>
               <span>IPO type</span>
@@ -248,9 +248,9 @@ export default function ExplorerClientPage({ initialIpos, initialError = '' }: {
                 <Link
                   key={ipo.id}
                   href={`/ipo/${encodeURIComponent(ipo.slug || ipo.id)}`}
-                  className="grid min-w-[1000px] grid-cols-6 gap-4 border-t border-[#d8d8cc] py-5 transition hover:bg-[#eeeee6]"
+                  className="grid min-w-0 grid-cols-2 gap-3 border-t border-[#d8d8cc] px-3 py-5 transition hover:bg-[#eeeee6] sm:px-4 md:grid-cols-6 md:gap-4 md:px-0"
                 >
-                  <div>
+                  <div className="col-span-2 md:col-span-1">
                     <p className="font-semibold">{ipo.company_name}</p>
                     {ipo.symbol && (
                       <p className="mt-1 text-xs text-[#77796f]">
@@ -259,15 +259,15 @@ export default function ExplorerClientPage({ initialIpos, initialError = '' }: {
                     )}
                   </div>
 
-                  <span className="text-sm">
+                  <span className="text-sm"><span className="mr-2 text-[10px] font-bold uppercase text-[#77796f] md:hidden">Market</span>
                     {ipo.market || 'India'}
                   </span>
 
-                  <span className="text-sm">
+                  <span className="text-sm"><span className="mr-2 text-[10px] font-bold uppercase text-[#77796f] md:hidden">Type</span>
                     {ipo.ipo_type || 'Not specified'}
                   </span>
 
-                  <span className="text-sm">{ipo.price_band || '—'}</span>
+                  <span className="text-sm"><span className="mr-2 text-[10px] font-bold uppercase text-[#77796f] md:hidden">Price</span>{ipo.price_band || '—'}</span>
                   <span className="text-sm">{ipo.issue_size != null ? `₹${Number(ipo.issue_size).toLocaleString('en-IN')} Cr` : '—'}</span>
 
                   <span className="text-sm">
