@@ -12,16 +12,16 @@ function recentClosedStart(today: string) {
   const cutoff = new Date(Date.UTC(year, month - 1, day)); cutoff.setUTCDate(cutoff.getUTCDate() - 30);
   return cutoff.toISOString().slice(0, 10);
 }
-const PAGE_SIZE = 24;
+const PAGE_SIZE = 25;
 export default async function ExplorerPage() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL; const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return <ExplorerClientPage initialIpos={[]} initialTotal={0} initialError="IPO records are temporarily unavailable." />;
+  if (!url || !key) return <ExplorerClientPage initialIpos={[]} initialHasMore={false} initialError="IPO records are temporarily unavailable." />;
   const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   const today = indiaToday(); const yearStart = `${today.slice(0, 4)}-01-01`; const recentClosed = recentClosedStart(today);
   const { data, error, count } = await supabase.from('ipos')
-    .select('id, company_name, slug, symbol, market, ipo_type, status, source_stage, open_date, close_date, price_band, issue_size, data_status', { count: 'exact' })
+    .select('id, company_name, slug, symbol, market, ipo_type, status, source_stage, open_date, close_date, price_band, issue_size, data_status')
     .eq('market', 'India').eq('is_duplicate', false)
     .or(`and(status.eq.listed,listing_date.gte.${yearStart}),and(status.eq.closed,close_date.gte.${recentClosed}),status.in.(upcoming,open,ongoing),and(status.eq.unknown,open_date.gte.${today})`)
-    .order('created_at', { ascending: false }).range(0, PAGE_SIZE - 1);
-  return <ExplorerClientPage initialIpos={(data || []) as IPO[]} initialTotal={count || 0} initialError={error ? 'IPO records could not be loaded right now. Please try again shortly.' : ''} />;
+    .order('created_at', { ascending: false }).range(0, PAGE_SIZE);
+  return <ExplorerClientPage initialIpos={(data || []).slice(0, PAGE_SIZE) as IPO[]} initialHasMore={(data || []).length > PAGE_SIZE} initialError={error ? 'IPO records could not be loaded right now. Please try again shortly.' : ''} />;
 }
