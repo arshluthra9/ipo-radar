@@ -354,7 +354,7 @@ export default function LearnPage() {
             <section className="mt-8 rounded-2xl border border-[#dce8df] bg-white p-6 sm:p-8">
               <p className="text-xs font-bold uppercase tracking-[.18em] text-[#28734d]">Watch &amp; learn</p>
               <h3 className="mt-2 text-2xl font-bold">Videos for this chapter</h3>
-              <p className="mt-2 text-sm leading-6 text-[#686b62]">Selected resources that go deeper into this topic. Videos open on their original publisher's website.</p>
+              <p className="mt-2 text-sm leading-6 text-[#686b62]">Selected resources that go deeper into this topic. Videos open on their original publisher&apos;s website.</p>
               <div className="mt-5 grid gap-3 md:grid-cols-2">
                 {activeLesson.videos.map(video => <a key={video.url} href={video.url} target="_blank" rel="noopener noreferrer" className="group rounded-xl border border-[#e3e9df] bg-[#fbfcf9] p-4 transition hover:border-[#28734d] hover:bg-[#f1f6ef]">
                   <div className="flex items-start gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e4f0e5] text-[#28734d]">▶</span><div className="min-w-0"><p className="font-bold leading-6 text-[#20251f] group-hover:text-[#28734d]">{video.title}</p><p className="mt-1 text-xs font-semibold text-[#28734d]">{video.channel}</p></div></div>
