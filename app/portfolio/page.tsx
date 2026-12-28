@@ -380,7 +380,33 @@ export default function PortfolioPage() {
                 </p>
               </div>
             ) : (
-              <div className="mt-5 overflow-x-auto">
+              <div className="mt-5 space-y-3 md:hidden">
+                {holdings.map((item) => {
+                  const investedAmount = Number(item.shares) * Number(item.buy_price);
+                  const value = Number(item.shares) * Number(item.current_price);
+                  const gain = value - investedAmount;
+                  return (
+                    <article key={item.id} className="rounded-xl border border-[#dfe5dc] bg-[#fbfcf9] p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <h3 className="min-w-0 break-words font-semibold text-[#20392b]">{item.company_name}</h3>
+                        <span className={`shrink-0 text-sm font-bold tabular-nums ${gain >= 0 ? 'text-[#28734d]' : 'text-[#a16b36]'}`}>
+                          {gain > 0 ? '+' : gain < 0 ? '−' : ''}{formatINR(Math.abs(gain))}
+                        </span>
+                      </div>
+                      <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+                        <div><p className="text-[10px] font-bold uppercase tracking-wider text-[#89938b]">Shares</p><p className="mt-1 font-medium tabular-nums">{item.shares}</p></div>
+                        <div><p className="text-[10px] font-bold uppercase tracking-wider text-[#89938b]">Buy price</p><p className="mt-1 font-medium tabular-nums">{formatINR(Number(item.buy_price))}</p></div>
+                        <div><p className="text-[10px] font-bold uppercase tracking-wider text-[#89938b]">Current value</p><p className="mt-1 font-medium tabular-nums">{formatINR(value)}</p></div>
+                        <div><p className="text-[10px] font-bold uppercase tracking-wider text-[#89938b]">Invested</p><p className="mt-1 font-medium tabular-nums">{formatINR(investedAmount)}</p></div>
+                      </div>
+                      <button type="button" disabled={removingId === item.id} onClick={() => removeHolding(item.id)} className="mt-4 min-h-10 text-xs font-semibold text-[#a16b36] underline underline-offset-4 disabled:opacity-50">
+                        {removingId === item.id ? 'Removing…' : 'Remove holding'}
+                      </button>
+                    </article>
+                  );
+                })}
+              </div>
+              <div className="mt-5 hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[650px] text-left text-sm">
                   <thead>
                     <tr className="border-b border-[#deded4] text-[10px] font-bold uppercase tracking-wider text-[#77796f]">
