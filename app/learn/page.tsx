@@ -300,7 +300,7 @@ export default function LearnPage() {
 
         <div className="mb-7"><p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">YOUR CURRICULUM</p><h2 className="mt-2 text-2xl font-bold">Build your IPO research skills.</h2></div>
         <div className="learn-filters mb-7 flex flex-wrap gap-2" aria-label="Lesson categories">
-          {categories.map(item => <button key={item} type="button" onClick={() => { setCategory(item); closeLesson(); }} aria-pressed={category === item} className={\`border px-4 py-2 text-sm font-semibold transition \${category === item ? 'border-[#28734d] bg-[#28734d] text-white' : 'border-[#deded4] bg-white text-[#686b62] hover:border-[#16a34a]'}\`}>{item}</button>)}
+          {categories.map(item => <button key={item} type="button" onClick={() => { setCategory(item); closeLesson(); }} aria-pressed={category === item} className={`border px-4 py-2 text-sm font-semibold transition ${category === item ? 'border-[#28734d] bg-[#28734d] text-white' : 'border-[#deded4] bg-white text-[#686b62] hover:border-[#16a34a]'}`}>{item}</button>)}
         </div>
 
         {activeLesson && selected !== null ? (
@@ -324,8 +324,8 @@ export default function LearnPage() {
             </section>
             <section className="mt-8 rounded-2xl border border-[#dce8df] bg-[#fbfcf9] p-6 sm:p-8">
               <p className="text-xs font-bold uppercase tracking-[.18em] text-[#28734d]">Check your understanding</p><h3 className="mt-2 text-xl font-bold">{activeLesson.question}</h3>
-              <div className="mt-5 grid gap-3">{activeLesson.answers.map((option, index) => <button key={option} type="button" onClick={() => setAnswer(index)} className={\`rounded-xl border p-4 text-left text-sm transition \${answer === index ? index === activeLesson.correct ? 'border-[#28734d] bg-[#edf5ef] text-[#1e5938]' : 'border-[#c66b5b] bg-[#fff2ef] text-[#8d4035]' : 'border-[#e0e7dd] bg-white text-[#4e5a50] hover:border-[#28734d]'}\`}><span className="mr-3 font-bold">{String.fromCharCode(65 + index)}.</span>{option}</button>)}</div>
-              {answer !== null && <div className={\`mt-5 rounded-xl p-4 text-sm leading-7 \${answer === activeLesson.correct ? 'bg-[#edf5ef] text-[#24583a]' : 'bg-[#fff2ef] text-[#8d4035]'}\`}><strong>{answer === activeLesson.correct ? 'Correct.' : 'Not quite.'}</strong> {activeLesson.explanation}</div>}
+              <div className="mt-5 grid gap-3">{activeLesson.answers.map((option, index) => <button key={option} type="button" onClick={() => setAnswer(index)} className={`rounded-xl border p-4 text-left text-sm transition ${answer === index ? index === activeLesson.correct ? 'border-[#28734d] bg-[#edf5ef] text-[#1e5938]' : 'border-[#c66b5b] bg-[#fff2ef] text-[#8d4035]' : 'border-[#e0e7dd] bg-white text-[#4e5a50] hover:border-[#28734d]'}`}><span className="mr-3 font-bold">{String.fromCharCode(65 + index)}.</span>{option}</button>)}</div>
+              {answer !== null && <div className={`mt-5 rounded-xl p-4 text-sm leading-7 ${answer === activeLesson.correct ? 'bg-[#edf5ef] text-[#24583a]' : 'bg-[#fff2ef] text-[#8d4035]'}`}><strong>{answer === activeLesson.correct ? 'Correct.' : 'Not quite.'}</strong> {activeLesson.explanation}</div>}
             </section>
             <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#deded4] pt-6">
               <button type="button" onClick={() => changeLesson(-1)} disabled={currentPosition <= 0} className="rounded-full border border-[#dce8df] bg-white px-5 py-3 text-sm font-semibold text-[#24583a] transition hover:border-[#16a34a] hover:bg-[#edf5ef] disabled:cursor-not-allowed disabled:opacity-40">← Previous lesson</button>
