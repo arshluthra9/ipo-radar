@@ -56,6 +56,10 @@ export default function ExplorerClientPage({ initialIpos, initialError = '' }: {
   const [ipos] = useState<IPO[]>(initialIpos);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('Current & upcoming');
+  const today = indiaToday();
+  const currentCount = ipos.filter((ipo) => ['open', 'ongoing'].includes((ipo.status || '').toLowerCase())).length;
+  const upcomingCount = ipos.filter((ipo) => !!ipo.open_date && ipo.open_date > today && ipo.status !== 'listed').length;
+  const pipelineCount = ipos.filter((ipo) => (ipo.status || '').toLowerCase() === 'upcoming' && !ipo.open_date).length;
   const loading = false;
   const error = initialError;
 
@@ -89,7 +93,7 @@ export default function ExplorerClientPage({ initialIpos, initialError = '' }: {
 
   return (
     <main className="min-h-screen radar-interior radar-explorer bg-[#f5f5ef] text-[#17271f]">
-      <section className="mx-auto max-w-7xl px-6 py-16">
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16">
         <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
           Research desk / Discovery
         </p>
@@ -100,22 +104,32 @@ export default function ExplorerClientPage({ initialIpos, initialError = '' }: {
               IPO Explorer<span className="text-[#28734d]">.</span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-7 text-[#686b62]">
-              Explore companies entering public markets. Search, compare and
-              investigate IPO opportunities across India.
+              One clear view of India’s IPO pipeline. Find live issues, see what is coming next and follow companies still moving through the filing process.
             </p>
           </div>
 
-          <div className="border-l-2 border-[#28734d] pl-5">
-            <p className="text-xs uppercase tracking-[1.5px] text-[#77796f]">
-              Current market coverage
-            </p>
-            <p className="mt-2 text-2xl font-semibold">
-              {loading ? 'Loading...' : `${ipos.length} current-scope records`}
-            </p>
+          <div className="rounded-2xl border border-[#deded4] bg-white/80 px-5 py-4 shadow-sm sm:min-w-56">
+            <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#77796f]">India IPO directory</p>
+            <p className="mt-2 text-3xl font-semibold tabular-nums">{loading ? '—' : ipos.length}</p>
+            <p className="mt-1 text-xs text-[#77796f]">Records in current coverage</p>
           </div>
         </div>
 
-        <div className="mt-10 border border-[#d8d8cc] bg-[#eeede6] px-5 py-4 text-sm leading-6 text-[#686b62]">
+        <div className="mt-8 grid gap-3 sm:grid-cols-3">
+          {[
+            { label: 'Open now', value: currentCount, note: 'Applications are underway' },
+            { label: 'Upcoming', value: upcomingCount, note: 'Opening dates announced' },
+            { label: 'Filing pipeline', value: pipelineCount, note: 'Dates not announced yet' },
+          ].map((item) => (
+            <div key={item.label} className="rounded-2xl border border-[#deded4] bg-white/80 p-5 shadow-sm">
+              <p className="text-[10px] font-bold uppercase tracking-[1.5px] text-[#77796f]">{item.label}</p>
+              <p className="mt-2 text-3xl font-semibold tabular-nums">{item.value}</p>
+              <p className="mt-1 text-xs text-[#77796f]">{item.note}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-6 rounded-2xl border border-[#d8d8cc] bg-[#eeede6] px-5 py-4 text-sm leading-6 text-[#686b62]">
           IPO RADAR currently focuses on upcoming, active and current-year IPOs. Early-stage pipeline records show their filing stage; issue dates may be announced later. Broader historical coverage will be added in a future website update.
         </div>
 
@@ -160,7 +174,7 @@ export default function ExplorerClientPage({ initialIpos, initialError = '' }: {
                     type="button"
                     aria-pressed={category === item}
                     onClick={() => setCategory(item)}
-                    className={`border px-4 py-3 text-xs font-semibold transition ${
+                    className={`rounded-full border px-4 py-2.5 text-xs font-semibold transition ${
                       category === item
                         ? 'border-[#20251f] bg-[#20251f] text-white'
                         : 'border-[#d5d5ca] hover:border-[#20251f]'
@@ -186,7 +200,7 @@ export default function ExplorerClientPage({ initialIpos, initialError = '' }: {
                 Company database
               </p>
               <h2 className="mt-2 text-2xl font-semibold">
-                Explore the market
+                Find an IPO
               </h2>
             </div>
 

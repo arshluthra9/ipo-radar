@@ -116,7 +116,7 @@ export default function AnalyzerPage() {
 
   return (
     <main className="min-h-screen radar-interior radar-analyzer bg-[#f5f5ef] text-[#17271f]">
-      <section className="mx-auto max-w-7xl px-6 py-14 sm:py-20">
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16">
         <p className="text-xs font-bold uppercase tracking-[2.5px] text-[#28734d]">
           Research tools / Analyzer
         </p>
@@ -128,12 +128,11 @@ export default function AnalyzerPage() {
             </h1>
 
             <p className="mt-5 max-w-xl text-base leading-7 text-[#686b62]">
-              Explore issue pricing, estimated listing scenarios and potential
-              gains using your own inputs.
+              Build a simple what-if scenario using issue price, lot size and an unofficial GMP indication. Start with an IPO from our directory or enter the details yourself.
             </p>
 
-            <div className="mt-10 border-y border-[#deded4] py-8">
-              <div className="mb-8 border-b border-[#deded4] pb-7">
+            <div className="mt-8 rounded-2xl border border-[#deded4] bg-white/70 p-5 sm:p-7">
+              <div className="mb-7 border-b border-[#deded4] pb-6">
                 <label htmlFor="ipo-lookup" className="text-xs font-bold uppercase tracking-wider text-[#686b62]">
                   Find an IPO in the database
                 </label>
@@ -271,8 +270,8 @@ export default function AnalyzerPage() {
             </p>
           </div>
 
-          <aside className="h-fit border border-[#deded4] bg-[#eeede6] p-7 sm:p-9">
-            <p className="text-xs font-bold uppercase tracking-[2px] text-[#28734d]">
+          <aside className="h-fit overflow-hidden rounded-3xl border border-[#173b2a] bg-[#183d2b] p-6 text-white shadow-xl sm:sticky sm:top-24 sm:p-8">
+            <p className="text-xs font-bold uppercase tracking-[2px] text-[#a9d3b6]">
               Your calculation
             </p>
 
@@ -280,13 +279,13 @@ export default function AnalyzerPage() {
               {company.trim() || 'IPO overview'}
             </h2>
 
-            <p className="mt-1 text-xs text-[#77796f]">
-              Indian market · Based on your inputs
+            <p className="mt-1 text-xs text-white/65">
+              India · Illustrative calculation from your inputs
             </p>
 
-            <div className="mt-8 space-y-5 border-y border-[#d4d4c9] py-6">
+            <div className="mt-7 space-y-5 border-y border-white/15 py-6">
               <div className="flex justify-between gap-4 text-sm">
-                <span className="text-[#77796f]">Estimated listing price</span>
+                <span className="text-white/65">Estimated listing price</span>
                 <strong>
                   {valid ? formatAmount(estimatedListing) : '—'}
                 </strong>
@@ -309,14 +308,14 @@ export default function AnalyzerPage() {
               </div>
             </div>
 
-            <div className="mt-7">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#77796f]">
+            <div className="mt-7 rounded-2xl bg-white/8 p-5">
+              <p className="text-xs font-bold uppercase tracking-wider text-white/65">
                 Estimated gain / loss per lot
               </p>
 
               <p
                 className={`mt-2 text-4xl font-semibold tracking-tight ${
-                  estimatedGain < 0 ? 'text-[#a16b36]' : 'text-[#28734d]'
+                  estimatedGain < 0 ? 'text-[#f2c48f]' : 'text-[#a9d3b6]'
                 }`}
               >
                 {valid
@@ -324,7 +323,7 @@ export default function AnalyzerPage() {
                   : '—'}
               </p>
 
-              <p className="mt-3 text-xs leading-5 text-[#77796f]">
+              <p className="mt-3 text-xs leading-5 text-white/60">
                 Illustrative estimate only. Actual listing price, charges,
                 taxes and market conditions may differ.
               </p>
