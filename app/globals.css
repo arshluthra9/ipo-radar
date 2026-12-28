@@ -2513,3 +2513,32 @@ html { scroll-padding-top: 104px; }
   main.radar-interior > div:first-child,
   main.radar-interior > section:first-child { padding-right:12px!important; padding-left:12px!important; }
 }
+
+
+/* Mobile dock: keep the active-page marker aligned to the same six equal navigation slots. */
+@media (max-width: 600px) {
+  .radar-dock {
+    --dock-slot: calc((100vw - 28px) / 6);
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .radar-dock > .radar-dock-item,
+  .radar-dock-more {
+    width: 100%;
+    min-width: 0;
+  }
+  .radar-dock > .radar-dock-item {
+    flex: none;
+  }
+  .radar-dock-more > .radar-dock-item {
+    width: 100%;
+    min-width: 0;
+  }
+  .radar-dock-indicator {
+    left: 5px;
+    top: 7px;
+    width: var(--dock-slot);
+    height: 52px;
+    transform: translateX(calc(var(--dock-slot) * var(--active-index, 0)));
+  }
+}
