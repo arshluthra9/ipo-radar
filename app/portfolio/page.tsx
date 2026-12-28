@@ -380,7 +380,8 @@ export default function PortfolioPage() {
                 </p>
               </div>
             ) : (
-              <div className="mt-5 space-y-3 md:hidden">
+              <div className="mt-5">
+                <div className="space-y-3 md:hidden">
                 {holdings.map((item) => {
                   const investedAmount = Number(item.shares) * Number(item.buy_price);
                   const value = Number(item.shares) * Number(item.current_price);
@@ -406,7 +407,7 @@ export default function PortfolioPage() {
                   );
                 })}
               </div>
-              <div className="mt-5 hidden overflow-x-auto md:block">
+              <div className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[650px] text-left text-sm">
                   <thead>
                     <tr className="border-b border-[#deded4] text-[10px] font-bold uppercase tracking-wider text-[#77796f]">
@@ -467,6 +468,7 @@ export default function PortfolioPage() {
                     })}
                   </tbody>
                 </table>
+              </div>
               </div>
             )}
           </section>
