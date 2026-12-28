@@ -22,6 +22,7 @@ type SubscriptionRow = {
 };
 
 const PAGE_SIZE = 25;
+const HISTORY_PAGE_SIZE = 100;
 
 function formatDate(value: string | null) {
   if (!value) return '—';
@@ -29,81 +30,69 @@ function formatDate(value: string | null) {
   return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
 }
 
-export default function SubscriptionClientPage({ initialRecords, initialDuplicateCopies, initialError = '' }: { initialRecords: SubscriptionRow[]; initialDuplicateCopies: number; initialError?: string }) {
+export default function SubscriptionClientPage({ initialRecords, initialDuplicateCopies, initialOffset, initialHasMore, initialError = '' }: { initialRecords: SubscriptionRow[]; initialDuplicateCopies: number; initialOffset: number; initialHasMore: boolean; initialError?: string }) {
   const [records, setRecords] = useState<SubscriptionRow[]>(initialRecords);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [historyOffset, setHistoryOffset] = useState(initialOffset);
+  const [hasMore, setHasMore] = useState(initialHasMore);
   const error = initialError;
   const [loadWarning, setLoadWarning] = useState('');
   const [duplicateCopies, setDuplicateCopies] = useState(initialDuplicateCopies);
 
 
-  useEffect(() => {
-    if (initialError) return;
-    let cancelled = false;
-    async function loadSubscriptions() {
-      setLoading(true);
-      setLoadWarning('');
-      const allRows: Omit<SubscriptionRow, 'company_name' | 'slug' | 'symbol'>[] = [];
-      for (let from = 0; ; from += 1000) {
-        const { data, error: queryError } = await supabase
-          .from('ipo_subscriptions')
-          .select('id, ipo_id, category, subscription_times, recorded_at, source_as_of, source_name, source_url, data_status, basis, is_final')
-          .order('source_as_of', { ascending: false, nullsFirst: false })
-          .range(from, from + 999);
-        if (queryError) {
-          if (!cancelled) {
-            setLoadWarning('Full subscription history could not be loaded. Showing the latest available snapshots.');
-            setLoading(false);
-          }
-          return;
-        }
-        allRows.push(...(data || []));
-        if (!data || data.length < 1000) break;
-      }
 
-      const ids = Array.from(new Set(allRows.map((row) => row.ipo_id).filter((id): id is string => !!id)));
+
+
+  async function loadMoreSubscriptions() {
+    if (loading || !hasMore) return;
+    setLoading(true);
+    setLoadWarning('');
+    try {
+      const { data, error: queryError } = await supabase
+        .from('ipo_subscriptions')
+        .select('id, ipo_id, category, subscription_times, recorded_at, source_as_of, source_name, source_url, data_status, basis, is_final')
+        .order('source_as_of', { ascending: false, nullsFirst: false })
+        .range(historyOffset, historyOffset + HISTORY_PAGE_SIZE);
+      if (queryError) throw queryError;
+      const nextRows = (data || []).slice(0, HISTORY_PAGE_SIZE);
+      const ids = Array.from(new Set(nextRows.map((row) => row.ipo_id).filter((id): id is string => !!id)));
       const companies: { id: string; company_name: string; slug: string | null; symbol: string | null }[] = [];
-      for (let start = 0; start < ids.length; start += 400) {
-        const { data, error: ipoError } = await supabase
+      if (ids.length) {
+        const { data: ipoRows, error: ipoError } = await supabase
           .from('ipos')
           .select('id, company_name, slug, symbol')
-          .in('id', ids.slice(start, start + 400))
+          .in('id', ids)
           .eq('is_duplicate', false);
-        if (ipoError) {
-          if (!cancelled) {
-            setLoadWarning('IPO names could not all be matched. Showing the latest available snapshots.');
-            setLoading(false);
-          }
-          return;
-        }
-        companies.push(...(data || []));
+        if (ipoError) throw ipoError;
+        companies.push(...(ipoRows || []));
       }
-
-      if (!cancelled) {
-        const uniqueRows = new Map<string, typeof allRows[number]>();
-        for (const row of allRows) {
-          const key = [row.ipo_id || '', row.category, row.source_as_of || row.recorded_at || '', row.subscription_times ?? 'null', row.basis || '', row.is_final === null ? 'unknown' : String(row.is_final)].join('|');
-          const existing = uniqueRows.get(key);
-          const preferredSource = (row.source_name || '').includes('NSE/BSE subscription mirror');
-          if (!existing || preferredSource) uniqueRows.set(key, row);
-        }
-        const deduplicatedRows = Array.from(uniqueRows.values());
-        const byId = new Map(companies.map((ipo) => [ipo.id, ipo]));
-        setRecords(deduplicatedRows.map((row) => ({
-          ...row,
-          ...(row.ipo_id && byId.has(row.ipo_id) ? byId.get(row.ipo_id) : {}),
-        })) as SubscriptionRow[]);
-        setDuplicateCopies(allRows.length - deduplicatedRows.length);
-        setPage(0);
-        setLoading(false);
+      const byId = new Map(companies.map((ipo) => [ipo.id, ipo]));
+      const joinedRows = nextRows.map((row) => ({
+        ...row,
+        ...(row.ipo_id && byId.has(row.ipo_id) ? byId.get(row.ipo_id) : {}),
+      })) as SubscriptionRow[];
+      const combined = [...records, ...joinedRows];
+      const uniqueRows = new Map<string, SubscriptionRow>();
+      for (const row of combined) {
+        const snapshotKey = [row.ipo_id || '', row.category, row.source_as_of || row.recorded_at || '', row.subscription_times ?? 'null', row.basis || '', row.is_final === null ? 'unknown' : String(row.is_final)].join('|');
+        const existing = uniqueRows.get(snapshotKey);
+        const preferredSource = (row.source_name || '').includes('NSE/BSE subscription mirror');
+        if (!existing || preferredSource) uniqueRows.set(snapshotKey, row);
       }
+      const deduplicatedRows = Array.from(uniqueRows.values());
+      setRecords(deduplicatedRows);
+      setDuplicateCopies((current) => current + combined.length - deduplicatedRows.length);
+      setHistoryOffset((current) => current + nextRows.length);
+      setHasMore((data || []).length > HISTORY_PAGE_SIZE);
+    } catch {
+      setLoadWarning('Older subscription snapshots could not be loaded. Please try again.');
+    } finally {
+      setLoading(false);
     }
-    void loadSubscriptions();
-    return () => { cancelled = true; };
-  }, [initialError]);
+  }
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -209,7 +198,7 @@ export default function SubscriptionClientPage({ initialRecords, initialDuplicat
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-[#77796f]">{loading ? 'Loading subscription records…' : `${filtered.length.toLocaleString('en-IN')} matching records`}</p>
-            <button type="button" onClick={exportFilteredSubscriptions} disabled={loading || filtered.length === 0} className="border border-[#28734d] px-4 py-2 text-xs font-bold text-[#28734d] hover:bg-[#e8eee7] disabled:opacity-50">Export filtered rows</button>
+            <button type="button" onClick={exportFilteredSubscriptions} disabled={loading || filtered.length === 0} className="border border-[#28734d] px-4 py-2 text-xs font-bold text-[#28734d] hover:bg-[#e8eee7] disabled:opacity-50">Export loaded filtered rows</button>
           </div>
         </div>
 
@@ -254,6 +243,13 @@ export default function SubscriptionClientPage({ initialRecords, initialDuplicat
             <button disabled={page + 1 >= totalPages || loading} onClick={() => setPage((current) => Math.min(totalPages - 1, current + 1))} className="border border-[#d2d2c7] px-4 py-2 text-sm disabled:opacity-40">Next</button>
           </div>
         </div>
+        {hasMore && (
+          <div className="mt-6 flex justify-center">
+            <button type="button" onClick={() => void loadMoreSubscriptions()} disabled={loading} className="rounded-full bg-[#28734d] px-6 py-3 text-sm font-semibold text-white hover:bg-[#205b3d] disabled:opacity-50">
+              {loading ? 'Loading older snapshots…' : 'Load more subscription history'}
+            </button>
+          </div>
+        )}
       </div>
     </main>
   );
