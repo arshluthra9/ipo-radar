@@ -12,6 +12,18 @@ function respond(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: corsHeaders });
 }
 
+function safePublicHttpsUrl(input: string | URL): URL {
+  const url = new URL(input);
+  const hostname = url.hostname.toLowerCase().replace(/\.$/, "");
+  const blockedSuffixes = [".localhost", ".local", ".internal", ".home.arpa", ".lan", ".test", ".invalid", ".example"];
+  if (url.protocol !== "https:" || url.username || url.password || (url.port && url.port !== "443") ||
+      !hostname.includes(".") || hostname === "localhost" || hostname.includes(":") ||
+      /^[0-9.]+$/.test(hostname) || blockedSuffixes.some((suffix) => hostname.endsWith(suffix))) {
+    throw new Error("Only public HTTPS websites on standard ports are supported.");
+  }
+  return url;
+}
+
 function cleanText(value: string): string {
   return value
     .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
@@ -121,26 +133,33 @@ Deno.serve(async (req: Request) => {
   const checkedAt = new Date().toISOString();
   const results = await Promise.all(sources.map(async (source) => {
     try {
-      const parsedUrl = new URL(source.source_url);
-      if (parsedUrl.protocol !== "https:" || !parsedUrl.hostname.includes(".") ||
-          parsedUrl.hostname === "localhost" || /^\d{1,3}(\.\d{1,3}){3}$/.test(parsedUrl.hostname)) {
-        throw new Error("Only public HTTPS website URLs are supported.");
+      let currentUrl = safePublicHttpsUrl(source.source_url);
+      let response: Response | null = null;
+      let html = "";
+      for (let hop = 0; hop < 4; hop++) {
+        currentUrl = safePublicHttpsUrl(currentUrl);
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 12000);
+        try {
+          response = await fetch(currentUrl.toString(), {
+            headers: { Accept: "text/html,application/xhtml+xml", "User-Agent": "IPO-RADAR/1.0 (+GMP source preview)" },
+            redirect: "manual",
+            signal: controller.signal,
+          });
+        } finally { clearTimeout(timeout); }
+        if ([301, 302, 303, 307, 308].includes(response.status)) {
+          const location = response.headers.get("location");
+          if (!location) throw new Error("Website redirect did not include a location.");
+          currentUrl = safePublicHttpsUrl(new URL(location, currentUrl));
+          continue;
+        }
+        break;
       }
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 12000);
-      let response: Response;
-      let html: string;
-      try {
-        response = await fetch(parsedUrl.toString(), {
-          headers: { Accept: "text/html,application/xhtml+xml", "User-Agent": "IPO-RADAR/1.0 (+GMP source preview)" },
-          redirect: "follow",
-          signal: controller.signal,
-        });
-        if (!response.ok) throw new Error(`Website returned HTTP ${response.status}`);
-        const contentType = response.headers.get("content-type") || "";
-        if (!contentType.includes("text/html") && !contentType.includes("xhtml")) throw new Error("Website did not return an HTML page.");
-        html = (await response.text()).slice(0, 2_000_000);
-      } finally { clearTimeout(timeout); }
+      if (!response || [301, 302, 303, 307, 308].includes(response.status)) throw new Error("Too many website redirects.");
+      if (!response.ok) throw new Error(`Website returned HTTP ${response.status}`);
+      const contentType = response.headers.get("content-type") || "";
+      if (!contentType.includes("text/html") && !contentType.includes("xhtml")) throw new Error("Website did not return an HTML page.");
+      html = (await response.text()).slice(0, 2_000_000);
 
       let tableRows = extractRows(html);
       if (source.source_name.toLowerCase() === "investorgain") {

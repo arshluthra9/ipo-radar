@@ -111,10 +111,18 @@ function extractTextGmpRows(html: string, sourceKey: string, companies: Array<{i
   return output;
 }
 
-function isPublicHttps(url: URL) {
-  return url.protocol === "https:" && !!url.hostname && !url.hostname.endsWith(".local") &&
-    url.hostname !== "localhost" && !/^\d{1,3}(\.\d{1,3}){3}$/.test(url.hostname);
+function safePublicHttpsUrl(input: string | URL): URL {
+  const url = new URL(input);
+  const hostname = url.hostname.toLowerCase().replace(/\.$/, "");
+  const blockedSuffixes = [".localhost", ".local", ".internal", ".home.arpa", ".lan", ".test", ".invalid", ".example"];
+  if (url.protocol !== "https:" || url.username || url.password || (url.port && url.port !== "443") ||
+      !hostname.includes(".") || hostname === "localhost" || hostname.includes(":") ||
+      /^[0-9.]+$/.test(hostname) || blockedSuffixes.some((suffix) => hostname.endsWith(suffix))) {
+    throw new Error("Only public HTTPS websites on standard ports are supported.");
+  }
+  return url;
 }
+
 function staleSourceNotice(html: string, nowMs: number): string | null {
   const text = cleanText(html);
   const match = /DATA AS OF\s+(20\d{2}-\d{2}-\d{2})\s+(\d{1,2}:\d{2}(?::\d{2})?)/i.exec(text);
@@ -182,9 +190,9 @@ async function fetchInvestorGainRows(): Promise<{rows:Array<{name:string;value:n
 }
 
 async function fetchHtml(startUrl: string): Promise<string> {
-  let current = new URL(startUrl);
+  let current = safePublicHttpsUrl(startUrl);
   for (let hop = 0; hop < 4; hop++) {
-    if (!isPublicHttps(current)) throw new Error("Redirect target must be a public HTTPS website.");
+    current = safePublicHttpsUrl(current);
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 12000);
     let response: Response;

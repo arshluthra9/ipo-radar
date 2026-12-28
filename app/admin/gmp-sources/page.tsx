@@ -212,9 +212,9 @@ export default function AdminGMPSourcesPage() {
     let url = '';
     try {
       const parsed = new URL(form.source_url.trim());
-      if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error();
+      if (parsed.protocol !== 'https:' || parsed.username || parsed.password || (parsed.port && parsed.port !== '443')) throw new Error();
       url = parsed.toString();
-    } catch { setError('Enter a valid HTTP or HTTPS website URL.'); return; }
+    } catch { setError('Enter a public HTTPS website URL using the standard port.'); return; }
 
     setSaving(true);
     setError('');
